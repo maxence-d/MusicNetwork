@@ -8,6 +8,8 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +46,7 @@ import madeutils.gui.LoggerTextPane;
 /**
  * test
  */
-public class MusicNetworkGui implements ViewerListener {
+public class MusicNetworkGui implements ViewerListener,  PropertyChangeListener{
 	private final MNKernel mnKernel;
 	MadeLogger logger = MadeUtils.getLogger();
 	protected Graph graph;
@@ -160,7 +162,7 @@ public class MusicNetworkGui implements ViewerListener {
 		mainPanel.add(p, BorderLayout.SOUTH);
 
 		mainPanel.addKeyListener(new MNKeyHandler(this));
-		jframe.add(mainPanel);
+		jframe.getContentPane().add(mainPanel);
 		jframe.addKeyListener(new MNKeyHandler(this));
 		jframe.setVisible(true);
 		jframe.requestFocus();
@@ -183,6 +185,8 @@ public class MusicNetworkGui implements ViewerListener {
 		fromViewer.addViewerListener(this);
 		fromViewer.addSink(graph);
 
+		// load obbservers
+		this.panelBrowser.addPropertyChangeListener(this);
 		/*
 		Timer timer = new Timer();
 		MyTimer timed = new MyTimer(graph);
@@ -385,5 +389,9 @@ public class MusicNetworkGui implements ViewerListener {
 		}
 
 	}
+
+	public void propertyChange(PropertyChangeEvent evt) {
+		this.mnKernel.loadNewArtistSpotify((String) evt.getNewValue());
+    }
 
 }

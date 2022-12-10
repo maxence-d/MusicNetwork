@@ -30,15 +30,30 @@ import com.MusicNetwork.reloaded.MNArtistFactory;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import javax.swing.JTextField;
+import java.awt.FlowLayout;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.SpringLayout;
+import javax.swing.border.EmptyBorder;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 
 public class PanelBrowser extends JPanel {
 
+	protected static final String PROP_SPOTIFY_SEARCH = "PROP_SPOTIFY_SEARCH";
 	static MadeLogger logger = MadeUtils.getLogger();
 	private JTable table;
 	private DefaultTableModel model;
 	protected JComboBox comboBox;
 	private Collection<Node> nodeSet;
 	private MNMouseManager mouseManager;
+	private JTextField textField;
+	private JPanel panel_1;
+	private JPanel panel_2;
+	private JLabel lblSpId;
 
 	/**
 	 * Create the panel.
@@ -47,17 +62,6 @@ public class PanelBrowser extends JPanel {
 		this.mouseManager = mouseManager;
 
 		setLayout(new BorderLayout(0, 0));
-
-		comboBox = new JComboBox();
-		comboBox.setModel(new DefaultComboBoxModel(EnumBroswerSelection.values()));
-		comboBox.addActionListener(new ActionListener() {
-
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				refreshTable();
-			}
-		});
-		add(comboBox, BorderLayout.NORTH);
 
 		JPanel panel = new JPanel();
 		add(panel);
@@ -123,6 +127,45 @@ public class PanelBrowser extends JPanel {
 		});
 
 		panel.add(new JScrollPane(table), BorderLayout.CENTER);
+		
+		panel_1 = new JPanel();
+		add(panel_1, BorderLayout.NORTH);
+				panel_1.setLayout(new BoxLayout(panel_1, BoxLayout.Y_AXIS));
+				
+				panel_2 = new JPanel();
+				panel_2.setBorder(new EmptyBorder(5, 5, 5, 5));
+				panel_1.add(panel_2);
+				panel_2.setLayout(new BoxLayout(panel_2, BoxLayout.X_AXIS));
+				
+				lblSpId = new JLabel("Spotify ID");
+				lblSpId.setBorder(new EmptyBorder(5, 5, 5, 5));
+				panel_2.add(lblSpId);
+				
+				textField = new JTextField();
+				textField.addKeyListener(new KeyAdapter() {
+					@Override
+					public void keyReleased(KeyEvent e) {
+						if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					        support.firePropertyChange(PROP_SPOTIFY_SEARCH, null, textField.getText());
+							logger.info(textField.getText());
+					        textField.setText("");
+						}
+					}
+				});
+				textField.setBorder(new EmptyBorder(5, 5, 5, 5));
+				panel_2.add(textField);
+				textField.setColumns(10);
+		
+				comboBox = new JComboBox();
+				panel_1.add(comboBox);
+				comboBox.setModel(new DefaultComboBoxModel(EnumBroswerSelection.values()));
+				comboBox.addActionListener(new ActionListener() {
+
+					@Override
+					public void actionPerformed(ActionEvent e) {
+						refreshTable();
+					}
+				});
 
 	}
 
@@ -167,5 +210,15 @@ public class PanelBrowser extends JPanel {
 		table.getRowSorter().toggleSortOrder(1);
 		table.getRowSorter().toggleSortOrder(1);
 	}
+
+    private PropertyChangeSupport support = new PropertyChangeSupport(this);
+
+    public void addPropertyChangeListener(PropertyChangeListener pcl) {
+        support.addPropertyChangeListener(pcl);
+    }
+
+    public void removePropertyChangeListener(PropertyChangeListener pcl) {
+        support.removePropertyChangeListener(pcl);
+    }
 
 }

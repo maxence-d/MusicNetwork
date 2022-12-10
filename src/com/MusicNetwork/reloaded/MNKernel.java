@@ -31,6 +31,12 @@ public class MNKernel {
 
 	Integer pending;
 
+
+	public void loadNewArtistSpotify(String spId) {
+		logger.info("%s:%s", "loadNewArtistSpotify", spId);
+	}
+
+	
 	public void loadNewArtist(String url) {
 		Set<String> urls = new TreeSet<>();
 		urls.add(url);
