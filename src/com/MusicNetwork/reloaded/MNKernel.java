@@ -8,8 +8,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.SpotifyApi;
+import se.michaelthelin.spotify.model_objects.credentials.ClientCredentials;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.requests.authorization.client_credentials.ClientCredentialsRequest;
+import se.michaelthelin.spotify.requests.data.artists.GetArtistRequest;
 
 public class MNKernel {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -31,12 +37,28 @@ public class MNKernel {
 
 	Integer pending;
 
-
 	public void loadNewArtistSpotify(String spId) {
 		logger.info("%s:%s", "loadNewArtistSpotify", spId);
+
+		String client_id = "b0aa71242271476fb9f5ed7800fc36b3";
+		String client_secret = "5ee4aec690974ee4b53517802fb57423";
+
+		SpotifyApi spotifyApi = new SpotifyApi.Builder().setClientId(client_id).setClientSecret(client_secret).build();
+		final ClientCredentialsRequest clientCredentialsRequest = spotifyApi.clientCredentials().build();
+
+		try {
+			final ClientCredentials clientCredentials = clientCredentialsRequest.execute();
+			spotifyApi.setAccessToken(clientCredentials.getAccessToken());
+			logger.info("Expires in: " + clientCredentials.getExpiresIn());
+			GetArtistRequest getArtistRequest = spotifyApi.getArtist("17MHlwdSz1PIXcfsqaLflw").build();
+			final Artist artist = getArtistRequest.execute();
+			logger.info("Name: %s", artist.getName());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+
 	}
 
-	
 	public void loadNewArtist(String url) {
 		Set<String> urls = new TreeSet<>();
 		urls.add(url);
