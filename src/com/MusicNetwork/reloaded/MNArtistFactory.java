@@ -12,6 +12,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import com.MusicNetwork.reloaded.model.MnArtistLastFm;
+
 import madeutils.HashBag;
 import madeutils.MadeException;
 import madeutils.MadeLogger;
@@ -24,13 +26,14 @@ public class MNArtistFactory {
 	private static Object mutex = new Object();
 
 	private static Map<String, MNMonoArtist> allMonoArtists = Collections.synchronizedMap(new HashMap<>());
-	private static Map<String, ArtistLastFm> allArtistByUrl = Collections.synchronizedMap(new TreeMap<>(String.CASE_INSENSITIVE_ORDER));
-	private static Map<Integer, ArtistLastFm> allArtistByUid = Collections.synchronizedMap(new TreeMap<>());
+	private static Map<String, MnArtistLastFm> allArtistByUrl = Collections
+			.synchronizedMap(new TreeMap<>(String.CASE_INSENSITIVE_ORDER));
+	private static Map<String, MnArtistLastFm> allArtistByUid = Collections.synchronizedMap(new TreeMap<>());
 	private static Set<String> loadingArtists = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 
-	private static HashBag<ArtistLastFm, ArtistLastFm> allEdges = new HashBag<ArtistLastFm, ArtistLastFm>();
+	private static HashBag<MnArtistLastFm, MnArtistLastFm> allEdges = new HashBag<MnArtistLastFm, MnArtistLastFm>();
 
-	public static ArtistLastFm getArtist(String url) {
+	public static MnArtistLastFm getArtist(String url) {
 
 		if (allArtistByUrl.containsKey(url)) {
 			return allArtistByUrl.get(url);
@@ -38,7 +41,7 @@ public class MNArtistFactory {
 
 		if (requestLoad(url)) {
 			synchronized (mutex) {
-				ArtistLastFm artist = new ArtistLastFm(url, allArtistByUrl.size());
+				MnArtistLastFm artist = new MnArtistLastFm("" + allArtistByUrl.size());
 				allArtistByUrl.put(url, artist);
 				allArtistByUid.put(artist.getUid(), artist);
 				allMonoArtists.put(url, new MNMonoArtist(artist));
@@ -63,7 +66,7 @@ public class MNArtistFactory {
 		return false;
 	}
 
-	public static void addEdge(ArtistLastFm artist, ArtistLastFm otherArtist) {
+	public static void addEdge(MnArtistLastFm artist, MnArtistLastFm otherArtist) {
 		allEdges.add(artist, otherArtist);
 	}
 
@@ -83,11 +86,11 @@ public class MNArtistFactory {
 		return allMonoArtists;
 	}
 
-	public static HashBag<ArtistLastFm, ArtistLastFm> getAllEdges() {
+	public static HashBag<MnArtistLastFm, MnArtistLastFm> getAllEdges() {
 		return allEdges;
 	}
 
-	public static Collection<ArtistLastFm> getAllArtists() {
+	public static Collection<MnArtistLastFm> getAllArtists() {
 		return allArtistByUrl.values();
 	}
 
@@ -98,16 +101,17 @@ public class MNArtistFactory {
 
 		for (String line : lines) {
 			String[] splits = line.split(";");
-			ArtistLastFm artist = MNArtistFactory.getArtist(splits[6]);
+			MnArtistLastFm artist = MNArtistFactory.getArtist(splits[6]);
 			artist.loadCsv(splits);
 		}
 
-		for (ArtistLastFm artist : allArtistByUrl.values()) {
+		for (MnArtistLastFm artist : allArtistByUrl.values()) {
 			allArtistByUid.put(artist.getUid(), artist);
 		}
-		for (ArtistLastFm artist : allArtistByUrl.values()) {
+		for (MnArtistLastFm artist : allArtistByUrl.values()) {
 			if (artist.getUid() != artist.getMonouid()) {
-				allMonoArtists.put(artist.getUrl(), allMonoArtists.get(allArtistByUid.get(artist.getMonouid()).getUrl()));
+				allMonoArtists.put(artist.getUrl(),
+						allMonoArtists.get(allArtistByUid.get(artist.getMonouid()).getUrl()));
 			}
 		}
 	}
@@ -120,7 +124,7 @@ public class MNArtistFactory {
 		for (String line : lines) {
 			String[] splits = line.split(";");
 
-			ArtistLastFm startArtist = allArtistByUid.get(Integer.parseInt(splits[0]));
+			MnArtistLastFm startArtist = allArtistByUid.get(Integer.parseInt(splits[0]));
 
 			if (startArtist == null) {
 				logger.warning("Artist does not exist! Id %s", line);
@@ -138,11 +142,11 @@ public class MNArtistFactory {
 		logger.info("writeEdges");
 		StringBuilder sb = new StringBuilder();
 		sb.append("source;destination(0..*)\n");
-		for (ArtistLastFm value : MNArtistFactory.getAllArtists()) {
+		for (MnArtistLastFm value : MNArtistFactory.getAllArtists()) {
 			String s = "";
 
 			if (MNArtistFactory.getAllEdges().get(value) != null) {
-				for (ArtistLastFm artist : MNArtistFactory.getAllEdges().get(value)) {
+				for (MnArtistLastFm artist : MNArtistFactory.getAllEdges().get(value)) {
 					s = s + artist.getUid() + ":";
 				}
 				s = MadeUtils.removeLastCharIf(s, ":");
@@ -157,19 +161,21 @@ public class MNArtistFactory {
 		logger.info("writeArtists");
 		StringBuilder sb = new StringBuilder();
 		sb.append("id;monoid;name;listeners;tags;state;url\n");
-		for (ArtistLastFm value : MNArtistFactory.getAllArtists()) {
+		for (MnArtistLastFm value : MNArtistFactory.getAllArtists()) {
 			String tags = "";
 			for (EnumArtistTag allTag : value.getAllTags()) {
 				tags += allTag.toString() + ":";
 			}
 			tags = MadeUtils.removeLastCharIf(tags, ":");
 
-			sb.append(String.format("%s;%s;%s;%s;%s;%s;%s\n", value.getUid(), allMonoArtists.get(value.getUrl()).getUidAsStr(), value.getName(), value.getListeners(), tags, value.getState().toString(), value.getUrl()));
+			sb.append(String.format("%s;%s;%s;%s;%s;%s;%s\n", value.getUid(),
+					allMonoArtists.get(value.getUrl()).getUidAsStr(), value.getName(), value.getListeners(), tags,
+					value.getState().toString(), value.getUrl()));
 		}
 		MadeUtils.writeFile(MNOptions.pathFileArtists, sb.toString());
 	}
 
-	public static void removeArtist(ArtistLastFm artist) {
+	public static void removeArtist(MnArtistLastFm artist) {
 
 		allMonoArtists.remove(artist.getUrl());
 		allArtistByUrl.remove(artist.getUrl());
@@ -178,13 +184,13 @@ public class MNArtistFactory {
 
 	}
 
-	public static ArtistLastFm getArtistWithUid(String id) {
+	public static MnArtistLastFm getArtistWithUid(String id) {
 		return allArtistByUid.get(Integer.parseInt(id));
 	}
 
-	public static void mergeArtists(ArtistLastFm mnArtist, List<ArtistLastFm> newArtists) {
+	public static void mergeArtists(MnArtistLastFm mnArtist, List<MnArtistLastFm> newArtists) {
 		MNMonoArtist monoArtist = allMonoArtists.get(mnArtist.getUrl());
-		for (ArtistLastFm artist : newArtists) {
+		for (MnArtistLastFm artist : newArtists) {
 			monoArtist.addArtist(artist);
 			allMonoArtists.put(artist.getUrl(), monoArtist);
 		}

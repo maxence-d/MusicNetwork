@@ -23,9 +23,9 @@ import javax.swing.JPopupMenu;
 import org.graphstream.graph.Node;
 
 import com.MusicNetwork.reloaded.EnumArtistTag;
-import com.MusicNetwork.reloaded.ArtistLastFm;
 import com.MusicNetwork.reloaded.MNArtistFactory;
 import com.MusicNetwork.reloaded.MNKernel;
+import com.MusicNetwork.reloaded.model.MnArtistLastFm;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -66,7 +66,7 @@ public class MNPopupMenu extends JPopupMenu {
 						if (mnMouseManager.clickedElement != null) {
 							String url;
 							Node clickedNode = mnMouseManager.getClickedNode();
-							ArtistLastFm artist = MNArtistFactory.getArtistWithUid(clickedNode.getId());
+							MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(clickedNode.getId());
 							url = artist.getUrl();
 							Desktop.getDesktop().browse(new URI(url));
 						}
@@ -109,7 +109,7 @@ public class MNPopupMenu extends JPopupMenu {
 				for (Node selectedNode : mnMouseManager.getSelectedElements()) {
 					selectedNode.addAttribute("ui.class", "known");
 					selectedNode.addAttribute("ui.class", "liked");
-					ArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
+					MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
 					urls.add(artist.getUrl());
 				}
 				mnKernel.loadNewArtists(urls);
@@ -133,7 +133,7 @@ public class MNPopupMenu extends JPopupMenu {
 				for (Node selectedNode : mnMouseManager.getSelectedElements()) {
 					selectedNode.addAttribute("ui.class", "known");
 					selectedNode.addAttribute("ui.class", "unliked");
-					ArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
+					MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
 					urls.add(artist.getUrl());
 				}
 				mnKernel.loadNewArtists(urls);
@@ -156,7 +156,7 @@ public class MNPopupMenu extends JPopupMenu {
 				Set<String> urls = new TreeSet<>();
 				for (Node selectedNode : mnMouseManager.getSelectedElements()) {
 					selectedNode.addAttribute("ui.class", "known");
-					ArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
+					MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
 					urls.add(artist.getUrl());
 				}
 				mnKernel.loadNewArtists(urls);
@@ -193,7 +193,7 @@ public class MNPopupMenu extends JPopupMenu {
 
 				Node clickedNode = mnMouseManager.getClickedNode();
 				if (clickedNode != null) {
-					ArtistLastFm artist = MNArtistFactory.getArtistWithUid(clickedNode.getId());
+					MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(clickedNode.getId());
 					MNArtistFactory.getAllMonoArtists().get(artist.getUrl()).dump();
 				}
 			}
@@ -235,13 +235,13 @@ public class MNPopupMenu extends JPopupMenu {
 
 	public void fillMerge(Set<Node> selectedNodes) {
 		merge.removeAll();
-		List<ArtistLastFm> artists = new ArrayList<>();
+		List<MnArtistLastFm> artists = new ArrayList<>();
 		for (Node selectedNode : selectedNodes) {
-			ArtistLastFm mnArtist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
+			MnArtistLastFm mnArtist = MNArtistFactory.getArtistWithUid(selectedNode.getId());
 			artists.add(mnArtist);
 		}
 
-		for (ArtistLastFm artist : artists) {
+		for (MnArtistLastFm artist : artists) {
 			JMenuItem newMenuItem = new JMenuItem();
 			if (artist.getAllTags().contains(EnumArtistTag.VIRTUAL)) {
 				newMenuItem.setText(artist.getName());
@@ -254,12 +254,12 @@ public class MNPopupMenu extends JPopupMenu {
 				public void actionPerformed(ActionEvent e) {
 
 					Set<String> urls = new TreeSet<>();
-					for (ArtistLastFm artist : artists) {
+					for (MnArtistLastFm artist : artists) {
 						urls.add(artist.getUrl());
 					}
 					mnKernel.loadNewArtists(urls);
 
-					for (ArtistLastFm artist : artists) {
+					for (MnArtistLastFm artist : artists) {
 						mnGui.removeArtist(MNArtistFactory.getAllMonoArtists().get(artist.getUrl()));
 					}
 					MNArtistFactory.mergeArtists(artist, artists);

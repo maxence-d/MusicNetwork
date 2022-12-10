@@ -33,11 +33,11 @@ import org.graphstream.ui.view.ViewerListener;
 import org.graphstream.ui.view.ViewerPipe;
 
 import com.MusicNetwork.reloaded.EnumArtistTag;
-import com.MusicNetwork.reloaded.ArtistLastFm;
 import com.MusicNetwork.reloaded.MNArtistFactory;
 import com.MusicNetwork.reloaded.MNKernel;
 import com.MusicNetwork.reloaded.MNMonoArtist;
 import com.MusicNetwork.reloaded.MNOptions;
+import com.MusicNetwork.reloaded.model.MnArtistLastFm;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -216,9 +216,9 @@ public class MusicNetworkGui implements ViewerListener,  PropertyChangeListener{
 	}
 
 	public void refreshEdges() {
-		Map<ArtistLastFm, List<ArtistLastFm>> edges = MNArtistFactory.getAllEdges().getBag();
-		for (ArtistLastFm srcArtist : edges.keySet()) {
-			for (ArtistLastFm dstArtist : edges.get(srcArtist)) {
+		Map<MnArtistLastFm, List<MnArtistLastFm>> edges = MNArtistFactory.getAllEdges().getBag();
+		for (MnArtistLastFm srcArtist : edges.keySet()) {
+			for (MnArtistLastFm dstArtist : edges.get(srcArtist)) {
 				MNMonoArtist monoSrc = MNArtistFactory.getAllMonoArtists().get(srcArtist.getUrl());
 				MNMonoArtist monoDst = MNArtistFactory.getAllMonoArtists().get(dstArtist.getUrl());
 				String edgeId = monoSrc.getUidAsStr() + "_" + monoDst.getUidAsStr();
@@ -310,7 +310,7 @@ public class MusicNetworkGui implements ViewerListener,  PropertyChangeListener{
 			n.addAttribute("ui.style", "size:0px;");
 		}
 
-		ArtistLastFm artist = MNArtistFactory.getArtistWithUid(n.getId());
+		MnArtistLastFm artist = MNArtistFactory.getArtistWithUid(n.getId());
 
 		if (artist.getListeners() < 100) {
 			n.setAttribute("ui.style", n.getAttribute("ui.style") + " size: 10px;");

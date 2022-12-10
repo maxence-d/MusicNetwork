@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.MusicNetwork.reloaded.model.MnArtistLastFm;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
 public class MNMonoArtist {
 	static MadeLogger logger = MadeUtils.getLogger();
-	List<ArtistLastFm> artists = new ArrayList<>();
+	List<MnArtistLastFm> artists = new ArrayList<>();
 
-	public MNMonoArtist(ArtistLastFm artist) {
+	public MNMonoArtist(MnArtistLastFm artist) {
 		this.artists.add(artist);
 	}
 
-	public void addArtist(ArtistLastFm artist) {
+	public void addArtist(MnArtistLastFm artist) {
 		this.artists.add(artist);
 	}
 
@@ -33,7 +35,7 @@ public class MNMonoArtist {
 
 	public void dump() {
 		logger.info("Dumping mono-artist %s ...", getName());
-		for (ArtistLastFm artist : artists) {
+		for (MnArtistLastFm artist : artists) {
 			logger.info("%s %s (%s)", artist.getUidAsStr(), artist.getName(), artist.getUrl());
 		}
 		logger.info("Dump finished");

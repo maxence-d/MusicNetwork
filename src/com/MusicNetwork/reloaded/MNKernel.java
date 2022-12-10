@@ -8,14 +8,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.MusicNetwork.reloaded.model.MnArtistLastFm;
+import com.MusicNetwork.reloaded.model.MnArtistSpotify;
+
 import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
 import se.michaelthelin.spotify.model_objects.credentials.ClientCredentials;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.requests.authorization.client_credentials.ClientCredentialsRequest;
-import se.michaelthelin.spotify.requests.data.artists.GetArtistRequest;
 
 public class MNKernel {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -52,9 +53,9 @@ public class MNKernel {
 
 	public void loadNewArtistSpotify(String spId) {
 		try {
-			GetArtistRequest getArtistRequest = spotifyApi.getArtist("17MHlwdSz1PIXcfsqaLflw").build();
-			Artist artist = getArtistRequest.execute();
-			logger.info("Name: %s", artist.getName());
+			var artist = new MnArtistSpotify(spId);
+			artist.loadFromWeb(this.spotifyApi);
+
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
@@ -84,7 +85,7 @@ public class MNKernel {
 						// logger.info("%d", pending);
 						pending--;
 					}
-					ArtistLastFm artist = MNArtistFactory.getArtist(url);
+					MnArtistLastFm artist = MNArtistFactory.getArtist(url);
 					if (artist.load(true) == false) {
 						MNArtistFactory.removeArtist(artist);
 					}
@@ -102,7 +103,7 @@ public class MNKernel {
 		pending = MNArtistFactory.getAllArtists().size();
 		logger.info("Loading partial (%s)", pending);
 		pool = Executors.newFixedThreadPool(10);
-		for (ArtistLastFm artist : MNArtistFactory.getAllArtists()) {
+		for (MnArtistLastFm artist : MNArtistFactory.getAllArtists()) {
 			if (artist.getState() == EnumArtistState.INITIAL) {
 				pool.execute(new Runnable() {
 

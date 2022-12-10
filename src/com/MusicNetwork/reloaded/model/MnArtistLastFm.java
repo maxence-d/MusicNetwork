@@ -1,4 +1,4 @@
-package com.MusicNetwork.reloaded;
+package com.MusicNetwork.reloaded.model;
 
 import java.net.URL;
 import java.util.Set;
@@ -9,10 +9,14 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import com.MusicNetwork.reloaded.EnumArtistState;
+import com.MusicNetwork.reloaded.EnumArtistTag;
+import com.MusicNetwork.reloaded.MNArtistFactory;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
-public class ArtistLastFm {
+public class MnArtistLastFm extends MnArtist {
 	static MadeLogger logger = MadeUtils.getLogger();
 
 	private Set<EnumArtistTag> allTags = new TreeSet<>();
@@ -24,11 +28,9 @@ public class ArtistLastFm {
 	private int uid;
 	private int monouid;
 
-	public ArtistLastFm(String url, int uid) {
-		super();
+	public MnArtistLastFm(String uid) {
+		super(uid);
 		this.url = url;
-		this.uid = uid;
-		this.monouid = uid;
 		state = EnumArtistState.INITIAL;
 	}
 
@@ -72,7 +74,7 @@ public class ArtistLastFm {
 				if (urlEdge.equals(this.url)) {
 					continue;
 				}
-				ArtistLastFm otherArtist = MNArtistFactory.getArtist(urlEdge);
+				MnArtistLastFm otherArtist = MNArtistFactory.getArtist(urlEdge);
 				MNArtistFactory.addEdge(this, otherArtist);
 			}
 			state = EnumArtistState.FULL;
@@ -86,32 +88,12 @@ public class ArtistLastFm {
 		return url;
 	}
 
-	public Set<EnumArtistTag> getAllTags() {
-		return allTags;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public float getListeners() {
-		return listeners;
-	}
-
-	public int getUid() {
-		return uid;
-	}
-
 	public String getUidAsStr() {
 		return "" + uid;
 	}
 
 	public void setUid(int uid) {
 		this.uid = uid;
-	}
-
-	public EnumArtistState getState() {
-		return state;
 	}
 
 	public void loadCsv(String[] splits) {
@@ -125,10 +107,6 @@ public class ArtistLastFm {
 			}
 		}
 		this.state = EnumArtistState.valueOf(splits[5]);
-	}
-
-	public int getMonouid() {
-		return monouid;
 	}
 
 }

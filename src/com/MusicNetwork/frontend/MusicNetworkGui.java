@@ -1,0 +1,99 @@
+package com.MusicNetwork.frontend;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.EventQueue;
+
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+import org.graphstream.graph.Graph;
+import org.graphstream.graph.implementations.MultiGraph;
+import org.graphstream.ui.swing.SwingGraphRenderer;
+import org.graphstream.ui.swing_viewer.DefaultView;
+import org.graphstream.ui.swing_viewer.SwingViewer;
+import org.graphstream.ui.view.View;
+
+import madeutils.MadeLogger;
+import madeutils.MadeUtils;
+import madeutils.gui.LoggerTextPane;
+
+public class MusicNetworkGui {
+
+	private JFrame frame;
+	private Graph graph;
+	private SwingViewer viewer;
+	private View view;
+	MadeLogger logger = MadeUtils.getLogger();
+
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					MusicNetworkGui window = new MusicNetworkGui();
+					window.frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	/**
+	 * Create the application.
+	 */
+	public MusicNetworkGui() {
+		initialize();
+		logger.info("hello");
+	}
+
+	/**
+	 * Initialize the contents of the frame.
+	 */
+	private void initialize() {
+		frame = new JFrame();
+		frame.setBounds(100, 100, 450, 300);
+		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+		JPanel center = new JPanel();
+		center.setBorder(new EmptyBorder(5, 5, 5, 5));
+		center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
+		frame.getContentPane().add(center, BorderLayout.CENTER);
+
+		graph = new MultiGraph("embedded");
+		viewer = new SwingViewer(graph, SwingViewer.ThreadingModel.GRAPH_IN_GUI_THREAD);
+		viewer.enableAutoLayout();
+		center.add((DefaultView) viewer.addDefaultView(false, new SwingGraphRenderer()), BorderLayout.CENTER);
+		view = viewer.getDefaultView();
+		view.getCamera().resetView();
+
+		JPanel north = new JPanel();
+		frame.getContentPane().add(north, BorderLayout.NORTH);
+
+		JLabel lblNewLabel = new JLabel("north");
+		north.add(lblNewLabel);
+
+		JPanel south = new JPanel();
+		south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
+		frame.getContentPane().add(south, BorderLayout.SOUTH);
+
+		LoggerTextPane loggerGui = new LoggerTextPane();
+		loggerGui.setLogger(logger.getLogger());
+		loggerGui.setPreferredSize(new Dimension(0, 100));
+		south.add(loggerGui);
+
+		JPanel east = new JPanel();
+		frame.getContentPane().add(east, BorderLayout.EAST);
+		east.setLayout(new BorderLayout(0, 0));
+
+		East east_1 = new East();
+		east.add(east_1);
+	}
+
+}
