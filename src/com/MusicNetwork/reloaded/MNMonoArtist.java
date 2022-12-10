@@ -9,13 +9,13 @@ import madeutils.MadeUtils;
 
 public class MNMonoArtist {
 	static MadeLogger logger = MadeUtils.getLogger();
-	List<MNArtist> artists = new ArrayList<>();
+	List<ArtistLastFm> artists = new ArrayList<>();
 
-	public MNMonoArtist(MNArtist artist) {
+	public MNMonoArtist(ArtistLastFm artist) {
 		this.artists.add(artist);
 	}
 
-	public void addArtist(MNArtist artist) {
+	public void addArtist(ArtistLastFm artist) {
 		this.artists.add(artist);
 	}
 
@@ -33,7 +33,7 @@ public class MNMonoArtist {
 
 	public void dump() {
 		logger.info("Dumping mono-artist %s ...", getName());
-		for (MNArtist artist : artists) {
+		for (ArtistLastFm artist : artists) {
 			logger.info("%s %s (%s)", artist.getUidAsStr(), artist.getName(), artist.getUrl());
 		}
 		logger.info("Dump finished");

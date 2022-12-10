@@ -25,7 +25,7 @@ import javax.swing.table.TableRowSorter;
 import org.graphstream.graph.Node;
 
 import com.MusicNetwork.reloaded.EnumArtistTag;
-import com.MusicNetwork.reloaded.MNArtist;
+import com.MusicNetwork.reloaded.ArtistLastFm;
 import com.MusicNetwork.reloaded.MNArtistFactory;
 
 import madeutils.MadeLogger;
@@ -110,7 +110,7 @@ public class PanelBrowser extends JPanel {
 
 				int modelRow = table.getRowSorter().convertRowIndexToModel(row);
 				String id = model.getValueAt(modelRow, 2).toString();
-				MNArtist artist = MNArtistFactory.getArtistWithUid(id);
+				ArtistLastFm artist = MNArtistFactory.getArtistWithUid(id);
 
 				if (artist.getAllTags().contains(EnumArtistTag.KNOWN)) {
 					c.setBackground(Color.CYAN);

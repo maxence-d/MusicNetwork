@@ -12,7 +12,7 @@ import org.jsoup.select.Elements;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
-public class MNArtist {
+public class ArtistLastFm {
 	static MadeLogger logger = MadeUtils.getLogger();
 
 	private Set<EnumArtistTag> allTags = new TreeSet<>();
@@ -24,7 +24,7 @@ public class MNArtist {
 	private int uid;
 	private int monouid;
 
-	public MNArtist(String url, int uid) {
+	public ArtistLastFm(String url, int uid) {
 		super();
 		this.url = url;
 		this.uid = uid;
@@ -72,7 +72,7 @@ public class MNArtist {
 				if (urlEdge.equals(this.url)) {
 					continue;
 				}
-				MNArtist otherArtist = MNArtistFactory.getArtist(urlEdge);
+				ArtistLastFm otherArtist = MNArtistFactory.getArtist(urlEdge);
 				MNArtistFactory.addEdge(this, otherArtist);
 			}
 			state = EnumArtistState.FULL;

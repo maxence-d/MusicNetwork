@@ -19,6 +19,7 @@ import se.michaelthelin.spotify.requests.data.artists.GetArtistRequest;
 
 public class MNKernel {
 	static MadeLogger logger = MadeUtils.getLogger();
+	SpotifyApi spotifyApi;
 
 	public MNKernel() {
 		if (new File(MNOptions.pathFileEdges).exists() == false) {
@@ -33,25 +34,26 @@ public class MNKernel {
 		if (new File(MNOptions.pathFileAlbums).exists() == false) {
 			MadeUtils.writeFile(MNOptions.pathFileAlbums, "artist;albums(0..*)\n");
 		}
-	}
-
-	Integer pending;
-
-	public void loadNewArtistSpotify(String spId) {
-		logger.info("%s:%s", "loadNewArtistSpotify", spId);
 
 		String client_id = "b0aa71242271476fb9f5ed7800fc36b3";
 		String client_secret = "5ee4aec690974ee4b53517802fb57423";
-
-		SpotifyApi spotifyApi = new SpotifyApi.Builder().setClientId(client_id).setClientSecret(client_secret).build();
+		spotifyApi = new SpotifyApi.Builder().setClientId(client_id).setClientSecret(client_secret).build();
 		final ClientCredentialsRequest clientCredentialsRequest = spotifyApi.clientCredentials().build();
 
 		try {
 			final ClientCredentials clientCredentials = clientCredentialsRequest.execute();
 			spotifyApi.setAccessToken(clientCredentials.getAccessToken());
-			logger.info("Expires in: " + clientCredentials.getExpiresIn());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	Integer pending;
+
+	public void loadNewArtistSpotify(String spId) {
+		try {
 			GetArtistRequest getArtistRequest = spotifyApi.getArtist("17MHlwdSz1PIXcfsqaLflw").build();
-			final Artist artist = getArtistRequest.execute();
+			Artist artist = getArtistRequest.execute();
 			logger.info("Name: %s", artist.getName());
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
@@ -82,7 +84,7 @@ public class MNKernel {
 						// logger.info("%d", pending);
 						pending--;
 					}
-					MNArtist artist = MNArtistFactory.getArtist(url);
+					ArtistLastFm artist = MNArtistFactory.getArtist(url);
 					if (artist.load(true) == false) {
 						MNArtistFactory.removeArtist(artist);
 					}
@@ -100,7 +102,7 @@ public class MNKernel {
 		pending = MNArtistFactory.getAllArtists().size();
 		logger.info("Loading partial (%s)", pending);
 		pool = Executors.newFixedThreadPool(10);
-		for (MNArtist artist : MNArtistFactory.getAllArtists()) {
+		for (ArtistLastFm artist : MNArtistFactory.getAllArtists()) {
 			if (artist.getState() == EnumArtistState.INITIAL) {
 				pool.execute(new Runnable() {
 
