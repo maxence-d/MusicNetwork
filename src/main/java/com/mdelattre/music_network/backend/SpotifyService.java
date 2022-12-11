@@ -1,0 +1,42 @@
+package com.mdelattre.music_network.backend;
+
+import madeutils.MadeLogger;
+import madeutils.MadeUtils;
+import se.michaelthelin.spotify.SpotifyApi;
+import se.michaelthelin.spotify.model_objects.credentials.ClientCredentials;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.requests.authorization.client_credentials.ClientCredentialsRequest;
+import se.michaelthelin.spotify.requests.data.artists.GetArtistRequest;
+
+public class SpotifyService {
+	static MadeLogger logger = MadeUtils.getLogger();
+	SpotifyApi spotifyApi;
+
+	public SpotifyService(String clientId, String clientSecret) {
+		try {
+			spotifyApi = new SpotifyApi.Builder().setClientId(clientId).setClientSecret(clientSecret).build();
+			ClientCredentialsRequest clientCredentialsRequest = spotifyApi.clientCredentials().build();
+			ClientCredentials clientCredentials = clientCredentialsRequest.execute();
+			spotifyApi.setAccessToken(clientCredentials.getAccessToken());
+			logger.severe("Connected to Spotify.");
+		} catch (Exception e) {
+			logger.severe("Couldn't connect to Spotify.");
+		} catch (AssertionError e) {
+			logger.severe("Couldn't connect to Spotify.");
+		}
+	}
+
+	public boolean isOnline() {
+		return this.spotifyApi.getAccessToken() != null;
+	}
+
+	public Artist getArtist(String spId) {
+		try {
+			GetArtistRequest getArtistRequest = spotifyApi.getArtist(spId).build();
+			return getArtistRequest.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getArtist with parameter %s", spId);
+			return null;
+		}
+	}
+}
