@@ -37,6 +37,9 @@ public class SpotifyService {
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at getArtist with parameter %s", spId);
 			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getArtist with parameter %s", spId);
+			return null;
 		}
 	}
 }

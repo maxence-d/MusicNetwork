@@ -43,6 +43,10 @@ class testSpotifyService {
 		// Test OK
 		assertEquals("meme tokyo.", sp.getArtist(artist).getName());
 		// Test NOK
+		assertNull(sp.getArtist(""));
 		assertNull(sp.getArtist("banana"));
+		// Test no connection
+		var sp_off = new SpotifyService("", "");
+		assertNull(sp_off.getArtist(artist));
 	}
 }
