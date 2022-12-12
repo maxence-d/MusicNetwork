@@ -25,3 +25,7 @@ hs_err_pid*
 
 #maven
 target/
+target/classes/META-INF/maven/com.mdelattre/com.mdelattre.music_network/pom.properties
+target/classes/META-INF/maven/com.mdelattre/com.mdelattre.music_network/pom.properties
+target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst
+target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst
