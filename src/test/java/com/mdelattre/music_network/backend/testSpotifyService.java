@@ -21,7 +21,7 @@ class testSpotifyService {
 		// Test NOK connection
 		// AccessToken NULL on fail
 		sp = new SpotifyService("", "");
-		assertNotNull(sp.spotifyApi.getAccessToken());
+		assertNull(sp.spotifyApi.getAccessToken());
 	}
 
 	@Test

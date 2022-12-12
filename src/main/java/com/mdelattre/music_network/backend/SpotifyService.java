@@ -18,7 +18,7 @@ public class SpotifyService {
 			ClientCredentialsRequest clientCredentialsRequest = spotifyApi.clientCredentials().build();
 			ClientCredentials clientCredentials = clientCredentialsRequest.execute();
 			spotifyApi.setAccessToken(clientCredentials.getAccessToken());
-			logger.severe("Connected to Spotify.");
+			logger.info("Connected to Spotify.");
 		} catch (Exception e) {
 			logger.severe("Couldn't connect to Spotify.");
 		} catch (AssertionError e) {

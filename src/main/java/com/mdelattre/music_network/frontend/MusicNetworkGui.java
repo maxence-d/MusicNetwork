@@ -17,6 +17,8 @@ import org.graphstream.ui.swing_viewer.DefaultView;
 import org.graphstream.ui.swing_viewer.SwingViewer;
 import org.graphstream.ui.view.View;
 
+import com.mdelattre.music_network.backend.Kernel;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import madeutils.gui.LoggerTextPane;
@@ -27,7 +29,10 @@ public class MusicNetworkGui {
 	private Graph graph;
 	private SwingViewer viewer;
 	private View view;
+	private Kernel kernel;
 	MadeLogger logger = MadeUtils.getLogger();
+	protected JPanel east;
+	private EastPanel eastPanel;
 
 	/**
 	 * Launch the application.
@@ -38,6 +43,9 @@ public class MusicNetworkGui {
 				try {
 					MusicNetworkGui window = new MusicNetworkGui();
 					window.frame.setVisible(true);
+					window.kernel = new Kernel();
+
+					window.eastPanel.addPropertyChangeListener(window.kernel);
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -87,12 +95,13 @@ public class MusicNetworkGui {
 		loggerGui.setPreferredSize(new Dimension(0, 100));
 		south.add(loggerGui);
 
-		JPanel east = new JPanel();
+		east = new JPanel();
 		frame.getContentPane().add(east, BorderLayout.EAST);
 		east.setLayout(new BorderLayout(0, 0));
 
-		EastPanel east_1 = new EastPanel();
-		east.add(east_1);
+		eastPanel = new EastPanel();
+		east.add(eastPanel);
+
 	}
 
 }

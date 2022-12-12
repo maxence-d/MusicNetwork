@@ -1,0 +1,7 @@
+package com.mdelattre.music_network.events;
+
+public class Events {
+
+	public static final String EVT_SP_ID_ENTERED = "EVT_SP_ID_ENTERED";
+
+}

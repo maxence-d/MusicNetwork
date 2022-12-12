@@ -17,7 +17,15 @@ import madeutils.MadeUtils;
 
 public class Database implements Serializable {
 	static MadeLogger logger = MadeUtils.getLogger();
-	Map<String, Artist> artists = new TreeMap<>();
+	private final Map<String, Artist> artists = new TreeMap<>();
+
+	public Map<String, Artist> getArtists() {
+		return artists;
+	}
+
+	public Artist getArtist(String id) {
+		return artists.getOrDefault(id, null);
+	}
 
 	public static boolean writeToFile(Path path, Database db) {
 		try {
@@ -36,8 +44,8 @@ public class Database implements Serializable {
 
 	public static Database readFromFile(Path path) {
 		if (Files.exists(path) == false) {
-			logger.severe("Path does not exists: %s", path);
-			return null;
+			logger.info("Path does not exists: %s, creating new database...", path);
+			return new Database();
 		}
 		try {
 			FileInputStream fileInputStream = new FileInputStream(path.toString());
@@ -46,9 +54,18 @@ public class Database implements Serializable {
 			objectInputStream.close();
 			return db;
 		} catch (Exception e) {
-			logger.severe("Couldn't save database at path %s", path);
+			logger.severe("Couldn't read database at path %s", path);
 			logger.exception(e);
 		}
 		return null;
+	}
+
+	public boolean addArtist(Artist artist) {
+		if (artists.containsKey(artist.getId())) {
+			logger.severe("Artist already exists in the database: %s", artist.getId());
+			return false;
+		}
+		artists.put(artist.getId(), artist);
+		return true;
 	}
 }

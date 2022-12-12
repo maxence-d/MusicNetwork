@@ -6,11 +6,17 @@ import java.util.Objects;
 public class Artist implements Serializable, Comparable<Artist> {
 
 	private final String id;
-	private String name;
 
-	public Artist(String id) {
+	public String getId() {
+		return id;
+	}
+
+	private final String name;
+
+	public Artist(String id, String name) {
 		super();
 		this.id = id;
+		this.name = name;
 	}
 
 	@Override
@@ -33,6 +39,10 @@ public class Artist implements Serializable, Comparable<Artist> {
 			return false;
 		Artist other = (Artist) obj;
 		return Objects.equals(id, other.id);
+	}
+
+	public String getName() {
+		return name;
 	}
 
 }

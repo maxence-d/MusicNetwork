@@ -12,12 +12,13 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import com.mdelattre.music_network.events.Events;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
 public class EastPanel extends JPanel {
 	MadeLogger logger = MadeUtils.getLogger();
-	protected static final String EVT_SP_ID_ENTERED = "EVT_SP_ID_ENTERED";
 	private JTextField textField;
 
 	public EastPanel() {
@@ -28,7 +29,7 @@ public class EastPanel extends JPanel {
 		add(panel);
 		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
 
-		JLabel lblNewLabel = new JLabel("New label");
+		JLabel lblNewLabel = new JLabel("Spotify ID");
 		lblNewLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel.add(lblNewLabel);
 
@@ -38,7 +39,7 @@ public class EastPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					support.firePropertyChange(EVT_SP_ID_ENTERED, null, textField.getText());
+					support.firePropertyChange(Events.EVT_SP_ID_ENTERED, null, textField.getText());
 					textField.setText("");
 				}
 			}
