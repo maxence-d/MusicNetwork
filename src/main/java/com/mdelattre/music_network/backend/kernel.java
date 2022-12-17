@@ -16,7 +16,7 @@ public class Kernel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
 	SpotifyService sp;
 	Path dbPath;
-	Database db;
+	DatabaseInterface db = new DatabaseInterface();
 
 	public Kernel() {
 	}
@@ -25,7 +25,7 @@ public class Kernel implements PropertyChangeListener {
 		logger.info("Connecting to Spotify...");
 		sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET);
 		logger.info("Connection: %s", sp.isOnline() ? "Online" : "Offline");
-		db = Database.readFromFile(dbPath);
+		db.readFromFile(dbPath);
 	}
 
 	public Artist loadArtist(String id) {
@@ -43,18 +43,24 @@ public class Kernel implements PropertyChangeListener {
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		logger.debug("%s : %s", evt.getPropertyName(), evt.getNewValue());
-		if (evt.getPropertyName() == Events.EVT_SP_ID_ENTERED) {
-			this.loadArtist((String) evt.getNewValue());
-			return;
-		}
-		if (evt.getPropertyName() == Events.EVT_MN_SAVE) {
-			Database.writeToFile(dbPath, db);
-			return;
-		}
-		if (evt.getPropertyName() == Events.EVT_DB_PATH) {
+		switch (Events.valueOf(evt.getPropertyName())) {
+		case EVT_DB_PATH:
 			this.dbPath = Paths.get((String) evt.getNewValue());
-			return;
+			break;
+		case EVT_MN_SAVE:
+			db.writeToFile(dbPath);
+			break;
+		case EVT_SP_ID_ENTERED:
+			this.loadArtist((String) evt.getNewValue());
+			break;
+		default:
+			break;
+
 		}
+	}
+
+	public DatabaseInterface getDb() {
+		return db;
 	}
 
 }

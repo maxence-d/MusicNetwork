@@ -32,7 +32,7 @@ public class NorthPanel extends JPanel {
 		JButton btnNewButton = new JButton("Save");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.EVT_MN_SAVE, null, true);
+				pcs.firePropertyChange(Events.EVT_MN_SAVE.toString(), null, true);
 			}
 		});
 		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
@@ -43,17 +43,17 @@ public class NorthPanel extends JPanel {
 		add(textField);
 		textField.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH, null, textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
 				prefs.put("textField", textField.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH, null, textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
 				prefs.put("textField", textField.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH, null, textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
 				prefs.put("textField", textField.getText());
 			}
 		});
@@ -77,7 +77,7 @@ public class NorthPanel extends JPanel {
 	}
 
 	public void fireEvents() {
-		pcs.firePropertyChange(Events.EVT_DB_PATH, null, textField.getText());
+		pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
 	}
 
 }

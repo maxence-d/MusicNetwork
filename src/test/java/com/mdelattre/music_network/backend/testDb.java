@@ -19,21 +19,21 @@ class testDb {
 
 	@Test
 	void testCanCreateDb() {
-		var db = new Database();
+		var db = new DatabaseInterface();
 		// Can write to non existing file
 		Path path = Paths.get("h:\\My Drive\\MusicNetwork\\test.txt");
-		Database.writeToFile(path, db);
+		DatabaseInterface.writeToFile(path, db);
 		assertTrue(Files.exists(path));
 		// Can read from file
-		var dbRead = Database.readFromFile(path);
+		var dbRead = DatabaseInterface.readFromFile(path);
 		assertEquals(db.getArtists(), dbRead.getArtists());
 
 		// Add artist and write
 		db.getArtists().put("test_key", new Artist("test_id", "test_name"));
-		Database.writeToFile(path, db);
+		DatabaseInterface.writeToFile(path, db);
 
 		// Read and compare
-		dbRead = Database.readFromFile(path);
+		dbRead = DatabaseInterface.readFromFile(path);
 		assertTrue(db.getArtists().equals(dbRead.getArtists()));
 
 		try {
@@ -44,23 +44,23 @@ class testDb {
 		}
 		assertFalse(Files.exists(path));
 		// Can create a new DB if it does not exist
-		dbRead = Database.readFromFile(path);
+		dbRead = DatabaseInterface.readFromFile(path);
 		assertNotNull(dbRead);
 
 		// False on can't write DB
-		assertFalse(Database.writeToFile(Paths.get("a:\\test.tmp"), db));
+		assertFalse(DatabaseInterface.writeToFile(Paths.get("a:\\test.tmp"), db));
 
 	}
 
 	@Test
 	void testCanWriteDb() {
-		var db = new Database();
+		var db = new DatabaseInterface();
 		assertNotNull(db);
 	}
 
 	@Test
 	void testGetArtist() {
-		var db = new Database();
+		var db = new DatabaseInterface();
 		// test artist does not exists
 		assertNull(db.getArtist("test_id"));
 		// test artist exists
@@ -72,7 +72,7 @@ class testDb {
 
 	@Test
 	void testAddArtist() {
-		var db = new Database();
+		var db = new DatabaseInterface();
 		// test artist does not exists
 		var artist = new Artist("test_id", "test_name");
 		assertTrue(db.addArtist(artist));

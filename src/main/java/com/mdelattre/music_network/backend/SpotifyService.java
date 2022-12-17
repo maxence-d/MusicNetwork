@@ -20,8 +20,10 @@ public class SpotifyService {
 			spotifyApi.setAccessToken(clientCredentials.getAccessToken());
 			logger.info("Connected to Spotify.");
 		} catch (Exception e) {
+			logger.exception(e);
 			logger.severe("Couldn't connect to Spotify.");
 		} catch (AssertionError e) {
+			logger.exception(e);
 			logger.severe("Couldn't connect to Spotify.");
 		}
 	}

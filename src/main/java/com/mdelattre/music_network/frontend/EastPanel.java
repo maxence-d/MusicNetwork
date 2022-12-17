@@ -42,7 +42,7 @@ public class EastPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange(Events.EVT_SP_ID_ENTERED, null, textField.getText());
+					pcs.firePropertyChange(Events.EVT_SP_ID_ENTERED.toString(), null, textField.getText());
 					textField.setText("");
 				}
 			}
