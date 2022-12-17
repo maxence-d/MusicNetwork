@@ -43,11 +43,11 @@ public class Database implements Serializable {
 	}
 
 	public static Database readFromFile(Path path) {
-		if (Files.exists(path) == false) {
-			logger.info("Path does not exists: %s, creating new database...", path);
-			return new Database();
-		}
 		try {
+			if (Files.exists(path) == false) {
+				logger.info("Path does not exists: %s, creating new database...", path);
+				return new Database();
+			}
 			FileInputStream fileInputStream = new FileInputStream(path.toString());
 			ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
 			Database db = (Database) objectInputStream.readObject();

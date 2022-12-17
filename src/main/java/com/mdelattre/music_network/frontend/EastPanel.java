@@ -1,11 +1,13 @@
 package com.mdelattre.music_network.frontend;
 
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -25,6 +27,7 @@ public class EastPanel extends JPanel {
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
 		JPanel panel = new JPanel();
+		panel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel.setMaximumSize(new Dimension(32767, 30));
 		add(panel);
 		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
@@ -39,11 +42,14 @@ public class EastPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					support.firePropertyChange(Events.EVT_SP_ID_ENTERED, null, textField.getText());
+					pcs.firePropertyChange(Events.EVT_SP_ID_ENTERED, null, textField.getText());
 					textField.setText("");
 				}
 			}
 		});
+
+		Component horizontalStrut = Box.createHorizontalStrut(5);
+		panel.add(horizontalStrut);
 		panel.add(textField);
 		textField.setColumns(10);
 
@@ -52,14 +58,14 @@ public class EastPanel extends JPanel {
 	}
 
 	/* PCS Boilerplate */
-	private PropertyChangeSupport support = new PropertyChangeSupport(this);
+	private PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 
 	public void addPropertyChangeListener(PropertyChangeListener pcl) {
-		support.addPropertyChangeListener(pcl);
+		pcs.addPropertyChangeListener(pcl);
 	}
 
 	public void removePropertyChangeListener(PropertyChangeListener pcl) {
-		support.removePropertyChangeListener(pcl);
+		pcs.removePropertyChangeListener(pcl);
 	}
 
 }

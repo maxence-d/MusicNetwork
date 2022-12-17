@@ -2,6 +2,7 @@ package com.mdelattre.music_network.backend;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import com.mdelattre.music_network.dummy.Security;
@@ -12,16 +13,20 @@ import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
 public class Kernel implements PropertyChangeListener {
+	static MadeLogger logger = MadeUtils.getLogger();
 	SpotifyService sp;
+	Path dbPath;
+	Database db;
 
 	public Kernel() {
+	}
+
+	public void initialize() {
 		logger.info("Connecting to Spotify...");
 		sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET);
 		logger.info("Connection: %s", sp.isOnline() ? "Online" : "Offline");
+		db = Database.readFromFile(dbPath);
 	}
-
-	static MadeLogger logger = MadeUtils.getLogger();
-	Database db = Database.readFromFile(Paths.get("h:\\My Drive\\MusicNetwork\\database.db"));
 
 	public Artist loadArtist(String id) {
 		var artist = db.getArtist(id);
@@ -37,8 +42,18 @@ public class Kernel implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
+		logger.debug("%s : %s", evt.getPropertyName(), evt.getNewValue());
 		if (evt.getPropertyName() == Events.EVT_SP_ID_ENTERED) {
 			this.loadArtist((String) evt.getNewValue());
+			return;
+		}
+		if (evt.getPropertyName() == Events.EVT_MN_SAVE) {
+			Database.writeToFile(dbPath, db);
+			return;
+		}
+		if (evt.getPropertyName() == Events.EVT_DB_PATH) {
+			this.dbPath = Paths.get((String) evt.getNewValue());
+			return;
 		}
 	}
 

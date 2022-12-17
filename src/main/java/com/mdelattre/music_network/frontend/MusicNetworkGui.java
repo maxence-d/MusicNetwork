@@ -6,7 +6,6 @@ import java.awt.EventQueue;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
@@ -33,6 +32,7 @@ public class MusicNetworkGui {
 	MadeLogger logger = MadeUtils.getLogger();
 	protected JPanel east;
 	private EastPanel eastPanel;
+	private NorthPanel north;
 
 	/**
 	 * Launch the application.
@@ -46,6 +46,9 @@ public class MusicNetworkGui {
 					window.kernel = new Kernel();
 
 					window.eastPanel.addPropertyChangeListener(window.kernel);
+					window.north.addPropertyChangeListener(window.kernel);
+					window.north.fireEvents();
+					window.kernel.initialize();
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -80,13 +83,11 @@ public class MusicNetworkGui {
 		view = viewer.getDefaultView();
 		view.getCamera().resetView();
 
-		JPanel north = new JPanel();
+		north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
 
-		JLabel lblNewLabel = new JLabel("north");
-		north.add(lblNewLabel);
-
 		JPanel south = new JPanel();
+		south.setBorder(new EmptyBorder(5, 5, 5, 5));
 		south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
 		frame.getContentPane().add(south, BorderLayout.SOUTH);
 
