@@ -52,11 +52,11 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 		switch (EventsDb.valueOf(evt.getPropertyName())) {
 		case DB_ARTIST_ADD:
 			artist = (Artist) evt.getNewValue();
-			graph.addNode(artist.getId());
+			graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
 			break;
 		case DB_ARTIST_INFO:
 			artist = (Artist) evt.getNewValue();
-			graph.addNode(artist.getId());
+			graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
 			break;
 		default:
 			break;

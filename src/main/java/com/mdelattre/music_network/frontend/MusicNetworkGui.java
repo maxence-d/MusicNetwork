@@ -32,6 +32,7 @@ public class MusicNetworkGui {
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				try {
+					System.setProperty("org.graphstream.ui", "swing");
 					MusicNetworkGui window = new MusicNetworkGui();
 					window.frame.setVisible(true);
 					window.kernel = new Kernel();
