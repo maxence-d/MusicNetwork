@@ -57,6 +57,7 @@ public class MusicNetworkGui {
 		NorthPanel north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
 		north.addPropertyChangeListener(kernel);
+		north.addPropertyChangeListener(center);
 
 		JPanel south = new JPanel();
 		south.setBorder(new EmptyBorder(5, 5, 5, 5));

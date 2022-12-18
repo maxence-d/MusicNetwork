@@ -19,6 +19,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.mdelattre.music_network.events.Events;
+import com.mdelattre.music_network.events.ReloadCssEvt;
 import com.mdelattre.music_network.events.SaveDbEvt;
 
 public class NorthPanel extends JPanel {
@@ -49,21 +50,21 @@ public class NorthPanel extends JPanel {
 		tfDatabasePath = new JTextField();
 		panel.add(tfDatabasePath);
 		tfDatabasePath.setBorder(new EmptyBorder(5, 5, 5, 5));
-		tfDatabasePath.setText(prefs.get("textField", ""));
+		tfDatabasePath.setText(prefs.get("tfDatabasePath", ""));
 		tfDatabasePath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
-				prefs.put("textField", tfDatabasePath.getText());
+				prefs.put("tfDatabasePath", tfDatabasePath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
-				prefs.put("textField", tfDatabasePath.getText());
+				prefs.put("tfDatabasePath", tfDatabasePath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
-				prefs.put("textField", tfDatabasePath.getText());
+				prefs.put("tfDatabasePath", tfDatabasePath.getText());
 			}
 		});
 		tfDatabasePath.setColumns(10);
@@ -71,21 +72,21 @@ public class NorthPanel extends JPanel {
 		tfCssPath = new JTextField();
 		panel.add(tfCssPath);
 		tfCssPath.setBorder(new EmptyBorder(5, 5, 5, 5));
-		tfCssPath.setText(prefs.get("textField", ""));
+		tfCssPath.setText(prefs.get("tfCssPath", ""));
 		tfCssPath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
-				prefs.put("textField", tfCssPath.getText());
+				prefs.put("tfCssPath", tfCssPath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
-				prefs.put("textField", tfCssPath.getText());
+				prefs.put("tfCssPath", tfCssPath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
 				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
-				prefs.put("textField", tfCssPath.getText());
+				prefs.put("tfCssPath", tfCssPath.getText());
 			}
 		});
 
@@ -127,6 +128,12 @@ public class NorthPanel extends JPanel {
 		panel_3.setLayout(new BorderLayout(0, 0));
 
 		JButton btnLoadCss = new JButton("Reload CSS");
+		btnLoadCss.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.EVT_LOAD_CSS.toString(), null,
+						new ReloadCssEvt(Paths.get(tfCssPath.getText())));
+			}
+		});
 		panel_3.add(btnLoadCss);
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {

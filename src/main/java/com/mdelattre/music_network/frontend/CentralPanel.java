@@ -14,7 +14,9 @@ import org.graphstream.ui.swingViewer.ViewPanel;
 import org.graphstream.ui.view.Viewer;
 import org.graphstream.ui.view.ViewerPipe;
 
+import com.mdelattre.music_network.events.Events;
 import com.mdelattre.music_network.events.EventsDb;
+import com.mdelattre.music_network.events.ReloadCssEvt;
 import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
@@ -53,18 +55,40 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 	public void propertyChange(PropertyChangeEvent evt) {
 		logger.debug("%s : %s", evt.getPropertyName(), evt.getNewValue());
 		Artist artist;
-		switch (EventsDb.valueOf(evt.getPropertyName())) {
-		case DB_ARTIST_ADD:
-			artist = (Artist) evt.getNewValue();
-			graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
-			break;
-		case DB_ARTIST_INFO:
-			artist = (Artist) evt.getNewValue();
-			graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
-			break;
-		default:
-			break;
+		try {
+			switch (EventsDb.valueOf(evt.getPropertyName())) {
+			case DB_ARTIST_ADD:
+				artist = (Artist) evt.getNewValue();
+				graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
+				break;
+			case DB_ARTIST_INFO:
+				artist = (Artist) evt.getNewValue();
+				graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
+				break;
+			default:
+				break;
+			}
+		} catch (Exception e) {
 		}
+
+		try {
+			switch (Events.valueOf(evt.getPropertyName())) {
+			case EVT_DB_PATH:
+				break;
+			case EVT_LOAD_CSS:
+				ReloadCssEvt reloadEvt = (ReloadCssEvt) evt.getNewValue();
+				graph.setAttribute("ui.stylesheet", "url('" + reloadEvt.getPath() + "')");
+				break;
+			case EVT_MN_SAVE:
+				break;
+			case EVT_SP_ID_ENTERED:
+				break;
+			default:
+				break;
+			}
+		} catch (Exception e) {
+		}
+
 	}
 
 }
