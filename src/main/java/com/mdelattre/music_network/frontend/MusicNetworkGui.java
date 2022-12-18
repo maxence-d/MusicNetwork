@@ -2,6 +2,7 @@ package com.mdelattre.music_network.frontend;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.nio.file.Paths;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -54,7 +55,7 @@ public class MusicNetworkGui {
 
 		NorthPanel north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
-		// north.addPropertyChangeListener(kernel);
+		north.addPropertyChangeListener(kernel);
 
 		JPanel south = new JPanel();
 		south.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -68,13 +69,13 @@ public class MusicNetworkGui {
 
 		EastPanel east = new EastPanel();
 		frame.getContentPane().add(east, BorderLayout.EAST);
-		// east.addPropertyChangeListener(kernel);
+		east.addPropertyChangeListener(kernel);
 
 		// load DB from gui value
-		// kernel.getDb().readFromFile(Paths.get(north.textField.getText()));
+		kernel.getDb().readFromFile(Paths.get(north.textField.getText()));
 
 		// Sync view with DB
-		// kernel.getDb().streamArtists();
+		kernel.getDb().streamArtists();
 
 		frame.setVisible(true);
 	}

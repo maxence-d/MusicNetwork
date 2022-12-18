@@ -44,6 +44,7 @@ public class DatabaseInterface {
 	}
 
 	public Database readFromFile(Path path) {
+		logger.debug("Read database from path %s", path);
 		try {
 			if (Files.exists(path) == false) {
 				logger.info("Path does not exists: %s, creating new database...", path);
@@ -57,6 +58,8 @@ public class DatabaseInterface {
 				}
 				objectInputStream.close();
 			}
+
+			logger.debug("Loaded %d artists", db.artists.size());
 			return db;
 		} catch (Exception e) {
 			logger.severe("Couldn't read database at path %s", path);
