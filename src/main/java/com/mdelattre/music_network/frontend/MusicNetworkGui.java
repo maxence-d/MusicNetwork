@@ -2,7 +2,6 @@ package com.mdelattre.music_network.frontend;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.EventQueue;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -17,61 +16,45 @@ import madeutils.gui.LoggerTextPane;
 
 public class MusicNetworkGui {
 
-	private JFrame frame;
-	private Kernel kernel;
 	MadeLogger logger = MadeUtils.getLogger();
-	protected JPanel east;
-	private EastPanel eastPanel;
-	private NorthPanel north;
-	private CentralPanel center;
+	private JFrame frame;
+	private Kernel kernel = new Kernel();
 
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					System.setProperty("org.graphstream.ui", "swing");
-					MusicNetworkGui window = new MusicNetworkGui();
-					window.frame.setVisible(true);
-					window.kernel = new Kernel();
-
-					window.eastPanel.addPropertyChangeListener(window.kernel);
-					window.north.addPropertyChangeListener(window.kernel);
-					window.kernel.getDb().addPropertyChangeListener(window.center);
-					// Transfer GUI values to kernel
-					window.north.fireEvents();
-					// Init kernel using GUI values
-					window.kernel.initialize();
-					// Sync view with DB
-					window.kernel.getDb().streamArtists();
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
+		try {
+			System.setProperty("org.graphstream.ui", "swing");
+			MusicNetworkGui window = new MusicNetworkGui();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 
 	/**
 	 * Create the application.
 	 */
 	public MusicNetworkGui() {
-		initialize();
+		init_gui();
+
 	}
 
 	/**
 	 * Initialize the contents of the frame.
 	 */
-	private void initialize() {
+	private void init_gui() {
 		frame = new JFrame();
 		frame.setBounds(100, 100, 450, 300);
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-		center = new CentralPanel();
+		CentralPanel center = new CentralPanel();
 		frame.getContentPane().add(center, BorderLayout.CENTER);
-		north = new NorthPanel();
+		kernel.getDb().addPropertyChangeListener(center);
+
+		NorthPanel north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
+		// north.addPropertyChangeListener(kernel);
 
 		JPanel south = new JPanel();
 		south.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -83,13 +66,17 @@ public class MusicNetworkGui {
 		loggerGui.setPreferredSize(new Dimension(0, 100));
 		south.add(loggerGui);
 
-		east = new JPanel();
+		EastPanel east = new EastPanel();
 		frame.getContentPane().add(east, BorderLayout.EAST);
-		east.setLayout(new BorderLayout(0, 0));
+		// east.addPropertyChangeListener(kernel);
 
-		eastPanel = new EastPanel();
-		east.add(eastPanel);
+		// load DB from gui value
+		// kernel.getDb().readFromFile(Paths.get(north.textField.getText()));
 
+		// Sync view with DB
+		// kernel.getDb().streamArtists();
+
+		frame.setVisible(true);
 	}
 
 }

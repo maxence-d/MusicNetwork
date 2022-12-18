@@ -10,10 +10,9 @@ import javax.swing.border.EmptyBorder;
 
 import org.graphstream.graph.Graph;
 import org.graphstream.graph.implementations.MultiGraph;
-import org.graphstream.ui.swing.SwingGraphRenderer;
-import org.graphstream.ui.swing_viewer.DefaultView;
-import org.graphstream.ui.swing_viewer.SwingViewer;
-import org.graphstream.ui.view.View;
+import org.graphstream.ui.swingViewer.ViewPanel;
+import org.graphstream.ui.view.Viewer;
+import org.graphstream.ui.view.ViewerPipe;
 
 import com.mdelattre.music_network.events.EventsDb;
 import com.mdelattre.music_network.model.Artist;
@@ -25,8 +24,11 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
 
 	private Graph graph;
-	private SwingViewer viewer;
-	private View view;
+	private Viewer viewer;
+	private ViewPanel view;
+	private Clicks clicks = new Clicks();
+
+	protected ViewerPipe pipe;
 
 	/**
 	 * Create the panel.
@@ -37,12 +39,12 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
 		graph = new MultiGraph("embedded");
-		viewer = new SwingViewer(graph, SwingViewer.ThreadingModel.GRAPH_IN_GUI_THREAD);
+		viewer = new Viewer(graph, Viewer.ThreadingModel.GRAPH_IN_GUI_THREAD);
 		viewer.enableAutoLayout();
-		add((DefaultView) viewer.addDefaultView(false, new SwingGraphRenderer()), BorderLayout.CENTER);
+		viewer.addDefaultView(false); // false indicates "no JFrame".
 		view = viewer.getDefaultView();
 		view.getCamera().resetView();
-
+		add(view, BorderLayout.CENTER);
 	}
 
 	@Override

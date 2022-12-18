@@ -21,11 +21,15 @@ public class Kernel implements PropertyChangeListener {
 	public Kernel() {
 	}
 
-	public void initialize() {
+	public boolean connectToSpotify() {
 		logger.info("Connecting to Spotify...");
 		sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET);
 		logger.info("Connection: %s", sp.isOnline() ? "Online" : "Offline");
-		db.readFromFile(dbPath);
+		return sp.isOnline();
+	}
+
+	public DatabaseInterface getDb() {
+		return db;
 	}
 
 	public Artist loadArtist(String id) {
@@ -57,10 +61,6 @@ public class Kernel implements PropertyChangeListener {
 			break;
 
 		}
-	}
-
-	public DatabaseInterface getDb() {
-		return db;
 	}
 
 }
