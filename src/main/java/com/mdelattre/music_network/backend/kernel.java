@@ -9,7 +9,8 @@ import java.util.TreeSet;
 
 import com.mdelattre.music_network.dummy.Security;
 import com.mdelattre.music_network.events.Events;
-import com.mdelattre.music_network.events.SaveDbEvt;
+import com.mdelattre.music_network.events.EvtGetRelatedArtists;
+import com.mdelattre.music_network.events.EvtSaveDb;
 import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
@@ -48,16 +49,14 @@ public class Kernel implements PropertyChangeListener {
 	}
 
 	public Set<Artist> loadRelated(Artist artist) {
-		if (artist.getRelated() == null) {
-			logger.info("Artist %s does not have related, getting from Spotify...", artist.getName());
-			var relateds = sp.getRelated(artist.getId());
-			Set<Artist> relatedArtists = new TreeSet<Artist>();
-			for (var related : relateds) {
-				Artist relatedArtist = loadArtist(related.getId());
-				relatedArtists.add(relatedArtist);
-			}
-			artist.setRelated(relatedArtists);
+		var relateds = sp.getRelated(artist.getId());
+		Set<Artist> relatedArtists = new TreeSet<Artist>();
+		for (var related : relateds) {
+			Artist relatedArtist = loadArtist(related.getId());
+			relatedArtists.add(relatedArtist);
 		}
+		artist.setRelated(relatedArtists);
+		db.streamArtist(artist);
 		return artist.getRelated();
 	}
 
@@ -69,12 +68,15 @@ public class Kernel implements PropertyChangeListener {
 			this.dbPath = Paths.get((String) evt.getNewValue());
 			break;
 		case EVT_MN_SAVE:
-			SaveDbEvt saveEvt = (SaveDbEvt) evt.getNewValue();
+			EvtSaveDb saveEvt = (EvtSaveDb) evt.getNewValue();
 			db.writeToFile(saveEvt.getPath());
 			break;
 		case EVT_SP_ID_ENTERED:
 			this.loadArtist((String) evt.getNewValue());
 			break;
+		case EVT_GET_RELATED_ARTISTS:
+			var evtRelated = (EvtGetRelatedArtists) evt.getNewValue();
+			loadRelated(loadArtist(evtRelated.getSpId()));
 		default:
 			break;
 

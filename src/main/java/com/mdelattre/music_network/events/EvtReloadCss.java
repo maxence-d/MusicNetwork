@@ -2,11 +2,11 @@ package com.mdelattre.music_network.events;
 
 import java.nio.file.Path;
 
-public class SaveDbEvt {
+public class EvtReloadCss {
 
 	private Path path;
 
-	public SaveDbEvt(Path path) {
+	public EvtReloadCss(Path path) {
 		this.path = path;
 	}
 

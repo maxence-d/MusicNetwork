@@ -52,12 +52,9 @@ public class MusicNetworkGui {
 
 		CentralPanel center = new CentralPanel();
 		frame.getContentPane().add(center, BorderLayout.CENTER);
-		kernel.getDb().addPropertyChangeListener(center);
 
 		NorthPanel north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
-		north.addPropertyChangeListener(kernel);
-		north.addPropertyChangeListener(center);
 
 		JPanel south = new JPanel();
 		south.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -71,8 +68,15 @@ public class MusicNetworkGui {
 
 		EastPanel east = new EastPanel();
 		frame.getContentPane().add(east, BorderLayout.EAST);
+
+		kernel.getDb().addPropertyChangeListener(center);
+		center.mouseManager.mnPopupMenu.addPropertyChangeListener(kernel);
+		north.addPropertyChangeListener(kernel);
+		north.addPropertyChangeListener(center);
 		east.addPropertyChangeListener(kernel);
 
+		// Load CSS
+		north.fireLoadCss();
 		// load DB from gui value
 		kernel.getDb().readFromFile(Paths.get(north.tfDatabasePath.getText()));
 

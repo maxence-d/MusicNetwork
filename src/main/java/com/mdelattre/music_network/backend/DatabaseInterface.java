@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-import com.mdelattre.music_network.events.EventsDb;
+import com.mdelattre.music_network.events.Events;
 import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
@@ -74,7 +74,7 @@ public class DatabaseInterface {
 			return false;
 		}
 		db.artists.put(artist.getId(), artist);
-		pcs.firePropertyChange(EventsDb.DB_ARTIST_ADD.toString(), null, artist);
+		pcs.firePropertyChange(Events.DB_ARTIST_ADD.toString(), null, artist);
 		return true;
 	}
 
@@ -83,8 +83,14 @@ public class DatabaseInterface {
 			return;
 
 		for (Artist artist : this.db.artists.values()) {
-			pcs.firePropertyChange(EventsDb.DB_ARTIST_INFO.toString(), null, artist);
+			pcs.firePropertyChange(Events.DB_ARTIST_INFO.toString(), null, artist);
 		}
+	}
+
+	public void streamArtist(Artist artist) {
+		if (this.db == null)
+			return;
+		pcs.firePropertyChange(Events.DB_ARTIST_INFO.toString(), null, artist);
 	}
 
 	/* PCS Boilerplate */

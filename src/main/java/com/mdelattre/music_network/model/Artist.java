@@ -3,11 +3,12 @@ package com.mdelattre.music_network.model;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 public class Artist implements Serializable, Comparable<Artist> {
 
 	private final String id;
-	private Set<Artist> related;
+	private Set<Artist> related = new TreeSet<>();
 
 	public String getId() {
 		return id;

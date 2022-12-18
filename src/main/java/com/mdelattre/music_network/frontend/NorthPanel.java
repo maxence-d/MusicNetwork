@@ -19,8 +19,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.mdelattre.music_network.events.Events;
-import com.mdelattre.music_network.events.ReloadCssEvt;
-import com.mdelattre.music_network.events.SaveDbEvt;
+import com.mdelattre.music_network.events.EvtReloadCss;
+import com.mdelattre.music_network.events.EvtSaveDb;
 
 public class NorthPanel extends JPanel {
 
@@ -131,17 +131,21 @@ public class NorthPanel extends JPanel {
 		btnLoadCss.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				pcs.firePropertyChange(Events.EVT_LOAD_CSS.toString(), null,
-						new ReloadCssEvt(Paths.get(tfCssPath.getText())));
+						new EvtReloadCss(Paths.get(tfCssPath.getText())));
 			}
 		});
 		panel_3.add(btnLoadCss);
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				pcs.firePropertyChange(Events.EVT_MN_SAVE.toString(), null,
-						new SaveDbEvt(Paths.get(tfDatabasePath.getText())));
+						new EvtSaveDb(Paths.get(tfDatabasePath.getText())));
 			}
 		});
 
+	}
+
+	public void fireLoadCss() {
+		pcs.firePropertyChange(Events.EVT_LOAD_CSS.toString(), null, new EvtReloadCss(Paths.get(tfCssPath.getText())));
 	}
 
 	/* PCS Boilerplate */
