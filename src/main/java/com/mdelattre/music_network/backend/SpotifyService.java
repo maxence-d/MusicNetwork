@@ -6,7 +6,6 @@ import se.michaelthelin.spotify.SpotifyApi;
 import se.michaelthelin.spotify.model_objects.credentials.ClientCredentials;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.requests.authorization.client_credentials.ClientCredentialsRequest;
-import se.michaelthelin.spotify.requests.data.artists.GetArtistRequest;
 
 public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -34,13 +33,26 @@ public class SpotifyService {
 
 	public Artist getArtist(String spId) {
 		try {
-			GetArtistRequest getArtistRequest = spotifyApi.getArtist(spId).build();
-			return getArtistRequest.execute();
+			var request = spotifyApi.getArtist(spId).build();
+			return request.execute();
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at getArtist with parameter %s", spId);
 			return null;
 		} catch (AssertionError e) {
 			logger.severe("SpotifyService: error at getArtist with parameter %s", spId);
+			return null;
+		}
+	}
+
+	public Artist[] getRelated(String spId) {
+		try {
+			var request = spotifyApi.getArtistsRelatedArtists(spId).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getNeighbors with parameter %s", spId);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getNeighbors with parameter %s", spId);
 			return null;
 		}
 	}

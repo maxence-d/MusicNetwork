@@ -1,15 +1,17 @@
 package com.mdelattre.music_network.frontend;
 
-import java.awt.Component;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.nio.file.Paths;
 import java.util.prefs.Preferences;
 
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
@@ -17,56 +19,127 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.mdelattre.music_network.events.Events;
+import com.mdelattre.music_network.events.SaveDbEvt;
 
 public class NorthPanel extends JPanel {
 
 	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
-	protected JTextField textField;
+	protected JTextField tfDatabasePath;
+	protected JTextField tfCssPath;
 
 	/**
 	 * Create the panel.
 	 */
 	public NorthPanel() {
 		setBorder(new EmptyBorder(5, 5, 5, 5));
-
-		JButton btnNewButton = new JButton("Save");
-		btnNewButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.EVT_MN_SAVE.toString(), null, true);
-			}
-		});
 		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 
-		textField = new JTextField();
-		textField.setBorder(new EmptyBorder(5, 5, 5, 5));
-		textField.setText(prefs.get("textField", ""));
-		add(textField);
-		textField.getDocument().addDocumentListener(new DocumentListener() {
+		initBoxDatabasePath();
+		initBoxCssPath();
+	}
+
+	private void initBoxDatabasePath() {
+	}
+
+	private void initBoxCssPath() {
+
+		panel = new JPanel();
+		panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+		tfDatabasePath = new JTextField();
+		panel.add(tfDatabasePath);
+		tfDatabasePath.setBorder(new EmptyBorder(5, 5, 5, 5));
+		tfDatabasePath.setText(prefs.get("textField", ""));
+		tfDatabasePath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
-				prefs.put("textField", textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
+				prefs.put("textField", tfDatabasePath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
-				prefs.put("textField", textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
+				prefs.put("textField", tfDatabasePath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
-				prefs.put("textField", textField.getText());
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfDatabasePath.getText());
+				prefs.put("textField", tfDatabasePath.getText());
 			}
 		});
-		textField.setColumns(10);
+		tfDatabasePath.setColumns(10);
 
-		Component horizontalStrut = Box.createHorizontalStrut(5);
-		add(horizontalStrut);
-		add(btnNewButton);
+		tfCssPath = new JTextField();
+		panel.add(tfCssPath);
+		tfCssPath.setBorder(new EmptyBorder(5, 5, 5, 5));
+		tfCssPath.setText(prefs.get("textField", ""));
+		tfCssPath.getDocument().addDocumentListener(new DocumentListener() {
+			public void changedUpdate(DocumentEvent e) {
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
+				prefs.put("textField", tfCssPath.getText());
+			}
+
+			public void removeUpdate(DocumentEvent e) {
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
+				prefs.put("textField", tfCssPath.getText());
+			}
+
+			public void insertUpdate(DocumentEvent e) {
+				pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, tfCssPath.getText());
+				prefs.put("textField", tfCssPath.getText());
+			}
+		});
+
+		JPanel panel_4 = new JPanel();
+		panel_4.setMaximumSize(new Dimension(200, 32767));
+		add(panel_4);
+		panel_4.setLayout(new BoxLayout(panel_4, BoxLayout.Y_AXIS));
+
+		JPanel panel_5 = new JPanel();
+		panel_4.add(panel_5);
+		panel_5.setLayout(new BorderLayout(0, 0));
+
+		JLabel lblNewLabel = new JLabel("Database path");
+		panel_5.add(lblNewLabel, BorderLayout.CENTER);
+
+		JPanel panel_6 = new JPanel();
+		panel_4.add(panel_6);
+		panel_6.setLayout(new BorderLayout(0, 0));
+
+		JLabel lblNewLabel_1 = new JLabel("CSS path");
+		panel_6.add(lblNewLabel_1, BorderLayout.CENTER);
+		tfCssPath.setColumns(10);
+		add(panel);
+
+		JPanel panel_1 = new JPanel();
+		panel_1.setMaximumSize(new Dimension(200, 32767));
+		add(panel_1);
+		panel_1.setLayout(new BoxLayout(panel_1, BoxLayout.Y_AXIS));
+
+		JPanel panel_2 = new JPanel();
+		panel_1.add(panel_2);
+		panel_2.setLayout(new BorderLayout(0, 0));
+
+		JButton btnNewButton = new JButton("Save");
+		panel_2.add(btnNewButton);
+
+		JPanel panel_3 = new JPanel();
+		panel_1.add(panel_3);
+		panel_3.setLayout(new BorderLayout(0, 0));
+
+		JButton btnLoadCss = new JButton("Reload CSS");
+		panel_3.add(btnLoadCss);
+		btnNewButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.EVT_MN_SAVE.toString(), null,
+						new SaveDbEvt(Paths.get(tfDatabasePath.getText())));
+			}
+		});
 
 	}
 
 	/* PCS Boilerplate */
 	private PropertyChangeSupport pcs = new PropertyChangeSupport(this);
+	private JPanel panel;
 
 	public void addPropertyChangeListener(PropertyChangeListener pcl) {
 		pcs.addPropertyChangeListener(pcl);
@@ -74,10 +147,6 @@ public class NorthPanel extends JPanel {
 
 	public void removePropertyChangeListener(PropertyChangeListener pcl) {
 		pcs.removePropertyChangeListener(pcl);
-	}
-
-	public void fireEvents() {
-		pcs.firePropertyChange(Events.EVT_DB_PATH.toString(), null, textField.getText());
 	}
 
 }

@@ -6,10 +6,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.graphstream.graph.Node;
-import org.graphstream.ui.geom.Point3;
 import org.graphstream.ui.graphicGraph.GraphicElement;
 import org.graphstream.ui.graphicGraph.GraphicGraph;
-import org.graphstream.ui.graphicGraph.stylesheet.Selector;
 import org.graphstream.ui.view.View;
 
 import madeutils.MadeLogger;
@@ -20,39 +18,83 @@ public class MouseManager implements org.graphstream.ui.view.util.MouseManager {
 	private GraphicGraph graph;
 	private View view;
 
-	@Override
-	public void mouseClicked(MouseEvent e) {
-		logger.debug(e);
+	protected GraphicElement clickedElement;
+	protected GraphicElement clickedElementPrevious;
+
+	protected Set<Node> selectedElements = new TreeSet<>(new Comparator<Node>() {
+		@Override
+		public int compare(Node o1, Node o2) {
+			return o1.getId().compareTo(o2.getId());
+		}
+	});
+
+	private void clearSelected() {
+		for (Node selectedElement : selectedElements) {
+			selectedElement.removeAttribute("ui.selected");
+		}
+		selectedElements.clear();
 	}
 
 	@Override
-	public void mousePressed(MouseEvent e) {
-		logger.debug(e);
+	public void mouseClicked(MouseEvent me) {
+		// logger.debug(e);
 	}
 
 	@Override
-	public void mouseReleased(MouseEvent e) {
-		logger.debug(e);
+	public void mousePressed(MouseEvent me) {
+		// logger.debug(me);
+
+		if (me.getButton() == MouseEvent.BUTTON1) {
+			clickedElementPrevious = clickedElement;
+			if (clickedElementPrevious != null) {
+				clickedElementPrevious.removeAttribute("ui.clicked");
+			}
+			clickedElement = view.findNodeOrSpriteAt(me.getX(), me.getY());
+			if (clickedElement != null) {
+				clickedElement.addAttribute("ui.clicked");
+			}
+
+			if (KeyHandler.isShiftPressed() == false) {
+				clearSelected();
+				if (clickedElement != null) {
+					selectedElements.add((Node) clickedElement);
+				}
+			} else {
+				if (clickedElementPrevious != null) {
+					clickedElementPrevious.addAttribute("ui.selected");
+					selectedElements.add((Node) clickedElementPrevious);
+				}
+				if (clickedElement != null) {
+					clickedElement.addAttribute("ui.selected");
+					selectedElements.add((Node) clickedElement);
+				}
+			}
+		}
 	}
 
 	@Override
-	public void mouseEntered(MouseEvent e) {
-		logger.debug(e);
+	public void mouseReleased(MouseEvent me) {
+		// logger.debug(e);
 	}
 
 	@Override
-	public void mouseExited(MouseEvent e) {
-		logger.debug(e);
+	public void mouseEntered(MouseEvent me) {
+		// logger.debug(e);
 	}
 
 	@Override
-	public void mouseDragged(MouseEvent e) {
-		logger.debug(e);
+	public void mouseExited(MouseEvent me) {
+		// logger.debug(e);
 	}
 
 	@Override
-	public void mouseMoved(MouseEvent e) {
-		logger.debug(e);
+	public void mouseDragged(MouseEvent me) {
+		// logger.debug(e);
+	}
+
+	@Override
+	public void mouseMoved(MouseEvent me) {
+		// logger.debug(e);
 	}
 
 	@Override
@@ -66,6 +108,5 @@ public class MouseManager implements org.graphstream.ui.view.util.MouseManager {
 	@Override
 	public void release() {
 	}
-
 
 }

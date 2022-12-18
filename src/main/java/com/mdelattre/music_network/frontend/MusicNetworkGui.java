@@ -24,6 +24,7 @@ public class MusicNetworkGui {
 	/**
 	 * Launch the application.
 	 */
+	@SuppressWarnings("unused")
 	public static void main(String[] args) {
 		try {
 			System.setProperty("org.graphstream.ui", "swing");
@@ -42,7 +43,7 @@ public class MusicNetworkGui {
 	}
 
 	/**
-	 * Initialize the contents of the frame.
+	 * Initialise the contents of the frame.
 	 */
 	private void init_gui() {
 		frame = new JFrame();
@@ -72,10 +73,13 @@ public class MusicNetworkGui {
 		east.addPropertyChangeListener(kernel);
 
 		// load DB from gui value
-		kernel.getDb().readFromFile(Paths.get(north.textField.getText()));
+		kernel.getDb().readFromFile(Paths.get(north.tfDatabasePath.getText()));
 
 		// Sync view with DB
 		kernel.getDb().streamArtists();
+
+		// Connect to spotify
+		kernel.connectToSpotify();
 
 		frame.setVisible(true);
 	}

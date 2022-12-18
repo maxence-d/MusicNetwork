@@ -2,10 +2,12 @@ package com.mdelattre.music_network.model;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.Set;
 
 public class Artist implements Serializable, Comparable<Artist> {
 
 	private final String id;
+	private Set<Artist> related;
 
 	public String getId() {
 		return id;
@@ -17,6 +19,10 @@ public class Artist implements Serializable, Comparable<Artist> {
 		super();
 		this.id = id;
 		this.name = name;
+	}
+
+	public String getName() {
+		return name;
 	}
 
 	@Override
@@ -41,8 +47,12 @@ public class Artist implements Serializable, Comparable<Artist> {
 		return Objects.equals(id, other.id);
 	}
 
-	public String getName() {
-		return name;
+	public Set<Artist> getRelated() {
+		return related;
+	}
+
+	public void setRelated(Set<Artist> neighbors) {
+		this.related = neighbors;
 	}
 
 }

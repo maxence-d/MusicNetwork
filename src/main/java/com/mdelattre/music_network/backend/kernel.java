@@ -4,9 +4,12 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Set;
+import java.util.TreeSet;
 
 import com.mdelattre.music_network.dummy.Security;
 import com.mdelattre.music_network.events.Events;
+import com.mdelattre.music_network.events.SaveDbEvt;
 import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
@@ -44,6 +47,20 @@ public class Kernel implements PropertyChangeListener {
 		return artist;
 	}
 
+	public Set<Artist> loadRelated(Artist artist) {
+		if (artist.getRelated() == null) {
+			logger.info("Artist %s does not have related, getting from Spotify...", artist.getName());
+			var relateds = sp.getRelated(artist.getId());
+			Set<Artist> relatedArtists = new TreeSet<Artist>();
+			for (var related : relateds) {
+				Artist relatedArtist = loadArtist(related.getId());
+				relatedArtists.add(relatedArtist);
+			}
+			artist.setRelated(relatedArtists);
+		}
+		return artist.getRelated();
+	}
+
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		logger.debug("%s : %s", evt.getPropertyName(), evt.getNewValue());
@@ -52,7 +69,8 @@ public class Kernel implements PropertyChangeListener {
 			this.dbPath = Paths.get((String) evt.getNewValue());
 			break;
 		case EVT_MN_SAVE:
-			db.writeToFile(dbPath);
+			SaveDbEvt saveEvt = (SaveDbEvt) evt.getNewValue();
+			db.writeToFile(saveEvt.getPath());
 			break;
 		case EVT_SP_ID_ENTERED:
 			this.loadArtist((String) evt.getNewValue());

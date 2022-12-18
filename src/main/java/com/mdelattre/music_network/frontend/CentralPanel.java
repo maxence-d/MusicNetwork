@@ -26,7 +26,6 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 	private Graph graph;
 	private Viewer viewer;
 	private ViewPanel view;
-	private Clicks clicks = new Clicks();
 
 	protected ViewerPipe pipe;
 
@@ -45,6 +44,9 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 		view = viewer.getDefaultView();
 		view.getCamera().resetView();
 		add(view, BorderLayout.CENTER);
+
+		viewer.getDefaultView().setMouseManager(new MouseManager());
+		viewer.getDefaultView().addKeyListener(new KeyHandler());
 	}
 
 	@Override
