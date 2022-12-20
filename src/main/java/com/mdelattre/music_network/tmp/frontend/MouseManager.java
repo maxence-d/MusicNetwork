@@ -40,6 +40,7 @@ public class MouseManager implements org.graphstream.ui.view.util.MouseManager {
 	@Override
 	public void mouseClicked(MouseEvent me) {
 		// logger.debug(e);
+		view.requestFocus();
 	}
 
 	@Override

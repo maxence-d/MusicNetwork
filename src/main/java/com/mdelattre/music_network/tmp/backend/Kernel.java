@@ -4,17 +4,17 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Set;
-import java.util.TreeSet;
 
 import com.mdelattre.music_network.dummy.Security;
 import com.mdelattre.music_network.events.Events;
 import com.mdelattre.music_network.events.EvtGetRelatedArtists;
 import com.mdelattre.music_network.events.EvtSaveDb;
-import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.Paging;
 
 public class Kernel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -37,27 +37,29 @@ public class Kernel implements PropertyChangeListener {
 	}
 
 	public Artist loadArtist(String id) {
-		var artist = db.getArtist(id);
+		Artist artist = db.getArtist(id);
 		if (artist == null) {
 			logger.info("Artist %s not in database, getting from Spotify...", id);
-			artist = Serializer.deserArtist(sp.getArtist(id));
-			if (artist != null) {
-				db.addArtist(artist);
-			}
+			db.addArtist(artist);
 		}
 		return artist;
 	}
 
-	public Set<Artist> loadRelated(Artist artist) {
-		var relateds = sp.getRelated(artist.getId());
-		Set<Artist> relatedArtists = new TreeSet<Artist>();
+	public void loadRelated(Artist artist) {
+		Artist[] relateds = sp.getRelated(artist.getId());
 		for (var related : relateds) {
 			Artist relatedArtist = loadArtist(related.getId());
-			relatedArtists.add(relatedArtist);
+			db.addRelatedArtist(artist.getId(), relatedArtist);
 		}
-		artist.setRelated(relatedArtists);
 		db.streamArtist(artist);
-		return artist.getRelated();
+	}
+
+	public void loadDisco(Artist artist) {
+		Paging<AlbumSimplified> albums = sp.getAlbums(artist.getId());
+		for (AlbumSimplified album : albums.getItems()) {
+
+			logger.info(album);
+		}
 	}
 
 	@Override
@@ -77,6 +79,10 @@ public class Kernel implements PropertyChangeListener {
 		case EVT_GET_RELATED_ARTISTS:
 			var evtRelated = (EvtGetRelatedArtists) evt.getNewValue();
 			loadRelated(loadArtist(evtRelated.getSpId()));
+
+		case EVT_GET_DISCO:
+			loadDisco(loadArtist((String) evt.getNewValue()));
+
 		default:
 			break;
 

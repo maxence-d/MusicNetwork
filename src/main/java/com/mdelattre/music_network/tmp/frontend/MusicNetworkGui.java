@@ -1,25 +1,20 @@
 package com.mdelattre.music_network.frontend;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.nio.file.Paths;
 
-import javax.swing.BoxLayout;
 import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.backend.Kernel;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import madeutils.gui.LoggerTextPane;
 
 public class MusicNetworkGui {
 
 	MadeLogger logger = MadeUtils.getLogger();
 	private JFrame frame;
-	private Kernel kernel = new Kernel();
+	protected Kernel kernel = new Kernel();
 
 	/**
 	 * Launch the application.
@@ -56,15 +51,7 @@ public class MusicNetworkGui {
 		NorthPanel north = new NorthPanel();
 		frame.getContentPane().add(north, BorderLayout.NORTH);
 
-		JPanel south = new JPanel();
-		south.setBorder(new EmptyBorder(5, 5, 5, 5));
-		south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
-		frame.getContentPane().add(south, BorderLayout.SOUTH);
-
-		LoggerTextPane loggerGui = new LoggerTextPane();
-		loggerGui.setLogger(logger.getLogger());
-		loggerGui.setPreferredSize(new Dimension(0, 100));
-		south.add(loggerGui);
+		frame.getContentPane().add(new ArtistPanel(), BorderLayout.SOUTH);
 
 		EastPanel east = new EastPanel();
 		frame.getContentPane().add(east, BorderLayout.EAST);

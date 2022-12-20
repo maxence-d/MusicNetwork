@@ -23,6 +23,7 @@ public class PopupMenu extends JPopupMenu {
 	MadeLogger logger = MadeUtils.getLogger();
 	private JMenuItem menuGetRelated;
 	private MouseManager mouseManager;
+	private JMenuItem menuGetDisco;
 
 	public PopupMenu(MouseManager mn) {
 		this.mouseManager = mn;
@@ -41,6 +42,18 @@ public class PopupMenu extends JPopupMenu {
 			}
 		});
 		this.add(menuGetRelated);
+
+		menuGetDisco = new JMenuItem();
+		menuGetDisco.setText("Get related artists");
+		menuGetDisco.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent evt) {
+				var node = mouseManager.getClickedNode();
+				if (node != null) {
+					pcs.firePropertyChange(Events.EVT_GET_DISCO.toString(), null, node.getId());
+				}
+			}
+		});
+		this.add(menuGetDisco);
 
 	}
 

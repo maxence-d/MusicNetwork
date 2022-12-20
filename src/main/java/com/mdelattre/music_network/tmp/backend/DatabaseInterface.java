@@ -11,10 +11,10 @@ import java.nio.file.Path;
 import java.util.Map;
 
 import com.mdelattre.music_network.events.Events;
-import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class DatabaseInterface {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -103,4 +103,9 @@ public class DatabaseInterface {
 	public void removePropertyChangeListener(PropertyChangeListener pcl) {
 		pcs.removePropertyChangeListener(pcl);
 	}
+
+	public void addRelatedArtist(String id, Artist relatedArtist) {
+		db.relatedArtists.add(id, relatedArtist);
+	}
+
 }

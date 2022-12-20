@@ -16,10 +16,10 @@ import org.graphstream.ui.view.ViewerPipe;
 
 import com.mdelattre.music_network.events.Events;
 import com.mdelattre.music_network.events.EvtReloadCss;
-import com.mdelattre.music_network.model.Artist;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class CentralPanel extends JPanel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -88,7 +88,7 @@ public class CentralPanel extends JPanel implements PropertyChangeListener {
 
 	void putArtistOnGraph(Artist artist) {
 		graph.addNode(artist.getId()).setAttribute("ui.label", artist.getName());
-		for (Artist related : artist.getRelated()) {
+		for (Artist related : db) {
 			try {
 				graph.addEdge(String.format("%s_%s", artist.getId(), related.getId()), artist.getId(), related.getId(),
 						true);

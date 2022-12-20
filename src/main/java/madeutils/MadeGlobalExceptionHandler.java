@@ -6,6 +6,7 @@ public class MadeGlobalExceptionHandler implements Thread.UncaughtExceptionHandl
 
 	public MadeGlobalExceptionHandler(MadeLogger logger) {
 		this.logger = logger;
+		logger.debug("UncaughtExceptionHandler installed.");
 	}
 
 	public void uncaughtException(Thread t, Throwable e) {
