@@ -1,0 +1,10 @@
+package com.mdelattre.music_network.controller;
+
+public class Events {
+
+	public static final String USER_SEARCH_ID = "USER_SEARCH_ID";
+	public static final String USER_SEARCH_ID_SUCCESS = "USER_SEARCH_ID_SUCCESS";
+	public static final String NEW_ARTIST = "NEW_ARTIST";
+	public static final String LOAD_CSS = "LOAD_CSS";
+	public static final String SAVE_DB = "SAVE_DB";;
+}

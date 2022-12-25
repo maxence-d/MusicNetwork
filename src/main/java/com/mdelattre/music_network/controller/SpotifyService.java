@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.backend;
+package com.mdelattre.music_network.controller;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;

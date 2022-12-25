@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.mdelattre.music_network.dummy.Security;
+import com.mdelattre.music_network.controller.Security;
 
 class testSpotifyService {
 

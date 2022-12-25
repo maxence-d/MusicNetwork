@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.dummy;
+package com.mdelattre.music_network.controller;
 
 public class Security {
 	public static final String CLIENT_ID = "b0aa71242271476fb9f5ed7800fc36b3";

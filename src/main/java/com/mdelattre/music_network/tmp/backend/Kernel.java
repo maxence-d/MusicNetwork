@@ -5,7 +5,8 @@ import java.beans.PropertyChangeListener;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import com.mdelattre.music_network.dummy.Security;
+import com.mdelattre.music_network.controller.Security;
+import com.mdelattre.music_network.controller.SpotifyService;
 import com.mdelattre.music_network.events.Events;
 import com.mdelattre.music_network.events.EvtGetRelatedArtists;
 import com.mdelattre.music_network.events.EvtSaveDb;

@@ -5,7 +5,7 @@ import java.nio.file.Paths;
 
 import javax.swing.JFrame;
 
-import com.mdelattre.music_network.backend.Kernel;
+import com.mdelattre.music_network.view.NorthPanel;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -72,7 +72,7 @@ public class MusicNetworkGui {
 
 		// Connect to spotify
 		kernel.connectToSpotify();
-
+		frame.pack();
 		frame.setVisible(true);
 	}
 
