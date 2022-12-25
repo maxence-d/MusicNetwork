@@ -6,5 +6,6 @@ public class Events {
 	public static final String USER_SEARCH_ID_SUCCESS = "USER_SEARCH_ID_SUCCESS";
 	public static final String NEW_ARTIST = "NEW_ARTIST";
 	public static final String LOAD_CSS = "LOAD_CSS";
-	public static final String SAVE_DB = "SAVE_DB";;
+	public static final String SAVE_DB = "SAVE_DB";
+	public static final String APP_CLOSING = "APP_CLOSING";
 }

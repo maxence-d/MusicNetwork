@@ -7,6 +7,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.prefs.Preferences;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -18,6 +19,7 @@ import com.mdelattre.music_network.controller.Events;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
+	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
 
 	/**
 	 * Create the panel.
@@ -70,14 +72,23 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					MainWindow.pcs.firePropertyChange(Events.NEW_ARTIST, null, textField.getText());
+					MainWindow.pcs.firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
 					textField.setText("");
 				}
 			}
 		});
+
 	}
 
 	public void clearTextField() {
 		textField.setText("");
+	}
+
+	@Override
+	public void removeNotify() {
+		// TODO Auto-generated method stub
+		super.removeNotify();
+
+		// prefs.put("tfDatabasePath", tfDatabasePath.getText());
 	}
 }

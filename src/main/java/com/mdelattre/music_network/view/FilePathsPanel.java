@@ -3,6 +3,8 @@ package com.mdelattre.music_network.view;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.prefs.Preferences;
 
 import javax.swing.JButton;
@@ -12,11 +14,13 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-public class FilePathsPanel extends JPanel {
+import com.mdelattre.music_network.controller.Events;
+
+public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 
 	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
-	private JTextField textField;
-	private JTextField textField_1;
+	private JTextField tfDatabasePath;
+	private JTextField tfCssPath;
 
 	/**
 	 * Create the panel.
@@ -38,15 +42,15 @@ public class FilePathsPanel extends JPanel {
 		gbc_lblNewLabel.gridy = 0;
 		add(lblNewLabel, gbc_lblNewLabel);
 
-		textField = new JTextField();
-		GridBagConstraints gbc_textField = new GridBagConstraints();
-		gbc_textField.weightx = 1.0;
-		gbc_textField.insets = new Insets(0, 0, 5, 5);
-		gbc_textField.fill = GridBagConstraints.BOTH;
-		gbc_textField.gridx = 1;
-		gbc_textField.gridy = 0;
-		add(textField, gbc_textField);
-		textField.setColumns(10);
+		tfDatabasePath = new JTextField(prefs.get("tfDatabasePath", ""));
+		GridBagConstraints gbc_tfDatabasePath = new GridBagConstraints();
+		gbc_tfDatabasePath.weightx = 1.0;
+		gbc_tfDatabasePath.insets = new Insets(0, 0, 5, 5);
+		gbc_tfDatabasePath.fill = GridBagConstraints.BOTH;
+		gbc_tfDatabasePath.gridx = 1;
+		gbc_tfDatabasePath.gridy = 0;
+		add(tfDatabasePath, gbc_tfDatabasePath);
+		tfDatabasePath.setColumns(10);
 
 		JButton btnNewButton = new JButton("Save database");
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
@@ -66,14 +70,14 @@ public class FilePathsPanel extends JPanel {
 		gbc_lblNewLabel_1.gridy = 1;
 		add(lblNewLabel_1, gbc_lblNewLabel_1);
 
-		textField_1 = new JTextField();
-		GridBagConstraints gbc_textField_1 = new GridBagConstraints();
-		gbc_textField_1.insets = new Insets(0, 0, 0, 5);
-		gbc_textField_1.fill = GridBagConstraints.BOTH;
-		gbc_textField_1.gridx = 1;
-		gbc_textField_1.gridy = 1;
-		add(textField_1, gbc_textField_1);
-		textField_1.setColumns(10);
+		tfCssPath = new JTextField(prefs.get("tfCssPath", ""));
+		GridBagConstraints gbc_tfCssPath = new GridBagConstraints();
+		gbc_tfCssPath.insets = new Insets(0, 0, 0, 5);
+		gbc_tfCssPath.fill = GridBagConstraints.BOTH;
+		gbc_tfCssPath.gridx = 1;
+		gbc_tfCssPath.gridy = 1;
+		add(tfCssPath, gbc_tfCssPath);
+		tfCssPath.setColumns(10);
 
 		JButton btnNewButton_1 = new JButton("Reload CSS");
 		GridBagConstraints gbc_btnNewButton_1 = new GridBagConstraints();
@@ -82,14 +86,15 @@ public class FilePathsPanel extends JPanel {
 		gbc_btnNewButton_1.gridy = 1;
 		add(btnNewButton_1, gbc_btnNewButton_1);
 
-		initBoxDatabasePath();
-		initBoxCssPath();
+		MainWindow.pcs.addPropertyChangeListener(this);
 	}
 
-	private void initBoxDatabasePath() {
-	}
-
-	private void initBoxCssPath() {
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.APP_CLOSING) {
+			prefs.put("tfDatabasePath", tfDatabasePath.getText());
+			prefs.put("tfCssPath", tfCssPath.getText());
+		}
 
 	}
 
