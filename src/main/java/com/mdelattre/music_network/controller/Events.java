@@ -8,4 +8,8 @@ public class Events {
 	public static final String LOAD_CSS = "LOAD_CSS";
 	public static final String SAVE_DB = "SAVE_DB";
 	public static final String APP_CLOSING = "APP_CLOSING";
+	public static final String WRITE_PATH_DB = "WRITE_PATH_DB";
+	public static final String WRITE_PATH_CSS = "WRITE_PATH_CSS";
+	public static final String LOAD_PATH_DB = "LOAD_PATH_DB";
+	public static final String LOAD_PATH_CSS = "LOAD_PATH_CSS";
 }

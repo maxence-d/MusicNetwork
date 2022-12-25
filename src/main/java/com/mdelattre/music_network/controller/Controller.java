@@ -3,6 +3,7 @@ package com.mdelattre.music_network.controller;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.prefs.Preferences;
 
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
@@ -17,13 +18,20 @@ public class Controller implements PropertyChangeListener {
 	private Model model;
 	private MainWindow view;
 	private SpotifyService sp;
+	private String pathCss;
+	private String pathDb;
+	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
 
 	public Controller(Model model, MainWindow view) {
 		this.model = model;
 		this.view = view;
 		this.view.addPropertyChangeListener(this);
-		this.addPropertyChangeListener(view);
+		this.view.listenToController(this);
 		this.sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET);
+		pathCss = prefs.get("pathCss", "");
+		pathDb = prefs.get("pathDb", "");
+		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
+		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 	}
 
 	@Override
@@ -46,7 +54,15 @@ public class Controller implements PropertyChangeListener {
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 			return;
+		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
+			prefs.put("pathDb", pathDb);
+			prefs.put("pathCss", pathCss);
+		} else if (evt.getPropertyName() == Events.WRITE_PATH_CSS) {
+			this.pathCss = (String) evt.getNewValue();
+		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
+			this.pathDb = (String) evt.getNewValue();
 		}
+
 	}
 
 	/* PCS Boilerplate */

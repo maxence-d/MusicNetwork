@@ -11,6 +11,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
 
 import madeutils.MadeGlobalExceptionHandler;
@@ -109,6 +110,11 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID_SUCCESS) {
 			this.northPanel.clearTextField();
 		}
+	}
+
+	public void listenToController(Controller controller) {
+		controller.addPropertyChangeListener(this);
+		controller.addPropertyChangeListener(this.northPanel.filePathsPanel);
 	}
 
 }

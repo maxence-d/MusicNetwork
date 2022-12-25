@@ -7,7 +7,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.util.prefs.Preferences;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -19,7 +18,7 @@ import com.mdelattre.music_network.controller.Events;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
-	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
+	protected FilePathsPanel filePathsPanel;
 
 	/**
 	 * Create the panel.
@@ -34,7 +33,7 @@ public class NorthPanel extends JPanel {
 		add(panel_1, BorderLayout.CENTER);
 		panel_1.setLayout(new BoxLayout(panel_1, BoxLayout.X_AXIS));
 
-		FilePathsPanel filePathsPanel = new FilePathsPanel();
+		filePathsPanel = new FilePathsPanel();
 		panel_1.add(filePathsPanel);
 
 		JPanel panel_2 = new JPanel();
