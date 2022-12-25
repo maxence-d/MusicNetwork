@@ -3,6 +3,12 @@ package com.mdelattre.music_network.controller;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.prefs.Preferences;
 
 import com.mdelattre.music_network.model.Model;
@@ -32,6 +38,7 @@ public class Controller implements PropertyChangeListener {
 		pathDb = prefs.get("pathDb", "");
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
+		loadModel();
 	}
 
 	@Override
@@ -61,8 +68,45 @@ public class Controller implements PropertyChangeListener {
 			this.pathCss = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
 			this.pathDb = (String) evt.getNewValue();
+		} else if (evt.getPropertyName() == Events.SAVE_DB) {
+			this.writeModel();
 		}
+	}
 
+	void writeModel() {
+		try {
+			FileOutputStream fileOutputStream = new FileOutputStream(pathDb.toString());
+			ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+			objectOutputStream.writeObject(model);
+			objectOutputStream.flush();
+			objectOutputStream.close();
+		} catch (Exception e) {
+			logger.severe("Couldn't save database at path %s", pathDb);
+			logger.exception(e);
+		}
+	}
+
+	void loadModel() {
+		logger.debug("Read database from path %s", pathDb);
+		try {
+			if (Files.exists(Paths.get(pathDb)) == false) {
+				logger.info("Path does not exists: %s, creating new database...", pathDb);
+				model = new Model();
+			} else {
+				FileInputStream fileInputStream = new FileInputStream(pathDb);
+				ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+				model = (Model) objectInputStream.readObject();
+				if (model == null) {
+					logger.severe("Couldn't read database at path %s", pathDb);
+				}
+				objectInputStream.close();
+			}
+
+			logger.debug("Loaded %d artists", model.getArtists().size());
+		} catch (Exception e) {
+			logger.severe("Couldn't read database at path %s", pathDb);
+			logger.exception(e);
+		}
 	}
 
 	/* PCS Boilerplate */

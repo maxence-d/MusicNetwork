@@ -3,6 +3,8 @@ package com.mdelattre.music_network.view;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
@@ -66,6 +68,11 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		tfDatabasePath.setColumns(10);
 
 		JButton btnNewButton = new JButton("Save database");
+		btnNewButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				MainWindow.pcs.firePropertyChange(Events.SAVE_DB, null, true);
+			}
+		});
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
 		gbc_btnNewButton.fill = GridBagConstraints.HORIZONTAL;
 		gbc_btnNewButton.insets = new Insets(0, 0, 5, 0);
