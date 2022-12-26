@@ -1,5 +1,6 @@
 package madeutils;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -9,13 +10,13 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-public class HashBag<K, V> {
+public class HashBag<K, V> implements Serializable {
 	/**
 	 * A HashBag associates key with list of values.
 	 * 
 	 */
 
-	static MadeLogger logger = MadeUtils.getLogger();
+	// static MadeLogger logger = MadeUtils.getLogger();
 	private Map<K, List<V>> bag = Collections.synchronizedMap(new HashMap<K, List<V>>());
 
 	public boolean add(K key, V value) {
@@ -33,10 +34,11 @@ public class HashBag<K, V> {
 				bag.get(key).remove(value);
 				return true;
 			} else {
-				logger.warning("key %s doesn't contain value %s", key.toString(), value.toString());
+				// logger.warning("key %s doesn't contain value %s", key.toString(),
+				// value.toString());
 			}
 		} else {
-			logger.warning("bag doesn't contain key %s", key.toString());
+			// logger.warning("bag doesn't contain key %s", key.toString());
 		}
 		return false;
 	}

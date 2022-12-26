@@ -5,10 +5,14 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+import madeutils.HashBag;
+import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class Model implements Serializable {
 	Map<String, Artist> artists = new HashMap<>();
+	HashBag<String, AlbumSimplified> albumsByArtist = new HashBag<String, AlbumSimplified>();
+	Map<String, AlbumSimplified> albums = new HashMap<>();
 
 	public Artist getArtist(String spId) {
 		return artists.getOrDefault(spId, null);

@@ -2,15 +2,22 @@ package com.mdelattre.music_network.controller;
 
 public class Events {
 
+	// Search
 	public static final String USER_SEARCH_ID = "USER_SEARCH_ID";
 	public static final String USER_SEARCH_ID_SUCCESS = "USER_SEARCH_ID_SUCCESS";
 	public static final String NEW_ARTIST = "NEW_ARTIST";
+	// Paths
 	public static final String LOAD_CSS = "LOAD_CSS";
 	public static final String SAVE_DB = "SAVE_DB";
+	// Close
 	public static final String APP_CLOSING = "APP_CLOSING";
+	// Savel/Load events
 	public static final String WRITE_PATH_DB = "WRITE_PATH_DB";
 	public static final String WRITE_PATH_CSS = "WRITE_PATH_CSS";
 	public static final String LOAD_PATH_DB = "LOAD_PATH_DB";
 	public static final String LOAD_PATH_CSS = "LOAD_PATH_CSS";
 	public static final String MODEL_LOADED = "MODEL_LOADED";
+	// Gui
+	public static final String ARTIST_SELECTED = "ARTIST_SELECTED";
+
 }

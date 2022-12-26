@@ -15,6 +15,7 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
+	private Model model;
 	private List<Artist> artists;
 	private String[] columnNames = { "Id", "Name" };
 
@@ -46,6 +47,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
+		case -1:
+			return artists.get(rowIndex);
 		case 0:
 			return artists.get(rowIndex).getId();
 		case 1:
@@ -59,6 +62,11 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		if (evt.getPropertyName() == Events.MODEL_LOADED) {
 			Model model = (Model) evt.getNewValue();
 			setModel(model.getArtists());
+			this.model = model;
+		} else if (evt.getPropertyName() == Events.NEW_ARTIST) {
+			Artist artist = (Artist) evt.getNewValue();
+			this.artists.add(artist);
+			fireTableDataChanged();
 		}
 	}
 
