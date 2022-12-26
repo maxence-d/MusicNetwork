@@ -39,6 +39,7 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
+		pcs.firePropertyChange(Events.MODEL_LOADED, false, this.model);
 	}
 
 	@Override

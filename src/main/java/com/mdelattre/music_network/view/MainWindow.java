@@ -29,7 +29,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		EastPanel eastPanel = new EastPanel();
 		getContentPane().add(eastPanel, BorderLayout.EAST);
 
-		CenterPanel centerPanel = new CenterPanel();
+		centerPanel = new CenterPanel();
 		getContentPane().add(centerPanel, BorderLayout.CENTER);
 
 		SouthPanel southPanel = new SouthPanel();
@@ -96,6 +96,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 	/* PCS Boilerplate */
 	protected static PropertyChangeSupport pcs;
 	protected NorthPanel northPanel;
+	protected CenterPanel centerPanel;
 
 	public void addPropertyChangeListener(PropertyChangeListener pcl) {
 		pcs.addPropertyChangeListener(pcl);
@@ -115,6 +116,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 	public void listenToController(Controller controller) {
 		controller.addPropertyChangeListener(this);
 		controller.addPropertyChangeListener(this.northPanel.filePathsPanel);
+		controller.addPropertyChangeListener(this.centerPanel.tableModel);
 	}
 
 }

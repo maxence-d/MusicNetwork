@@ -1,0 +1,65 @@
+package com.mdelattre.music_network.view;
+
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import javax.swing.table.AbstractTableModel;
+
+import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.model.Model;
+
+import se.michaelthelin.spotify.model_objects.specification.Artist;
+
+public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
+
+	private List<Artist> artists;
+	private String[] columnNames = { "Id", "Name" };
+
+	public void setModel(Collection<Artist> artists) {
+		this.artists = new ArrayList<Artist>(artists);
+		fireTableDataChanged();
+	}
+
+	@Override
+	public int getRowCount() {
+		// TODO Auto-generated method stub
+		return artists.size();
+	}
+
+	@Override
+	public int getColumnCount() {
+		return columnNames.length;
+	}
+
+	public String getColumnName(int col) {
+		return columnNames[col];
+	}
+
+	@SuppressWarnings("unchecked")
+	public Class getColumnClass(int c) {
+		return getValueAt(0, c).getClass();
+	}
+
+	@Override
+	public Object getValueAt(int rowIndex, int columnIndex) {
+		switch (columnIndex) {
+		case 0:
+			return artists.get(rowIndex).getId();
+		case 1:
+			return artists.get(rowIndex).getName();
+		}
+		return null;
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.MODEL_LOADED) {
+			Model model = (Model) evt.getNewValue();
+			setModel(model.getArtists());
+		}
+	}
+
+}
