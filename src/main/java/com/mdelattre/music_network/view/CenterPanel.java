@@ -10,14 +10,19 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import madeutils.MadeLogger;
+import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class CenterPanel extends JPanel {
+	static MadeLogger logger = MadeUtils.getLogger();
 	private JTable artistTable;
 	protected ArtistsViewModel artistTableModel;
 	private JTable albumTable;
 	protected AlbumsViewModel albumTableModel;
+	private JTable songTable;
+	protected SongsViewModel songTableModel;
 
 	public CenterPanel() {
 		setLayout(new BorderLayout(0, 0));
@@ -29,9 +34,14 @@ public class CenterPanel extends JPanel {
 
 		albumTable = new JTable();
 		JScrollPane albumScrollPane = new JScrollPane(albumTable);
+
+		songTable = new JTable();
+		JScrollPane songScrollPane = new JScrollPane(songTable);
+
 		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
 		panel.add(artistScrollPane);
 		panel.add(albumScrollPane);
+		panel.add(songScrollPane);
 		init();
 	}
 
@@ -63,15 +73,41 @@ public class CenterPanel extends JPanel {
 				if (e.getValueIsAdjusting())
 					return;
 				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
+				int index = lsm.getMinSelectionIndex();
+				if (index == -1) {
+					songTableModel.clear();
+				} else {
+					index = albumTable.convertRowIndexToModel(index);
+					AlbumSimplified album = (AlbumSimplified) albumTableModel.getValueAt(index, -1);
+					logger.debug("model: %d", index);
+					logger.debug("album: %s", album.getId());
+					songTableModel.setAlbumSongs(album);
+				}
+
+			}
+		});
+
+		songTableModel = new SongsViewModel();
+
+		songTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		songTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+
+			@Override
+			public void valueChanged(ListSelectionEvent e) {
+				if (e.getValueIsAdjusting())
+					return;
+				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
 				int index = e.getFirstIndex();
-				index = albumTable.convertRowIndexToModel(index);
-				AlbumSimplified album = (AlbumSimplified) albumTableModel.getValueAt(index, -1);
-				((AlbumsViewModel) albumTable.getModel()).controller.getAlbum(album.getId());
+				index = songTable.convertRowIndexToModel(index);
+				// AlbumSimplified song = (AlbumSimplified) songTableModel.getValueAt(index,
+				// -1);
+				// MainWindow.pcs.firePropertyChange(Events.ALBUM_SELECTED, null, song);
 			}
 		});
 
 		artistTable.setModel(artistTableModel);
 		albumTable.setModel(albumTableModel);
+		songTable.setModel(songTableModel);
 	}
 
 }

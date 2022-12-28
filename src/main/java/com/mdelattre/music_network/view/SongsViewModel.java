@@ -3,7 +3,7 @@ package com.mdelattre.music_network.view;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
@@ -11,23 +11,20 @@ import javax.swing.table.AbstractTableModel;
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
 
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private Controller controller;
-	private List<AlbumSimplified> albums = new ArrayList<>();
+	private List<TrackSimplified> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name" };
-
-	public void setModel(Collection<AlbumSimplified> albums) {
-		this.albums = new ArrayList<AlbumSimplified>(albums);
-		fireTableDataChanged();
-	}
 
 	@Override
 	public int getRowCount() {
 		// TODO Auto-generated method stub
-		return albums.size();
+		return tracks.size();
 	}
 
 	@Override
@@ -48,9 +45,9 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
 		case 0:
-			return albums.get(rowIndex).getId();
+			return tracks.get(rowIndex).getId();
 		case 1:
-			return albums.get(rowIndex).getName();
+			return tracks.get(rowIndex).getName();
 		}
 		return null;
 	}
@@ -60,13 +57,25 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
 			Controller controller = (Controller) evt.getNewValue();
 			this.controller = controller;
+		} else if (evt.getPropertyName() == Events.ALBUM_SELECTED) {
 		}
-
 	}
 
-	public void setSongs(List<Object> artist) {
-		// albums = new
-		// ArrayList<AlbumSimplified>(controller.getAlbumsForArtist(artist));
+	public void setSongs(List<TrackSimplified> tracks) {
+		this.tracks.clear();
+		this.tracks.addAll(tracks);
+		fireTableDataChanged();
+	}
+
+	public void setAlbumSongs(AlbumSimplified albumSimplified) {
+		Album album = controller.getAlbum(albumSimplified.getId());
+		this.tracks.clear();
+		this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
+		fireTableDataChanged();
+	}
+
+	public void clear() {
+		this.tracks.clear();
 		fireTableDataChanged();
 	}
 

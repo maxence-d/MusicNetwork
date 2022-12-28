@@ -19,5 +19,6 @@ public class Events {
 	public static final String CONTROLLER_INITIALIZED = "MODEL_LOADED";
 	// Gui
 	public static final String ARTIST_SELECTED = "ARTIST_SELECTED";
+	public static final String ALBUM_SELECTED = "ALBUM_SELECTED";
 
 }
