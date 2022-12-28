@@ -2,6 +2,7 @@ package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
 
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -19,12 +20,22 @@ public class CenterPanel extends JPanel {
 
 	public CenterPanel() {
 		setLayout(new BorderLayout(0, 0));
-		JPanel panel = new JPanel(new BorderLayout());
+		JPanel panel = new JPanel();
 		add(panel, BorderLayout.CENTER);
 
-		artistTableModel = new ArtistsViewModel();
-		artistTable = new JTable(artistTableModel);
+		artistTable = new JTable();
 		JScrollPane artistScrollPane = new JScrollPane(artistTable);
+
+		albumTable = new JTable();
+		JScrollPane albumScrollPane = new JScrollPane(albumTable);
+		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
+		panel.add(artistScrollPane);
+		panel.add(albumScrollPane);
+		init();
+	}
+
+	private void init() {
+		artistTableModel = new ArtistsViewModel();
 
 		artistTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		artistTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -42,8 +53,6 @@ public class CenterPanel extends JPanel {
 		});
 
 		albumTableModel = new AlbumsViewModel();
-		albumTable = new JTable(albumTableModel);
-		JScrollPane albumScrollPane = new JScrollPane(albumTable);
 
 		albumTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		albumTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -58,7 +67,9 @@ public class CenterPanel extends JPanel {
 				// Artist album = (Artist) albumTableModel.getValueAt(index, -1);
 			}
 		});
-		panel.add(artistScrollPane);
+
+		artistTable.setModel(artistTableModel);
+		albumTable.setModel(albumTableModel);
 	}
 
 }

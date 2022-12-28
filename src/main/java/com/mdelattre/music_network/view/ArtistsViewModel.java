@@ -16,7 +16,7 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private Controller controller;
-	private List<Artist> artists;
+	private List<Artist> artists = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name" };
 
 	public void setModel(Collection<Artist> artists) {

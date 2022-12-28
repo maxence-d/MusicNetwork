@@ -17,8 +17,8 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private Controller controller;
-	private List<AlbumSimplified> albums;
-	private String[] columnNames = { "Id", "Name" };
+	private List<AlbumSimplified> albums = new ArrayList<>();
+	private String[] columnNames = { "Id", "Name", "Type" };
 
 	public void setModel(Collection<AlbumSimplified> albums) {
 		this.albums = new ArrayList<AlbumSimplified>(albums);
@@ -52,6 +52,8 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return albums.get(rowIndex).getId();
 		case 1:
 			return albums.get(rowIndex).getName();
+		case 2:
+			return albums.get(rowIndex).getAlbumType();
 		}
 		return null;
 	}
