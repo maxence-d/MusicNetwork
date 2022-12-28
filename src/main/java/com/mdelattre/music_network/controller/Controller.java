@@ -10,11 +10,11 @@ import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.prefs.Preferences;
 
-import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
@@ -68,7 +68,7 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	private void addArtist(String spId) {
-		Artist artist = model.getArtist(spId);
+		Artist artist = model.artists.getOrDefault(spId, null);
 		if (artist != null) {
 			logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
 			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
@@ -80,7 +80,7 @@ public class Controller implements PropertyChangeListener {
 			logger.severe("Couldn't get artist %s", spId);
 			return;
 		}
-		model.addArtist(artist);
+		model.artists.put(spId, artist);
 		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 	}
@@ -114,7 +114,7 @@ public class Controller implements PropertyChangeListener {
 				objectInputStream.close();
 			}
 
-			logger.debug("Loaded %d artists", model.getArtists().size());
+			logger.debug("Loaded %d artists", model.artists.size());
 		} catch (Exception e) {
 			logger.severe("Couldn't read database at path %s", pathDb);
 			logger.exception(e);
@@ -132,26 +132,30 @@ public class Controller implements PropertyChangeListener {
 		pcs.removePropertyChangeListener(pcl);
 	}
 
-	public Collection<? extends AlbumSimplified> getAlbumsForArtist(Artist artist) {
-		if (model.getAlbumsForArtist(artist) == null) {
+	public Collection<AlbumSimplified> getAlbumsForArtist(Artist artist) {
+		if (model.albumSimplifieds.get(artist.getId()) == null) {
 			logger.debug("Getting albums for %s", artist.getName());
-			int offset = 0;
-			Paging<AlbumSimplified> albums_result = sp.getAlbums(artist.getId());
+			model.albumsByArtist.create(artist.getId());
+			Paging<AlbumSimplified> albums_result = sp.getSimplifiedAlbums(artist.getId());
 			do {
-				model.addAlbumsForArtist(artist, albums_result);
-				logger.debug("Added %d albums for %s", model.getAlbumsForArtist(artist).size(), artist.getName());
+				for (AlbumSimplified album : albums_result.getItems()) {
+					model.albumSimplifieds.put(album.getId(), album);
+				}
+				model.albumsByArtist.addAll(artist.getId(), Arrays.asList(albums_result.getItems()));
+				logger.debug("Added %d albums for %s", model.albumsByArtist.size(), artist.getName());
 				if (albums_result.getNext() == null) {
 					break;
 				} else {
-					albums_result = sp.getAlbums(artist.getId(), albums_result.getOffset() + albums_result.getLimit());
+					albums_result = sp.getSimplifiedAlbums(artist.getId(),
+							albums_result.getOffset() + albums_result.getLimit());
 				}
 			} while (true);
 		}
-		return model.getAlbumsForArtist(artist);
+		return model.albumsByArtist.get(artist.getId());
 	}
 
 	public List<Artist> getArtists() {
-		return new ArrayList<Artist>(model.getArtists());
+		return new ArrayList<Artist>(model.artists.values());
 	}
 
 }

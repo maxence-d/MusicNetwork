@@ -4,6 +4,7 @@ import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
 import se.michaelthelin.spotify.model_objects.credentials.ClientCredentials;
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
@@ -59,11 +60,11 @@ public class SpotifyService {
 		}
 	}
 
-	public Paging<AlbumSimplified> getAlbums(String spId) {
-		return getAlbums(spId, 0);
+	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId) {
+		return getSimplifiedAlbums(spId, 0);
 	}
 
-	public Paging<AlbumSimplified> getAlbums(String spId, int offset) {
+	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId, int offset) {
 		try {
 			var request = spotifyApi.getArtistsAlbums(spId).limit(5).offset(offset).build();
 			return request.execute();
@@ -75,4 +76,22 @@ public class SpotifyService {
 			return null;
 		}
 	}
+
+	public Album getAlbums(String spId) {
+		return getAlbum(spId);
+	}
+
+	public Album getAlbum(String spId) {
+		try {
+			var request = spotifyApi.getAlbum(spId).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getNeighbors with parameter %s", spId);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getNeighbors with parameter %s", spId);
+			return null;
+		}
+	}
+
 }

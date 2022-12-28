@@ -3,7 +3,7 @@ package com.mdelattre.music_network;
 import javax.swing.JFrame;
 
 import com.mdelattre.music_network.controller.Controller;
-import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.controller.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
 public class Main {
