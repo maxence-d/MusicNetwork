@@ -8,14 +8,14 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
-import com.mdelattre.music_network.model.Model;
 
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private Model model;
+	private Controller controller;
 	private List<Artist> artists;
 	private String[] columnNames = { "Id", "Name" };
 
@@ -59,10 +59,10 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.MODEL_LOADED) {
-			Model model = (Model) evt.getNewValue();
-			setModel(model.getArtists());
-			this.model = model;
+		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+			Controller controller = (Controller) evt.getNewValue();
+			this.controller = controller;
+			this.artists = controller.getArtists();
 		} else if (evt.getPropertyName() == Events.NEW_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			this.artists.add(artist);

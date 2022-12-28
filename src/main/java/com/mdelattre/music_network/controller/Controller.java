@@ -9,6 +9,9 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.prefs.Preferences;
 
 import com.mdelattre.music_network.model.Model;
@@ -16,7 +19,9 @@ import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.Paging;
 
 public class Controller implements PropertyChangeListener {
 
@@ -39,28 +44,15 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
-		pcs.firePropertyChange(Events.MODEL_LOADED, false, this.model);
+		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
+		addArtist("17MHlwdSz1PIXcfsqaLflw");
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID) {
 			String spId = (String) evt.getNewValue();
-			Artist artist = model.getArtist(spId);
-			if (artist != null) {
-				logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
-				pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
-				return;
-			}
-			// Try to get artist
-			artist = this.sp.getArtist(spId);
-			if (artist == null) {
-				logger.severe("Couldn't get artist %s", spId);
-				return;
-			}
-			model.addArtist(artist);
-			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
-			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
+			addArtist(spId);
 			return;
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
@@ -72,6 +64,24 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.SAVE_DB) {
 			this.writeModel();
 		}
+	}
+
+	private void addArtist(String spId) {
+		Artist artist = model.getArtist(spId);
+		if (artist != null) {
+			logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
+			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
+			return;
+		}
+		// Try to get artist
+		artist = this.sp.getArtist(spId);
+		if (artist == null) {
+			logger.severe("Couldn't get artist %s", spId);
+			return;
+		}
+		model.addArtist(artist);
+		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
+		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 	}
 
 	void writeModel() {
@@ -119,6 +129,21 @@ public class Controller implements PropertyChangeListener {
 
 	public void removePropertyChangeListener(PropertyChangeListener pcl) {
 		pcs.removePropertyChangeListener(pcl);
+	}
+
+	public Collection<? extends AlbumSimplified> getAlbumsForArtist(Artist artist) {
+		if (model.getAlbumsForArtist(artist) == null) {
+			logger.debug("Getting albums for %s", artist.getName());
+			Paging<AlbumSimplified> albums_result = sp.getAlbums(artist.getId());
+
+			model.addAlbumsForArtist(artist, albums_result);
+			logger.debug("Added %d albums for %s", model.getAlbumsForArtist(artist).size(), artist.getName());
+		}
+		return model.getAlbumsForArtist(artist);
+	}
+
+	public List<Artist> getArtists() {
+		return new ArrayList<Artist>(model.getArtists());
 	}
 
 }

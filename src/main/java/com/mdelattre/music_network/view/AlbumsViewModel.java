@@ -8,14 +8,15 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
-import com.mdelattre.music_network.model.Model;
 
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private Model model;
+	private Controller controller;
 	private List<AlbumSimplified> albums;
 	private String[] columnNames = { "Id", "Name" };
 
@@ -57,11 +58,16 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.MODEL_LOADED) {
-			Model model = (Model) evt.getNewValue();
-			this.model = model;
+		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+			Controller controller = (Controller) evt.getNewValue();
+			this.controller = controller;
 		}
 
+	}
+
+	public void setArtist(Artist artist) {
+		albums = new ArrayList<AlbumSimplified>(controller.getAlbumsForArtist(artist));
+		fireTableDataChanged();
 	}
 
 }

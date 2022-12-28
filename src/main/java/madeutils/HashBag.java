@@ -19,10 +19,15 @@ public class HashBag<K, V> implements Serializable {
 	// static MadeLogger logger = MadeUtils.getLogger();
 	private Map<K, List<V>> bag = Collections.synchronizedMap(new HashMap<K, List<V>>());
 
+	public void create(K key) {
+		if (bag.get(key) == null) {
+			bag.put(key, new ArrayList<V>());
+		}
+	}
+
 	public boolean add(K key, V value) {
 		if (bag.get(key) == null) {
 			bag.put(key, new ArrayList<V>());
-
 		}
 
 		return bag.get(key).add(value);
