@@ -134,10 +134,17 @@ public class Controller implements PropertyChangeListener {
 	public Collection<? extends AlbumSimplified> getAlbumsForArtist(Artist artist) {
 		if (model.getAlbumsForArtist(artist) == null) {
 			logger.debug("Getting albums for %s", artist.getName());
+			int offset = 0;
 			Paging<AlbumSimplified> albums_result = sp.getAlbums(artist.getId());
-
-			model.addAlbumsForArtist(artist, albums_result);
-			logger.debug("Added %d albums for %s", model.getAlbumsForArtist(artist).size(), artist.getName());
+			do {
+				model.addAlbumsForArtist(artist, albums_result);
+				logger.debug("Added %d albums for %s", model.getAlbumsForArtist(artist).size(), artist.getName());
+				if (albums_result.getNext() == null) {
+					break;
+				} else {
+					albums_result = sp.getAlbums(artist.getId(), albums_result.getOffset() + albums_result.getLimit());
+				}
+			} while (true);
 		}
 		return model.getAlbumsForArtist(artist);
 	}

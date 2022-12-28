@@ -60,8 +60,12 @@ public class SpotifyService {
 	}
 
 	public Paging<AlbumSimplified> getAlbums(String spId) {
+		return getAlbums(spId, 0);
+	}
+
+	public Paging<AlbumSimplified> getAlbums(String spId, int offset) {
 		try {
-			var request = spotifyApi.getArtistsAlbums(spId).limit(1).build();
+			var request = spotifyApi.getArtistsAlbums(spId).limit(5).offset(offset).build();
 			return request.execute();
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at getNeighbors with parameter %s", spId);
