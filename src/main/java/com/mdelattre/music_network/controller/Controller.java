@@ -19,6 +19,7 @@ import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
@@ -132,8 +133,8 @@ public class Controller implements PropertyChangeListener {
 		pcs.removePropertyChangeListener(pcl);
 	}
 
-	public Collection<AlbumSimplified> getAlbumsForArtist(Artist artist) {
-		if (model.albumSimplifieds.get(artist.getId()) == null) {
+	public Collection<AlbumSimplified> getAlbumSimplifiedForArtist(Artist artist) {
+		if (model.albumsByArtist.get(artist.getId()) == null) {
 			logger.debug("Getting albums for %s", artist.getName());
 			model.albumsByArtist.create(artist.getId());
 			Paging<AlbumSimplified> albums_result = sp.getSimplifiedAlbums(artist.getId());
@@ -152,6 +153,14 @@ public class Controller implements PropertyChangeListener {
 			} while (true);
 		}
 		return model.albumsByArtist.get(artist.getId());
+	}
+
+	public Album getAlbum(String spId) {
+		if (model.albums.containsKey(spId) == false) {
+			Album album = sp.getAlbum(spId);
+			model.albums.put(album.getId(), album);
+		}
+		return model.albums.get(spId);
 	}
 
 	public List<Artist> getArtists() {

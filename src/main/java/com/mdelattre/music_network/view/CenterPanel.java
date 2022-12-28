@@ -10,6 +10,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class CenterPanel extends JPanel {
@@ -64,7 +65,8 @@ public class CenterPanel extends JPanel {
 				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
 				int index = e.getFirstIndex();
 				index = albumTable.convertRowIndexToModel(index);
-				// Artist album = (Artist) albumTableModel.getValueAt(index, -1);
+				AlbumSimplified album = (AlbumSimplified) albumTableModel.getValueAt(index, -1);
+				((AlbumsViewModel) albumTable.getModel()).controller.getAlbum(album.getId());
 			}
 		});
 
