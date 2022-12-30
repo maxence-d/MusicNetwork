@@ -19,7 +19,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 
 	private Controller controller;
 	private List<TrackSimplified> tracks = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name" };
+	private String[] columnNames = { "Id", "Name", "Tag" };
 
 	@Override
 	public int getRowCount() {
@@ -50,6 +50,8 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			return tracks.get(rowIndex).getId();
 		case 1:
 			return tracks.get(rowIndex).getName();
+		case 2:
+			return controller.getTagForTrack(tracks.get(rowIndex));
 		}
 		return null;
 	}

@@ -145,7 +145,7 @@ public class Controller implements PropertyChangeListener {
 					model.albumSimplifieds.put(album.getId(), album);
 				}
 				model.albumsByArtist.addAll(artist.getId(), Arrays.asList(albums_result.getItems()));
-				logger.debug("Added %d albums for %s", model.albumsByArtist.size(), artist.getName());
+				logger.debug("Added %d albums for %s", albums_result.getItems().length, artist.getName());
 				if (albums_result.getNext() == null) {
 					break;
 				} else {
@@ -173,4 +173,10 @@ public class Controller implements PropertyChangeListener {
 		this.sp.playTrack(track);
 	}
 
+	public Tags getTagForTrack(TrackSimplified track) {
+		if (model.tags.get(track) == null) {
+			model.tags.put(track, Tags.NEW);
+		}
+		return model.tags.get(track);
+	}
 }
