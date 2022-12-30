@@ -2,10 +2,14 @@ package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
 import java.awt.Point;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
@@ -99,7 +103,7 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 
 		songTableModel = new SongsViewModel();
 
-		songTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		songTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		songTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
 
 			@Override
@@ -109,9 +113,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
 				int index = e.getFirstIndex();
 				index = songTable.convertRowIndexToModel(index);
-				// AlbumSimplified song = (AlbumSimplified) songTableModel.getValueAt(index,
-				// -1);
-				// MainWindow.pcs.firePropertyChange(Events.ALBUM_SELECTED, null, song);
 			}
 		});
 
@@ -136,6 +137,33 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 			}
 		});
 
+		songTable.addKeyListener(new KeyListener() {
+
+			@Override
+			public void keyTyped(KeyEvent e) {
+				// TODO Auto-generated method stub
+
+			}
+
+			@Override
+			public void keyReleased(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					int[] rows = songTable.getSelectedRows();
+					List<TrackSimplified> tracks = new ArrayList<>();
+					for (int row : rows) {
+						tracks.add(
+								(TrackSimplified) songTableModel.getValueAt(songTable.convertRowIndexToModel(row), -1));
+					}
+					controller.playTracks(tracks);
+				}
+			}
+
+			@Override
+			public void keyPressed(KeyEvent e) {
+				// TODO Auto-generated method stub
+
+			}
+		});
 		artistTable.setModel(artistTableModel);
 		albumTable.setModel(albumTableModel);
 		songTable.setModel(songTableModel);

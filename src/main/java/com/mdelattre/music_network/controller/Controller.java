@@ -238,4 +238,8 @@ public class Controller implements PropertyChangeListener {
 	public Album getAlbumFromSimplified(AlbumSimplified albumSimplified) {
 		return model.albums.get(albumSimplified.getId());
 	}
+
+	public void playTracks(List<TrackSimplified> tracks) {
+		sp.playTracks(tracks);
+	}
 }

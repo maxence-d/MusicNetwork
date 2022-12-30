@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.apache.hc.core5.http.ParseException;
 
@@ -166,5 +167,28 @@ public class SpotifyService {
 			logger.severe("SpotifyService: error at playTrack with parameter %s", track);
 			logger.exception(e);
 		}
+	}
+
+	public void playTracks(List<TrackSimplified> tracks) {
+		try {
+			for (TrackSimplified track : tracks) {
+				spotifyApi.addItemToUsersPlaybackQueue(track.getUri()).build().execute();
+			}
+			/*
+			 * List<String> uris = tracks.stream().map(track ->
+			 * track.getUri()).collect(Collectors.toList()); String body =
+			 * String.join("\",\"", uris); String string = String.format("[\"%s\"]", body);
+			 * JsonArray json = JsonParser.parseString(string).getAsJsonArray(); var request
+			 * = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).uris(json).
+			 * build(); request.execute();
+			 */
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
+			logger.exception(e);
+		}
+
 	}
 }
