@@ -11,9 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.prefs.Preferences;
+import java.util.stream.Collectors;
 
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -84,6 +86,7 @@ public class Controller implements PropertyChangeListener {
 			return;
 		}
 		model.artists.put(spId, artist);
+		loadArtistDiscography(artist);
 		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 	}
@@ -135,34 +138,47 @@ public class Controller implements PropertyChangeListener {
 		pcs.removePropertyChangeListener(pcl);
 	}
 
-	public Collection<AlbumSimplified> getAlbumSimplifiedForArtist(Artist artist) {
-		if (model.albumsByArtist.get(artist.getId()) == null) {
-			logger.debug("Getting albums for %s", artist.getName());
-			model.albumsByArtist.create(artist.getId());
-			Paging<AlbumSimplified> albums_result = sp.getSimplifiedAlbums(artist.getId());
-			do {
-				for (AlbumSimplified album : albums_result.getItems()) {
-					model.albumSimplifieds.put(album.getId(), album);
-				}
-				model.albumsByArtist.addAll(artist.getId(), Arrays.asList(albums_result.getItems()));
-				logger.debug("Added %d albums for %s", albums_result.getItems().length, artist.getName());
-				if (albums_result.getNext() == null) {
-					break;
-				} else {
-					albums_result = sp.getSimplifiedAlbums(artist.getId(),
-							albums_result.getOffset() + albums_result.getLimit());
-				}
-			} while (true);
-		}
-		return model.albumsByArtist.get(artist.getId());
-	}
+	public void loadArtistDiscography(Artist artist) {
+		logger.debug("Getting albums for %s", artist.getName());
+		model.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
 
-	public Album getAlbum(String spId) {
-		if (model.albums.containsKey(spId) == false) {
-			Album album = sp.getAlbum(spId);
-			model.albums.put(album.getId(), album);
+		// List all albumSimplified
+		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
+		Paging<AlbumSimplified> albumPaging = sp.getSimplifiedAlbums(artist.getId());
+		do {
+			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+			if (albumPaging.getNext() == null) {
+				break;
+			} else {
+				albumPaging = sp.getSimplifiedAlbums(artist.getId(), albumPaging.getOffset() + albumPaging.getLimit());
+			}
+		} while (true);
+
+		// Remove known albums
+		albumSimplifieds = albumSimplifieds.stream()
+				.filter(albumSimplified -> !model.albums.containsKey(albumSimplified.getId()))
+				.collect(Collectors.toList());
+
+		// Get albums
+		for (AlbumSimplified albumSimplified : albumSimplifieds) {
+			Album album = sp.getAlbum(albumSimplified.getId());
+			model.albums.putIfAbsent(album.getId(), album);
+			model.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
+			model.albumsByArtist.get(artist).add(album);
 		}
-		return model.albums.get(spId);
+
+		// Get tracks
+		for (Album album : model.albums.values()) {
+			// Add tracks to album
+			if (model.tracksByAlbum.containsKey(album) == false) {
+				model.tracksByAlbum.put(album, new HashSet<TrackSimplified>());
+				model.tracksByAlbum.get(album).addAll(Arrays.asList(album.getTracks().getItems()));
+			}
+			// Add to reverse lookup map
+			for (var track : Arrays.asList(album.getTracks().getItems())) {
+				model.trackToAlbum.put(track, album);
+			}
+		}
 	}
 
 	public List<Artist> getArtists() {
@@ -208,6 +224,18 @@ public class Controller implements PropertyChangeListener {
 				model.tags.put(track, Tags.LIKE);
 			break;
 		}
+		pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
+	}
 
+	public Set<Album> getAlbumsForArtist(Artist artist) {
+		return model.albumsByArtist.getOrDefault(artist, new HashSet<Album>());
+	}
+
+	public Album getAlbumForTrack(TrackSimplified track) {
+		return model.trackToAlbum.get(track);
+	}
+
+	public Album getAlbumFromSimplified(AlbumSimplified albumSimplified) {
+		return model.albums.get(albumSimplified.getId());
 	}
 }

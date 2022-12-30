@@ -20,7 +20,7 @@ import com.mdelattre.music_network.controller.Events;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
@@ -88,7 +88,7 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 					songTableModel.clear();
 				} else {
 					index = albumTable.convertRowIndexToModel(index);
-					AlbumSimplified album = (AlbumSimplified) albumTableModel.getValueAt(index, -1);
+					Album album = (Album) albumTableModel.getValueAt(index, -1);
 					logger.debug("model: %d", index);
 					logger.debug("album: %s", album.getId());
 					songTableModel.setAlbumSongs(album);

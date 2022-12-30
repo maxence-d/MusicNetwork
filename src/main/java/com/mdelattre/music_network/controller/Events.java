@@ -20,5 +20,6 @@ public class Events {
 	// Gui
 	public static final String ARTIST_SELECTED = "ARTIST_SELECTED";
 	public static final String ALBUM_SELECTED = "ALBUM_SELECTED";
+	public static final String TRACK_CHANGED = "TRACK_CHANGED";
 
 }

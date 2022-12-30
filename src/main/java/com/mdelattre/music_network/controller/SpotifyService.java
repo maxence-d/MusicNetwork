@@ -138,6 +138,21 @@ public class SpotifyService {
 		}
 	}
 
+	public Paging<TrackSimplified> getTracks(Album album) {
+		try {
+			var request = spotifyApi.getAlbumsTracks(album.getId()).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getTracks with parameter %s", album.getId());
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getTracks with parameter %s", album.getId());
+			logger.exception(e);
+			return null;
+		}
+	}
+
 	public void playTrack(TrackSimplified track) {
 		try {
 			String string = String.format("[\"%s\"]", track.getUri());
@@ -145,10 +160,10 @@ public class SpotifyService {
 			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).uris(json).build();
 			request.execute();
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at playSong with parameter %s", track);
+			logger.severe("SpotifyService: error at playTrack with parameter %s", track);
 			logger.exception(e);
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at playSong with parameter %s", track);
+			logger.severe("SpotifyService: error at playTrack with parameter %s", track);
 			logger.exception(e);
 		}
 	}

@@ -12,7 +12,6 @@ import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
@@ -71,8 +70,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		fireTableDataChanged();
 	}
 
-	public void setAlbumSongs(AlbumSimplified albumSimplified) {
-		Album album = controller.getAlbum(albumSimplified.getId());
+	public void setAlbumSongs(Album album) {
 		this.tracks.clear();
 		this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
 		fireTableDataChanged();
