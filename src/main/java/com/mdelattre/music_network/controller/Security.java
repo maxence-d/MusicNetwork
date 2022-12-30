@@ -3,4 +3,6 @@ package com.mdelattre.music_network.controller;
 public class Security {
 	public static final String CLIENT_ID = "b0aa71242271476fb9f5ed7800fc36b3";
 	public static final String CLIENT_SECRET = "c10be94e980c4635b82a4bf05154e582";
+	public static final String REFRESH_TOKEN = "AQBbUsNbcaClshL_C_YKXwSRIk0ZAXBcw5oEoTQl3QTv6stwr6bVjTp93q0Hee87Z44nY_6PjAInJ24GMnlD0HeaLmSlvVhk7iwyHUJ7Iy14btFmPYpN8xLOgZuJot7rQr4";
+	public static final String ACCESS_TOKEN = "BQCLKoOFjB4OXgqvxkCNQdjQ0Ly6EyUVZLgz446DufSGtyKJcZy342iSTqv98rQ80d2p3GjjwKxNQTHmiY_YD-EBtxk221W2kGGGE2IyA9vEYj9CC42cBoinSHMkFUHg8S7XGUZfxu5dFO_WIx7f7TfLecJzIU5b1KMpSyiKZ6Sg6109nkfD6sOQEIrPK_HMhn3xlqbUYJzgIb893OlA";
 }

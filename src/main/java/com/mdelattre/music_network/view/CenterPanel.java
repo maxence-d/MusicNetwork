@@ -1,6 +1,11 @@
 package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
+import java.awt.Point;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
@@ -10,12 +15,16 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.Events;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.Track;
 
-public class CenterPanel extends JPanel {
+public class CenterPanel extends JPanel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
 	private JTable artistTable;
 	protected ArtistsViewModel artistTableModel;
@@ -23,6 +32,7 @@ public class CenterPanel extends JPanel {
 	protected AlbumsViewModel albumTableModel;
 	private JTable songTable;
 	protected SongsViewModel songTableModel;
+	private Controller controller;
 
 	public CenterPanel() {
 		setLayout(new BorderLayout(0, 0));
@@ -105,9 +115,30 @@ public class CenterPanel extends JPanel {
 			}
 		});
 
+		songTable.addMouseListener(new MouseAdapter() {
+			public void mousePressed(MouseEvent mouseEvent) {
+				JTable table = (JTable) mouseEvent.getSource();
+				Point point = mouseEvent.getPoint();
+				int row = table.rowAtPoint(point);
+				if (mouseEvent.getClickCount() == 2 && table.getSelectedRow() != -1) {
+					int index = songTable.convertRowIndexToModel(row);
+					Track song = (Track) songTableModel.getValueAt(index, -1);
+					controller.playSong();
+				}
+			}
+		});
+
 		artistTable.setModel(artistTableModel);
 		albumTable.setModel(albumTableModel);
 		songTable.setModel(songTableModel);
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+			Controller controller = (Controller) evt.getNewValue();
+			this.controller = controller;
+		}
 	}
 
 }

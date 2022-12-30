@@ -9,6 +9,7 @@ import com.mdelattre.music_network.view.MainWindow;
 public class Main {
 
 	public static void main(String[] args) {
+
 		System.setProperty("org.graphstream.ui", "swing");
 
 		Model model = new Model();

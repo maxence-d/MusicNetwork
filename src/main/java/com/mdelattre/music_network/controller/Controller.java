@@ -39,7 +39,8 @@ public class Controller implements PropertyChangeListener {
 		this.view = view;
 		this.view.addPropertyChangeListener(this);
 		this.view.listenToController(this);
-		this.sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET);
+		this.sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
+				Security.ACCESS_TOKEN);
 		pathCss = prefs.get("pathCss", "");
 		pathDb = prefs.get("pathDb", "");
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
@@ -165,6 +166,10 @@ public class Controller implements PropertyChangeListener {
 
 	public List<Artist> getArtists() {
 		return new ArrayList<Artist>(model.artists.values());
+	}
+
+	public void playSong() {
+		this.sp.playSong("");
 	}
 
 }
