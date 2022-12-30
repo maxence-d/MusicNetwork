@@ -23,6 +23,7 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller implements PropertyChangeListener {
 
@@ -168,8 +169,8 @@ public class Controller implements PropertyChangeListener {
 		return new ArrayList<Artist>(model.artists.values());
 	}
 
-	public void playSong() {
-		this.sp.playSong("");
+	public void playTrack(TrackSimplified track) {
+		this.sp.playTrack(track);
 	}
 
 }

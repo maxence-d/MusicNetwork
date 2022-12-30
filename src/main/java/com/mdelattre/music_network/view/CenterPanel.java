@@ -22,7 +22,7 @@ import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
-import se.michaelthelin.spotify.model_objects.specification.Track;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class CenterPanel extends JPanel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -122,8 +122,8 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 				int row = table.rowAtPoint(point);
 				if (mouseEvent.getClickCount() == 2 && table.getSelectedRow() != -1) {
 					int index = songTable.convertRowIndexToModel(row);
-					Track song = (Track) songTableModel.getValueAt(index, -1);
-					controller.playSong();
+					TrackSimplified track = (TrackSimplified) songTableModel.getValueAt(index, -1);
+					controller.playTrack(track);
 				}
 			}
 		});

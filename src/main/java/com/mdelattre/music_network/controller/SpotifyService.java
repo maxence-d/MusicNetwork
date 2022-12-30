@@ -4,6 +4,9 @@ import java.io.IOException;
 
 import org.apache.hc.core5.http.ParseException;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
@@ -14,6 +17,7 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 
 public class SpotifyService {
@@ -134,15 +138,17 @@ public class SpotifyService {
 		}
 	}
 
-	public void playSong(String spId) {
+	public void playTrack(TrackSimplified track) {
 		try {
-			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).build();
+			String string = String.format("[\"%s\"]", track.getUri());
+			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
+			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).uris(json).build();
 			request.execute();
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at playSong with parameter %s", spId);
+			logger.severe("SpotifyService: error at playSong with parameter %s", track);
 			logger.exception(e);
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at playSong with parameter %s", spId);
+			logger.severe("SpotifyService: error at playSong with parameter %s", track);
 			logger.exception(e);
 		}
 	}

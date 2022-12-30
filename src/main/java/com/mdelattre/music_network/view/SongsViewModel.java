@@ -44,6 +44,8 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
+		case -1:
+			return tracks.get(rowIndex);
 		case 0:
 			return tracks.get(rowIndex).getId();
 		case 1:
