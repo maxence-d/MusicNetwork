@@ -56,8 +56,11 @@ public class Controller implements PropertyChangeListener {
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID) {
-			String spId = (String) evt.getNewValue();
-			addArtist(spId);
+			String userInput = (String) evt.getNewValue();
+			if (userInput.contains("https://open.spotify.com")) {
+				userInput = userInput.substring(userInput.lastIndexOf("/") + 1, userInput.indexOf("?"));
+			}
+			addArtist(userInput);
 			return;
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
