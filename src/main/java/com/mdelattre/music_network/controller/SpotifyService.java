@@ -1,9 +1,15 @@
 package com.mdelattre.music_network.controller;
 
+import java.io.IOException;
+
+import org.apache.hc.core5.http.ParseException;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
+import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.credentials.AuthorizationCodeCredentials;
+import se.michaelthelin.spotify.model_objects.miscellaneous.Device;
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
@@ -13,6 +19,7 @@ import se.michaelthelin.spotify.requests.authorization.authorization_code.Author
 public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();
 	SpotifyApi spotifyApi;
+	Device device;
 
 	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken) {
 		try {
@@ -27,6 +34,7 @@ public class SpotifyService {
 			spotifyApi.setAccessToken(authorizationCodeCredentials.getAccessToken());
 
 			logger.info("Connected to Spotify. Expires in: %s", authorizationCodeCredentials.getExpiresIn());
+			setDevice();
 		} catch (Exception e) {
 			logger.exception(e);
 			logger.severe("Couldn't connect to Spotify.");
@@ -36,6 +44,22 @@ public class SpotifyService {
 			logger.exception(e);
 		}
 
+	}
+
+	private void setDevice() {
+		try {
+			device = spotifyApi.getUsersAvailableDevices().build().execute()[0];
+			logger.info("Device set: %s", device.getName());
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SpotifyWebApiException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	public boolean isOnline() {
@@ -111,9 +135,8 @@ public class SpotifyService {
 	}
 
 	public void playSong(String spId) {
-
 		try {
-			var request = spotifyApi.startResumeUsersPlayback().build();
+			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).build();
 			request.execute();
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at playSong with parameter %s", spId);
@@ -122,6 +145,5 @@ public class SpotifyService {
 			logger.severe("SpotifyService: error at playSong with parameter %s", spId);
 			logger.exception(e);
 		}
-
 	}
 }
