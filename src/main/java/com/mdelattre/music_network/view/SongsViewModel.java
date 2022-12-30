@@ -83,4 +83,9 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		fireTableDataChanged();
 	}
 
+	public void rotateTag(int row, boolean b) {
+		controller.rotateTag(tracks.get(row), b);
+		fireTableCellUpdated(row, 2);
+	}
+
 }

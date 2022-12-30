@@ -117,10 +117,18 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 
 		songTable.addMouseListener(new MouseAdapter() {
 			public void mousePressed(MouseEvent mouseEvent) {
+
 				JTable table = (JTable) mouseEvent.getSource();
 				Point point = mouseEvent.getPoint();
 				int row = table.rowAtPoint(point);
-				if (mouseEvent.getClickCount() == 2 && table.getSelectedRow() != -1) {
+				int col = table.columnAtPoint(point);
+				// Single-click on Tag
+				if (row != -1 && col == 2) {
+					int index = songTable.convertRowIndexToModel(row);
+					songTableModel.rotateTag(index, mouseEvent.getButton() == MouseEvent.BUTTON1);
+				}
+				// Double-click
+				else if (mouseEvent.getClickCount() == 2 && row != -1) {
 					int index = songTable.convertRowIndexToModel(row);
 					TrackSimplified track = (TrackSimplified) songTableModel.getValueAt(index, -1);
 					controller.playTrack(track);

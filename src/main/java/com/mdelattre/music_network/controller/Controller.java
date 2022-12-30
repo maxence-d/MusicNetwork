@@ -179,4 +179,35 @@ public class Controller implements PropertyChangeListener {
 		}
 		return model.tags.get(track);
 	}
+
+	public void rotateTag(TrackSimplified track, boolean direction) {
+		Tags tag = getTagForTrack(track);
+		switch (tag) {
+		case NEW:
+			if (direction)
+				model.tags.put(track, Tags.KNOW);
+			else
+				model.tags.put(track, Tags.DISLIKE);
+			break;
+		case KNOW:
+			if (direction)
+				model.tags.put(track, Tags.LIKE);
+			else
+				model.tags.put(track, Tags.NEW);
+			break;
+		case LIKE:
+			if (direction)
+				model.tags.put(track, Tags.DISLIKE);
+			else
+				model.tags.put(track, Tags.KNOW);
+			break;
+		case DISLIKE:
+			if (direction)
+				model.tags.put(track, Tags.NEW);
+			else
+				model.tags.put(track, Tags.LIKE);
+			break;
+		}
+
+	}
 }
