@@ -34,6 +34,7 @@ public class ArtistTable extends JTable {
 		});
 		setDefaultRenderer(Artist.class, new ArtistRenderer());
 		setModel(artistTableModel);
+		setTableHeader(null);
 
 	}
 

@@ -1,7 +1,6 @@
 package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
@@ -26,7 +25,6 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -62,8 +60,7 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 		panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
 
 		JPanel panel_1 = new JPanel();
-		panel_1.setBorder(new TitledBorder(new EmptyBorder(5, 5, 5, 5), "Artists", TitledBorder.LEADING,
-				TitledBorder.TOP, null, new Color(0, 0, 0)));
+		panel_1.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel.add(panel_1);
 		panel_1.setLayout(new GridLayout(0, 1, 0, 0));
 		artistTable.setRowHeight(160);
