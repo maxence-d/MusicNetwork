@@ -72,6 +72,14 @@ public class Controller implements PropertyChangeListener {
 			this.pathDb = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.SAVE_DB) {
 			this.writeModel();
+		} else if (evt.getPropertyName() == Events.PLAY_ALBUM) {
+			sp.playAlbum((Album) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.ALBUM_COMPLETED) {
+			Album album = (Album) evt.getNewValue();
+			for (TrackSimplified track : album.getTracks().getItems()) {
+				model.tags.put(track, Tags.KNOW);
+				pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
+			}
 		}
 	}
 
@@ -243,17 +251,6 @@ public class Controller implements PropertyChangeListener {
 
 	public void playTracks(List<TrackSimplified> tracks) {
 		sp.playTracks(tracks);
-	}
-
-	public void completeAlbum(Album album) {
-		for (TrackSimplified track : album.getTracks().getItems()) {
-			model.tags.put(track, Tags.KNOW);
-			pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
-		}
-	}
-
-	public void playAlbum(Album album) {
-		sp.playAlbum(album);
 	}
 
 }

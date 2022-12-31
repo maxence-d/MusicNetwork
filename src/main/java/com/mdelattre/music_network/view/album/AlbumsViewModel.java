@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.view;
+package com.mdelattre.music_network.view.album;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -20,11 +20,10 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	protected Controller controller;
 	private List<Album> albums = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name", "Type", "Completion" };
+	private String[] columnNames = { "Name" };
 
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return albums.size();
 	}
 
@@ -37,22 +36,15 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		return columnNames[col];
 	}
 
-	@SuppressWarnings("unchecked")
-	public Class getColumnClass(int c) {
+	public Class<? extends Object> getColumnClass(int c) {
 		return getValueAt(0, c).getClass();
 	}
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
-		case -1:
-			return albums.get(rowIndex);
 		case 0:
-			return albums.get(rowIndex).getId();
-		case 1:
-			return albums.get(rowIndex).getName();
-		case 2:
-			return albums.get(rowIndex).getAlbumType();
+			return albums.get(rowIndex);
 		case 3:
 			int listened = 0;
 			Album album = albums.get(rowIndex);
@@ -65,6 +57,10 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return String.format("%d%%", 100 * listened / album.getTracks().getItems().length);
 		}
 		return null;
+	}
+
+	public Album getAt(int row) {
+		return albums.get(row);
 	}
 
 	@Override

@@ -1,0 +1,77 @@
+package com.mdelattre.music_network.view.album;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+
+import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.view.MainWindow;
+
+import se.michaelthelin.spotify.model_objects.specification.Album;
+
+public class AlbumTable extends JTable {
+
+	private AlbumsViewModel albumTableModel;
+
+	public AlbumTable() {
+		albumTableModel = new AlbumsViewModel();
+
+		setDefaultRenderer(Album.class, new AlbumRenderer());
+		setModel(albumTableModel);
+		setTableHeader(null);
+
+		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
+		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+			@Override
+			public void valueChanged(ListSelectionEvent e) {
+				if (e.getValueIsAdjusting())
+					return;
+				if (getSelectedRowCount() != 1) {
+					MainWindow.pcs().firePropertyChange(Events.ALBUM_SELECTED, null, null);
+				} else {
+					MainWindow.pcs().firePropertyChange(Events.ALBUM_SELECTED, null,
+							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				}
+			}
+		});
+
+		final JPopupMenu popupMenu = new JPopupMenu();
+
+		JMenuItem completeMenu = new JMenuItem("Mark as completed");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int[] rows = getSelectedRows();
+				for (int row : rows) {
+					MainWindow.pcs().firePropertyChange(Events.ALBUM_COMPLETED, null,
+							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				}
+			}
+		});
+		popupMenu.add(completeMenu);
+
+		JMenuItem playMenu = new JMenuItem("Play album");
+		playMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				MainWindow.pcs().firePropertyChange(Events.PLAY_ALBUM, null,
+						albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(playMenu);
+
+		setComponentPopupMenu(popupMenu);
+
+	}
+
+	public AlbumsViewModel getModel() {
+		return albumTableModel;
+	}
+
+}

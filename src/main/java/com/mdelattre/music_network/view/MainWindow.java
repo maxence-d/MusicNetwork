@@ -123,10 +123,10 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		controller.addPropertyChangeListener(this);
 		controller.addPropertyChangeListener(this.northPanel.filePathsPanel);
 		controller.addPropertyChangeListener(this.centerPanel.artistTable.getModel());
-		controller.addPropertyChangeListener(this.centerPanel.albumTableModel);
+		controller.addPropertyChangeListener(this.centerPanel.albumTable.getModel());
 		controller.addPropertyChangeListener(this.centerPanel.songTableModel);
 		controller.addPropertyChangeListener(this.centerPanel);
-		pcs.addPropertyChangeListener(this.centerPanel.albumTableModel);
+		pcs.addPropertyChangeListener(this.centerPanel.albumTable.getModel());
 	}
 
 }
