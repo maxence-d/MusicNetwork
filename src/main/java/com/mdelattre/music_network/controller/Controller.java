@@ -48,8 +48,8 @@ public class Controller implements PropertyChangeListener {
 		pathDb = prefs.get("pathDb", "");
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
-		this.model = new Model();
-		// loadModel();
+		// this.model = new Model();
+		loadModel();
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 	}
 
