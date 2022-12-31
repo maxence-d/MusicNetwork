@@ -2,6 +2,8 @@ package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
 import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
@@ -12,7 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BoxLayout;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -69,37 +73,47 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 			public void valueChanged(ListSelectionEvent e) {
 				if (e.getValueIsAdjusting())
 					return;
-				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
-				int index = e.getFirstIndex();
-				index = artistTable.convertRowIndexToModel(index);
-				Artist artist = (Artist) artistTableModel.getValueAt(index, -1);
+				if (artistTable.getSelectedRow() == -1) {
+					albumTableModel.clear();
+					return;
+				}
+				Artist artist = (Artist) artistTableModel
+						.getValueAt(artistTable.convertRowIndexToModel(artistTable.getSelectedRow()), -1);
 				albumTableModel.setArtist(artist);
 			}
 		});
 
 		albumTableModel = new AlbumsViewModel();
 
-		albumTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		albumTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		albumTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
-
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
 				if (e.getValueIsAdjusting())
 					return;
-				ListSelectionModel lsm = (ListSelectionModel) e.getSource();
-				int index = lsm.getMinSelectionIndex();
-				if (index == -1) {
+				if (albumTable.getSelectedRowCount() != 1) {
 					songTableModel.clear();
 				} else {
-					index = albumTable.convertRowIndexToModel(index);
-					Album album = (Album) albumTableModel.getValueAt(index, -1);
-					logger.debug("model: %d", index);
-					logger.debug("album: %s", album.getId());
-					songTableModel.setAlbumSongs(album);
+					songTableModel.setAlbumSongs((Album) albumTableModel
+							.getValueAt(albumTable.convertRowIndexToModel(albumTable.getSelectedRow()), -1));
 				}
 
 			}
 		});
+		final JPopupMenu popupMenu = new JPopupMenu();
+		JMenuItem completeMenu = new JMenuItem("Mark as completed");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int[] rows = albumTable.getSelectedRows();
+				for (int row : rows) {
+					Album album = (Album) albumTableModel.getValueAt(albumTable.convertRowIndexToModel(row), -1);
+					controller.completeAlbum(album);
+				}
+			}
+		});
+		popupMenu.add(completeMenu);
+		albumTable.setComponentPopupMenu(popupMenu);
 
 		songTableModel = new SongsViewModel();
 

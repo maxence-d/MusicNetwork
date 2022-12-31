@@ -245,4 +245,11 @@ public class Controller implements PropertyChangeListener {
 	public void playTracks(List<TrackSimplified> tracks) {
 		sp.playTracks(tracks);
 	}
+
+	public void completeAlbum(Album album) {
+		for (TrackSimplified track : album.getTracks().getItems()) {
+			model.tags.put(track, Tags.KNOW);
+			pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
+		}
+	}
 }

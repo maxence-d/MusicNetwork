@@ -85,4 +85,9 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		fireTableDataChanged();
 	}
 
+	public void clear() {
+		albums.clear();
+		fireTableDataChanged();
+	}
+
 }
