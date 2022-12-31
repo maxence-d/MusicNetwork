@@ -53,6 +53,7 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		gbc_name.gridy = 0;
 		add(name, gbc_name);
 
+		super.setOpaque(true);
 	}
 
 	@Override
@@ -60,12 +61,12 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 			int row, int column) {
 		Artist artist = (Artist) value;
 
-		super.setOpaque(true);
-
 		name.setText(artist.getName());
 		try {
 			URL url = new URL(artist.getImages()[2].getUrl());
-			cache.putIfAbsent(url, new ImageIcon(ImageIO.read(url)));
+			if (cache.containsKey(url) == false) {
+				cache.put(url, new ImageIcon(ImageIO.read(url)));
+			}
 			image.setIcon(cache.get(url));
 		} catch (Exception e) {
 			logger.exception(e);
