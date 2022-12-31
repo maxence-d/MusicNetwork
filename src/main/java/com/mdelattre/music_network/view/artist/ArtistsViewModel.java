@@ -16,7 +16,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 
 	private Controller controller;
 	private List<Artist> artists = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name" };
+	private String[] columnNames = { "Artist" };
 
 	@Override
 	public int getRowCount() {
@@ -39,12 +39,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
-		case -1:
-			return artists.get(rowIndex);
 		case 0:
-			return artists.get(rowIndex).getId();
-		case 1:
-			return artists.get(rowIndex).getName();
+			return artists.get(rowIndex);
 		}
 		return null;
 	}

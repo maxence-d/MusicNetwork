@@ -166,7 +166,6 @@ public class Controller implements PropertyChangeListener {
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
 			Album album = sp.getAlbum(albumSimplified.getId());
 			model.albums.putIfAbsent(album.getId(), album);
-			model.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
 			model.albumsByArtist.get(artist).add(album);
 		}
 

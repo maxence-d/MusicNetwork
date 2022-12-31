@@ -1,7 +1,6 @@
 package madeutils.gui;
 
 import java.awt.Color;
-import java.awt.SystemColor;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -80,7 +79,7 @@ public class LoggerTextPane extends JScrollPane {
 	}
 
 	public LoggerTextPane setLogger(Logger logger) {
-		textPane.setBackground(SystemColor.info);
+		// textPane.setBackground(SystemColor.info);
 		redirectLoggerToTextPane(logger, textPane);
 		logger.info("Connected to " + logger.getName() + System.lineSeparator());
 		return this;

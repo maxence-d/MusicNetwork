@@ -32,13 +32,13 @@ public class ArtistTable extends JTable {
 				MainWindow.pcs().firePropertyChange(Events.ARTIST_SELECTED, null, artist);
 			}
 		});
+		setDefaultRenderer(Artist.class, new ArtistRenderer());
 		setModel(artistTableModel);
 
-		getColumnModel().getColumn(0).setPreferredWidth(50);
-		setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN);
 	}
 
 	public ArtistsViewModel getModel() {
 		return artistTableModel;
 	}
+
 }
