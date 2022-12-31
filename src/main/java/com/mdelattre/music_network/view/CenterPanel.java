@@ -13,7 +13,6 @@ import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -111,17 +110,14 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 		});
 		popupMenu.add(completeMenu);
 
-		JMenuItem playMenu = new JMenuItem("Add to queue");
+		JMenuItem playMenu = new JMenuItem("Play album");
 		playMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				Set<TrackSimplified> tracks = new HashSet<>();
-				int[] rows = albumTable.getSelectedRows();
-				for (int row : rows) {
-					Album album = (Album) albumTableModel.getValueAt(albumTable.convertRowIndexToModel(row), -1);
-					tracks.addAll(Arrays.asList(album.getTracks().getItems()));
-				}
-				controller.playTracks(new ArrayList<>(tracks));
+				int row = albumTable.getSelectedRows()[0];
+				Album album = (Album) albumTableModel.getValueAt(albumTable.convertRowIndexToModel(row), -1);
+				controller.playAlbum(album);
 			}
 		});
 		popupMenu.add(playMenu);

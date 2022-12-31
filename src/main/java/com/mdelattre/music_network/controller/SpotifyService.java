@@ -169,20 +169,26 @@ public class SpotifyService {
 		}
 	}
 
+	public void playAlbum(Album album) {
+		try {
+			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).context_uri(album.getUri())
+					.build();
+			request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at playAlbum with parameter %s", album);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at playAlbum with parameter %s", album);
+			logger.exception(e);
+		}
+	}
+
 	public void playTracks(List<TrackSimplified> tracks) {
 		try {
 			for (TrackSimplified track : tracks) {
 				logger.info("Adding %s to the queue", track.getName());
 				spotifyApi.addItemToUsersPlaybackQueue(track.getUri()).device_id(device.getId()).build().execute();
 			}
-			/*
-			 * List<String> uris = tracks.stream().map(track ->
-			 * track.getUri()).collect(Collectors.toList()); String body =
-			 * String.join("\",\"", uris); String string = String.format("[\"%s\"]", body);
-			 * JsonArray json = JsonParser.parseString(string).getAsJsonArray(); var request
-			 * = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).uris(json).
-			 * build(); request.execute();
-			 */
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
 			logger.exception(e);

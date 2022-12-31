@@ -252,4 +252,8 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
+	public void playAlbum(Album album) {
+		sp.playAlbum(album);
+	}
+
 }
