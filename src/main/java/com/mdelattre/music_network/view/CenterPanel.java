@@ -28,17 +28,16 @@ import javax.swing.event.ListSelectionListener;
 
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.view.artist.ArtistTable;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class CenterPanel extends JPanel implements PropertyChangeListener {
 	static MadeLogger logger = MadeUtils.getLogger();
-	private JTable artistTable;
-	protected ArtistsViewModel artistTableModel;
+	protected ArtistTable artistTable = new ArtistTable();
 	private JTable albumTable;
 	protected AlbumsViewModel albumTableModel;
 	private JTable songTable;
@@ -50,7 +49,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 		JPanel panel = new JPanel();
 		add(panel, BorderLayout.CENTER);
 
-		artistTable = new JTable();
 		JScrollPane artistScrollPane = new JScrollPane(artistTable);
 
 		albumTable = new JTable();
@@ -67,25 +65,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 	}
 
 	private void init() {
-		artistTableModel = new ArtistsViewModel();
-
-		artistTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		artistTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
-
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				if (e.getValueIsAdjusting())
-					return;
-				if (artistTable.getSelectedRow() == -1) {
-					albumTableModel.clear();
-					return;
-				}
-				Artist artist = (Artist) artistTableModel
-						.getValueAt(artistTable.convertRowIndexToModel(artistTable.getSelectedRow()), -1);
-				albumTableModel.setArtist(artist);
-			}
-		});
-
 		albumTableModel = new AlbumsViewModel();
 
 		albumTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
@@ -198,7 +177,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 
 			}
 		});
-		artistTable.setModel(artistTableModel);
 		albumTable.setModel(albumTableModel);
 		songTable.setModel(songTableModel);
 	}

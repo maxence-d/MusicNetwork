@@ -47,15 +47,15 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		tfDatabasePath = new JTextField();
 		tfDatabasePath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 		});
 		GridBagConstraints gbc_tfDatabasePath = new GridBagConstraints();
@@ -70,7 +70,7 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		JButton btnNewButton = new JButton("Save database");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.SAVE_DB, null, true);
+				MainWindow.pcs().firePropertyChange(Events.SAVE_DB, null, true);
 			}
 		});
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
@@ -93,15 +93,15 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		tfCssPath = new JTextField();
 		tfCssPath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 		});
 		GridBagConstraints gbc_tfCssPath = new GridBagConstraints();

@@ -71,7 +71,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					MainWindow.pcs.firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
+					MainWindow.pcs().firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
 					textField.setText("");
 				}
 			}

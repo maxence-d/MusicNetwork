@@ -1,9 +1,8 @@
-package com.mdelattre.music_network.view;
+package com.mdelattre.music_network.view.artist;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
@@ -19,14 +18,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 	private List<Artist> artists = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name" };
 
-	public void setModel(Collection<Artist> artists) {
-		this.artists = new ArrayList<Artist>(artists);
-		fireTableDataChanged();
-	}
-
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return artists.size();
 	}
 
@@ -39,8 +32,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		return columnNames[col];
 	}
 
-	@SuppressWarnings("unchecked")
-	public Class getColumnClass(int c) {
+	public Class<? extends Object> getColumnClass(int c) {
 		return getValueAt(0, c).getClass();
 	}
 
@@ -57,16 +49,21 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		return null;
 	}
 
+	public Artist getAt(int row) {
+		return artists.get(row);
+	}
+
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
 			Controller controller = (Controller) evt.getNewValue();
 			this.controller = controller;
 			this.artists = controller.getArtists();
+			fireTableRowsInserted(0, getRowCount() - 1);
 		} else if (evt.getPropertyName() == Events.NEW_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			this.artists.add(artist);
-			fireTableDataChanged();
+			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
 		}
 	}
 

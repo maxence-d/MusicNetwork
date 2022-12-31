@@ -23,7 +23,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 	MadeLogger logger = MadeUtils.getLogger();
 
 	public MainWindow() {
-		MainWindow.pcs = new PropertyChangeSupport(this);
+		pcs = new PropertyChangeSupport(this);
 
 		getContentPane().setLayout(new BorderLayout(0, 0));
 
@@ -95,8 +95,12 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 	}
 
+	public static PropertyChangeSupport pcs() {
+		return MainWindow.pcs;
+	}
+
 	/* PCS Boilerplate */
-	protected static PropertyChangeSupport pcs;
+	private static PropertyChangeSupport pcs;
 	protected NorthPanel northPanel;
 	protected CenterPanel centerPanel;
 
@@ -118,10 +122,11 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 	public void listenToController(Controller controller) {
 		controller.addPropertyChangeListener(this);
 		controller.addPropertyChangeListener(this.northPanel.filePathsPanel);
-		controller.addPropertyChangeListener(this.centerPanel.artistTableModel);
+		controller.addPropertyChangeListener(this.centerPanel.artistTable.getModel());
 		controller.addPropertyChangeListener(this.centerPanel.albumTableModel);
 		controller.addPropertyChangeListener(this.centerPanel.songTableModel);
 		controller.addPropertyChangeListener(this.centerPanel);
+		pcs.addPropertyChangeListener(this.centerPanel.albumTableModel);
 	}
 
 }

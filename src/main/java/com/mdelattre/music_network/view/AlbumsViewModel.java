@@ -76,13 +76,11 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			TrackSimplified track = (TrackSimplified) evt.getNewValue();
 			int row = albums.indexOf(controller.getAlbumForTrack(track));
 			fireTableRowsUpdated(row, row);
+		} else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
+			Artist artist = (Artist) evt.getNewValue();
+			albums = new ArrayList<Album>(controller.getAlbumsForArtist(artist));
+			fireTableDataChanged();
 		}
-	}
-
-	public void setArtist(Artist artist) {
-
-		albums = new ArrayList<Album>(controller.getAlbumsForArtist(artist));
-		fireTableDataChanged();
 	}
 
 	public void clear() {
