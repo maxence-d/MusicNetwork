@@ -172,7 +172,8 @@ public class SpotifyService {
 	public void playTracks(List<TrackSimplified> tracks) {
 		try {
 			for (TrackSimplified track : tracks) {
-				spotifyApi.addItemToUsersPlaybackQueue(track.getUri()).build().execute();
+				logger.info("Adding %s to the queue", track.getName());
+				spotifyApi.addItemToUsersPlaybackQueue(track.getUri()).device_id(device.getId()).build().execute();
 			}
 			/*
 			 * List<String> uris = tracks.stream().map(track ->

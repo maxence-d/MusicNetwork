@@ -252,4 +252,5 @@ public class Controller implements PropertyChangeListener {
 			pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
 		}
 	}
+
 }

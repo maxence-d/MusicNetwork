@@ -11,7 +11,10 @@ import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.BoxLayout;
 import javax.swing.JMenuItem;
@@ -101,6 +104,7 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 			}
 		});
 		final JPopupMenu popupMenu = new JPopupMenu();
+
 		JMenuItem completeMenu = new JMenuItem("Mark as completed");
 		completeMenu.addActionListener(new ActionListener() {
 			@Override
@@ -113,6 +117,22 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 			}
 		});
 		popupMenu.add(completeMenu);
+
+		JMenuItem playMenu = new JMenuItem("Add to queue");
+		playMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Set<TrackSimplified> tracks = new HashSet<>();
+				int[] rows = albumTable.getSelectedRows();
+				for (int row : rows) {
+					Album album = (Album) albumTableModel.getValueAt(albumTable.convertRowIndexToModel(row), -1);
+					tracks.addAll(Arrays.asList(album.getTracks().getItems()));
+				}
+				controller.playTracks(new ArrayList<>(tracks));
+			}
+		});
+		popupMenu.add(playMenu);
+
 		albumTable.setComponentPopupMenu(popupMenu);
 
 		songTableModel = new SongsViewModel();
