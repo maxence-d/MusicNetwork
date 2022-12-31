@@ -14,7 +14,7 @@ public class SouthPanel extends JPanel {
 	MadeLogger logger = MadeUtils.getLogger();
 
 	public SouthPanel() {
-		setPreferredSize(new Dimension(10, 400));
+		setPreferredSize(new Dimension(10, 200));
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
 		JTabbedPane tabbedPane = new JTabbedPane(JTabbedPane.TOP);

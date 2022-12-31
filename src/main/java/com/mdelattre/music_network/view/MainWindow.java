@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.beans.PropertyChangeEvent;
@@ -33,6 +34,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		getContentPane().add(centerPanel, BorderLayout.CENTER);
 
 		SouthPanel southPanel = new SouthPanel();
+		southPanel.setMaximumSize(new Dimension(32767, 200));
 		getContentPane().add(southPanel, BorderLayout.SOUTH);
 
 		JPanel north = new JPanel();
