@@ -5,6 +5,7 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
@@ -62,10 +63,26 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		Artist artist = (Artist) value;
 
 		name.setText(artist.getName());
+
 		try {
-			URL url = new URL(artist.getImages()[2].getUrl());
+			URL url = new URL(artist.getImages()[1].getUrl());
 			if (cache.containsKey(url) == false) {
-				cache.put(url, new ImageIcon(ImageIO.read(url)));
+
+				Thread t = new Thread(new Runnable() {
+					public void run() {
+						try {
+
+							cache.put(url, new ImageIcon(
+									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
+							image.setIcon(cache.get(url));
+							((ArtistsViewModel) table.getModel()).fireTableCellUpdated(row, column);
+
+						} catch (IOException e) {
+							logger.exception(e);
+						}
+					}
+				});
+				t.start();
 			}
 			image.setIcon(cache.get(url));
 		} catch (Exception e) {
