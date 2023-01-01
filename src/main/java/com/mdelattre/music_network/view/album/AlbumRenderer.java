@@ -5,8 +5,10 @@ import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.IOException;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,7 +30,7 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class AlbumRenderer extends JPanel implements TableCellRenderer {
 	static MadeLogger logger = MadeUtils.getLogger();
-	Map<URL, ImageIcon> cache = new HashMap<>();
+	Map<URL, ImageIcon> cache = Collections.synchronizedMap(new HashMap<>());
 	private JLabel name;
 	private JLabel image;
 	private JLabel completion;
@@ -87,7 +89,20 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		try {
 			URL url = new URL(album.getImages()[2].getUrl());
 			if (cache.containsKey(url) == false) {
-				cache.put(url, new ImageIcon(ImageIO.read(url)));
+
+				Thread t = new Thread(new Runnable() {
+					public void run() {
+						try {
+							cache.put(url, new ImageIcon(ImageIO.read(url)));
+							image.setIcon(cache.get(url));
+							((AlbumsViewModel) table.getModel()).fireTableCellUpdated(row, column);
+
+						} catch (IOException e) {
+							logger.exception(e);
+						}
+					}
+				});
+				t.start();
 			}
 			image.setIcon(cache.get(url));
 		} catch (Exception e) {
