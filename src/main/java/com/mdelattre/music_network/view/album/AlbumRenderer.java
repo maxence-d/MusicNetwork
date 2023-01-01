@@ -18,6 +18,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 import javax.swing.table.TableCellRenderer;
 
 import com.mdelattre.music_network.controller.Tags;
@@ -109,6 +110,13 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		} catch (Exception e) {
 			logger.exception(e);
 		}
+
+		if (table.isCellSelected(row, column)) {
+			setBackground(UIManager.getColor("Table.selectionBackground"));
+		} else {
+			setBackground(UIManager.getColor("Table.background"));
+		}
+
 		return this;
 	}
 
