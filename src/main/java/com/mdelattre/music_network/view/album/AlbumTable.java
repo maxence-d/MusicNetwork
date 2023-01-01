@@ -2,6 +2,7 @@ package com.mdelattre.music_network.view.album;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyChangeSupport;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -11,13 +12,14 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import com.mdelattre.music_network.controller.Events;
-import com.mdelattre.music_network.view.MainWindow;
+import com.mdelattre.music_network.controller.Pcs;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 
 public class AlbumTable extends JTable {
 
 	private AlbumsViewModel albumTableModel;
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public AlbumTable() {
 		albumTableModel = new AlbumsViewModel();
@@ -25,6 +27,8 @@ public class AlbumTable extends JTable {
 		setDefaultRenderer(Album.class, new AlbumRenderer());
 		setModel(albumTableModel);
 		setTableHeader(null);
+		setRowHeight(64);
+		setFillsViewportHeight(true);
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -33,9 +37,9 @@ public class AlbumTable extends JTable {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRowCount() != 1) {
-					MainWindow.pcs().firePropertyChange(Events.ALBUM_SELECTED, null, null);
+					pcs.firePropertyChange(Events.ALBUM_SELECTED, null, null);
 				} else {
-					MainWindow.pcs().firePropertyChange(Events.ALBUM_SELECTED, null,
+					pcs.firePropertyChange(Events.ALBUM_SELECTED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				}
 			}
@@ -49,7 +53,7 @@ public class AlbumTable extends JTable {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					MainWindow.pcs().firePropertyChange(Events.ALBUM_COMPLETED, null,
+					pcs.firePropertyChange(Events.ALBUM_COMPLETED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				}
 			}
@@ -60,7 +64,7 @@ public class AlbumTable extends JTable {
 		playMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.PLAY_ALBUM, null,
+				pcs.firePropertyChange(Events.PLAY_ALBUM, null,
 						albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});

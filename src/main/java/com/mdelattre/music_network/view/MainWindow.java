@@ -14,6 +14,7 @@ import javax.swing.JPanel;
 
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.Pcs;
 
 import madeutils.MadeGlobalExceptionHandler;
 import madeutils.MadeLogger;
@@ -21,9 +22,14 @@ import madeutils.MadeUtils;
 
 public class MainWindow extends JFrame implements PropertyChangeListener {
 	MadeLogger logger = MadeUtils.getLogger();
+	private static Controller controller;
+	protected NorthPanel northPanel;
+	protected CenterPanel centerPanel;
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
-	public MainWindow() {
-		pcs = new PropertyChangeSupport(this);
+	public MainWindow(Controller controller) {
+		pcs.addPropertyChangeListener(this);
+		MainWindow.controller = controller;
 
 		getContentPane().setLayout(new BorderLayout(0, 0));
 
@@ -77,7 +83,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 			@Override
 			public void windowClosing(WindowEvent e) {
-				MainWindow.pcs.firePropertyChange(Events.APP_CLOSING, null, true);
+				pcs.firePropertyChange(Events.APP_CLOSING, null, true);
 			}
 
 			@Override
@@ -95,21 +101,8 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 	}
 
-	public static PropertyChangeSupport pcs() {
-		return MainWindow.pcs;
-	}
-
-	/* PCS Boilerplate */
-	private static PropertyChangeSupport pcs;
-	protected NorthPanel northPanel;
-	protected CenterPanel centerPanel;
-
-	public void addPropertyChangeListener(PropertyChangeListener pcl) {
-		pcs.addPropertyChangeListener(pcl);
-	}
-
-	public void removePropertyChangeListener(PropertyChangeListener pcl) {
-		pcs.removePropertyChangeListener(pcl);
+	public static Controller controller() {
+		return MainWindow.controller;
 	}
 
 	@Override
@@ -117,16 +110,6 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID_SUCCESS) {
 			this.northPanel.clearTextField();
 		}
-	}
-
-	public void listenToController(Controller controller) {
-		controller.addPropertyChangeListener(this);
-		controller.addPropertyChangeListener(this.northPanel.filePathsPanel);
-		controller.addPropertyChangeListener(this.centerPanel.artistTable.getModel());
-		controller.addPropertyChangeListener(this.centerPanel.albumTable.getModel());
-		controller.addPropertyChangeListener(this.centerPanel.songTableModel);
-		controller.addPropertyChangeListener(this.centerPanel);
-		pcs.addPropertyChangeListener(this.centerPanel.albumTable.getModel());
 	}
 
 }

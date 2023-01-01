@@ -7,6 +7,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeSupport;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -15,10 +16,12 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.Pcs;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
 	protected FilePathsPanel filePathsPanel;
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	/**
 	 * Create the panel.
@@ -71,7 +74,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					MainWindow.pcs().firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
+					pcs.firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
 					textField.setText("");
 				}
 			}

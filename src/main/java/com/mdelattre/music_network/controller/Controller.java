@@ -17,8 +17,6 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
-import com.mdelattre.music_network.view.MainWindow;
-
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.Album;
@@ -31,24 +29,24 @@ public class Controller implements PropertyChangeListener {
 
 	static MadeLogger logger = MadeUtils.getLogger();
 	private Model model;
-	private MainWindow view;
 	private SpotifyService sp;
 	private String pathCss;
 	private String pathDb;
 	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
-	public Controller(Model model, MainWindow view) {
+	public Controller(Model model) {
+		pcs.addPropertyChangeListener(this);
 		this.model = model;
-		this.view = view;
-		this.view.addPropertyChangeListener(this);
-		this.view.listenToController(this);
+	}
+
+	public void init() {
 		this.sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 				Security.ACCESS_TOKEN);
 		pathCss = prefs.get("pathCss", "");
 		pathDb = prefs.get("pathDb", "");
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
-		// this.model = new Model();
 		loadModel();
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 	}
@@ -136,17 +134,6 @@ public class Controller implements PropertyChangeListener {
 			logger.severe("Couldn't read database at path %s", pathDb);
 			logger.exception(e);
 		}
-	}
-
-	/* PCS Boilerplate */
-	protected PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-
-	public void addPropertyChangeListener(PropertyChangeListener pcl) {
-		pcs.addPropertyChangeListener(pcl);
-	}
-
-	public void removePropertyChangeListener(PropertyChangeListener pcl) {
-		pcs.removePropertyChangeListener(pcl);
 	}
 
 	public void loadArtistDiscography(Artist artist) {

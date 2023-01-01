@@ -12,9 +12,9 @@ public class Main {
 	public static void main(String[] args) {
 		FlatDarkLaf.setup();
 		Model model = new Model();
-		MainWindow view = new MainWindow();
-		Controller controller = new Controller(model, view);
-
+		Controller controller = new Controller(model);
+		MainWindow view = new MainWindow(controller);
+		controller.init();
 		view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		view.setSize(800, 600);
 		view.pack();

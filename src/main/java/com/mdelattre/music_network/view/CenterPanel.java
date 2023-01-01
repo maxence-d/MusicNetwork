@@ -51,8 +51,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 		JPanel panelArtists = new JPanel();
 		panelArtists.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panelArtists.setLayout(new GridLayout(0, 1, 0, 0));
-		artistTable.setRowHeight(160);
-		artistTable.setFillsViewportHeight(true);
 		JScrollPane artistScrollPane = new JScrollPane(artistTable);
 		panelArtists.add(artistScrollPane);
 
@@ -60,8 +58,6 @@ public class CenterPanel extends JPanel implements PropertyChangeListener {
 		panelAlbums.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel.add(panelAlbums);
 		panelAlbums.setLayout(new GridLayout(0, 1, 0, 0));
-		artistTable.setRowHeight(160);
-		artistTable.setFillsViewportHeight(true);
 		JScrollPane albumScrollPane = new JScrollPane(albumTable);
 		panelAlbums.add(albumScrollPane);
 

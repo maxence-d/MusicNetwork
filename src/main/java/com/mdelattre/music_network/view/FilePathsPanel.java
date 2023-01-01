@@ -7,6 +7,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -18,16 +19,19 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.Pcs;
 
 public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 
 	private JTextField tfDatabasePath;
 	private JTextField tfCssPath;
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	/**
 	 * Create the panel.
 	 */
 	public FilePathsPanel() {
+		pcs.addPropertyChangeListener(this);
 		setBorder(new EmptyBorder(5, 5, 5, 5));
 		GridBagLayout gridBagLayout = new GridBagLayout();
 		gridBagLayout.columnWidths = new int[] { 0, 0, 0 };
@@ -47,15 +51,15 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		tfDatabasePath = new JTextField();
 		tfDatabasePath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_DB, null, tfDatabasePath.getText());
 			}
 		});
 		GridBagConstraints gbc_tfDatabasePath = new GridBagConstraints();
@@ -70,7 +74,7 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		JButton btnNewButton = new JButton("Save database");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.SAVE_DB, null, true);
+				pcs.firePropertyChange(Events.SAVE_DB, null, true);
 			}
 		});
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
@@ -93,15 +97,15 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		tfCssPath = new JTextField();
 		tfCssPath.getDocument().addDocumentListener(new DocumentListener() {
 			public void changedUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 
 			public void removeUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 
 			public void insertUpdate(DocumentEvent e) {
-				MainWindow.pcs().firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
+				pcs.firePropertyChange(Events.WRITE_PATH_CSS, null, tfCssPath.getText());
 			}
 		});
 		GridBagConstraints gbc_tfCssPath = new GridBagConstraints();

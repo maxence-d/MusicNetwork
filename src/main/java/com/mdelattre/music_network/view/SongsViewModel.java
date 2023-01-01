@@ -2,6 +2,7 @@ package com.mdelattre.music_network.view;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -10,6 +11,7 @@ import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.Pcs;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -19,6 +21,12 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	private Controller controller;
 	private List<TrackSimplified> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name", "Tag" };
+	private PropertyChangeSupport pcs = Pcs.pcs();
+
+	public SongsViewModel() {
+		super();
+		pcs.addPropertyChangeListener(this);
+	}
 
 	@Override
 	public int getRowCount() {
