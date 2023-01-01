@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.view;
+package com.mdelattre.music_network.view.playlist;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -12,16 +12,17 @@ import javax.swing.table.AbstractTableModel;
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private Controller controller;
 	private List<TrackSimplified> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name", "Tag" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private Controller controller;
 
 	public SongsViewModel() {
 		super();
@@ -43,16 +44,13 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		return columnNames[col];
 	}
 
-	@SuppressWarnings("unchecked")
-	public Class getColumnClass(int c) {
+	public Class<? extends Object> getColumnClass(int c) {
 		return getValueAt(0, c).getClass();
 	}
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		switch (columnIndex) {
-		case -1:
-			return tracks.get(rowIndex);
 		case 0:
 			return tracks.get(rowIndex).getId();
 		case 1:
@@ -63,12 +61,20 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		return null;
 	}
 
+	public TrackSimplified getAt(int row) {
+		return tracks.get(row);
+	}
+
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
-			Controller controller = (Controller) evt.getNewValue();
-			this.controller = controller;
+			controller = MainWindow.controller();
 		} else if (evt.getPropertyName() == Events.ALBUM_SELECTED) {
+			setAlbumSongs((Album) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.TRACK_CHANGED) {
+			int row = tracks.indexOf(evt.getNewValue());
+			if (row > -1)
+				fireTableCellUpdated(row, 2);
 		}
 	}
 
@@ -80,7 +86,8 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 
 	public void setAlbumSongs(Album album) {
 		this.tracks.clear();
-		this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
+		if (album != null)
+			this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
 		fireTableDataChanged();
 	}
 

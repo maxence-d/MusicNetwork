@@ -71,7 +71,6 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 				Thread t = new Thread(new Runnable() {
 					public void run() {
 						try {
-
 							cache.put(url, new ImageIcon(
 									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
 							image.setIcon(cache.get(url));

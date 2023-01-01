@@ -27,7 +27,7 @@ public class AlbumTable extends JTable {
 		setDefaultRenderer(Album.class, new AlbumRenderer());
 		setModel(albumTableModel);
 		setTableHeader(null);
-		setRowHeight(64);
+		setRowHeight(160);
 		setFillsViewportHeight(true);
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
@@ -54,7 +54,7 @@ public class AlbumTable extends JTable {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
 					pcs.firePropertyChange(Events.ALBUM_COMPLETED, null,
-							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+							albumTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
 		});

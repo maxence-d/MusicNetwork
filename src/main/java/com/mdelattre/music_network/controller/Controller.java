@@ -51,6 +51,7 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID) {
@@ -72,6 +73,10 @@ public class Controller implements PropertyChangeListener {
 			this.writeModel();
 		} else if (evt.getPropertyName() == Events.PLAY_ALBUM) {
 			sp.playAlbum((Album) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.PLAY_TRACK) {
+			sp.playTrack((TrackSimplified) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.PLAY_TRACKS) {
+			sp.playTracks((List<TrackSimplified>) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.ALBUM_COMPLETED) {
 			Album album = (Album) evt.getNewValue();
 			for (TrackSimplified track : album.getTracks().getItems()) {

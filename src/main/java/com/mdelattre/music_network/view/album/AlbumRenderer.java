@@ -87,13 +87,14 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		completion.setText(String.format("%d%%", 100 * listened / album.getTracks().getItems().length));
 
 		try {
-			URL url = new URL(album.getImages()[2].getUrl());
+			URL url = new URL(album.getImages()[1].getUrl());
 			if (cache.containsKey(url) == false) {
 
 				Thread t = new Thread(new Runnable() {
 					public void run() {
 						try {
-							cache.put(url, new ImageIcon(ImageIO.read(url)));
+							cache.put(url, new ImageIcon(
+									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
 							image.setIcon(cache.get(url));
 							((AlbumsViewModel) table.getModel()).fireTableCellUpdated(row, column);
 
