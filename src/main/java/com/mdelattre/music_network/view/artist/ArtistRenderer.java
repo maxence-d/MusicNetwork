@@ -88,8 +88,9 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 					}
 				});
 				t.start();
+			} else {
+				image.setIcon(cache.get(url));
 			}
-			image.setIcon(cache.get(url));
 		} catch (Exception e) {
 			logger.exception(e);
 		}

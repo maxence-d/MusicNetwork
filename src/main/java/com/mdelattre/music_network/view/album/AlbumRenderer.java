@@ -94,10 +94,11 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		try {
 			URL url = new URL(album.getImages()[1].getUrl());
 			if (cache.containsKey(url) == false) {
-
 				Thread t = new Thread(new Runnable() {
 					public void run() {
 						try {
+							image.setIcon(null);
+							image.revalidate();
 							cache.put(url, new ImageIcon(
 									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
 							image.setIcon(cache.get(url));
@@ -109,8 +110,9 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 					}
 				});
 				t.start();
+			} else {
+				image.setIcon(cache.get(url));
 			}
-			image.setIcon(cache.get(url));
 		} catch (Exception e) {
 			logger.exception(e);
 		}
