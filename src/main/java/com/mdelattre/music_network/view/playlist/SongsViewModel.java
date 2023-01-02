@@ -20,7 +20,7 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<TrackSimplified> tracks = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name", "Tag" };
+	private String[] columnNames = { "Id", "Name", "Tag", "Album" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private Controller controller;
 
@@ -50,13 +50,16 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
+		TrackSimplified track = tracks.get(rowIndex);
 		switch (columnIndex) {
 		case 0:
-			return tracks.get(rowIndex).getId();
+			return track.getId();
 		case 1:
-			return tracks.get(rowIndex).getName();
+			return track.getName();
 		case 2:
-			return controller.getTagForTrack(tracks.get(rowIndex));
+			return controller.getTagForTrack(track);
+		case 3:
+			return controller.getAlbumForTrack(track).getName();
 		}
 		return null;
 	}
@@ -65,12 +68,17 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		return tracks.get(row);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
 		} else if (evt.getPropertyName() == Events.ALBUM_SELECTED) {
 			setAlbumSongs((Album) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.ALBUMS_SELECTED) {
+			this.tracks.clear();
+			List<Album> albums = (ArrayList<Album>) (evt.getNewValue());
+			albums.stream().forEach(album -> addAlbum(album));
 		} else if (evt.getPropertyName() == Events.TRACK_CHANGED) {
 			int row = tracks.indexOf(evt.getNewValue());
 			if (row > -1)
@@ -78,17 +86,17 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		}
 	}
 
-	public void setSongs(List<TrackSimplified> tracks) {
-		this.tracks.clear();
-		this.tracks.addAll(tracks);
-		fireTableDataChanged();
-	}
-
 	public void setAlbumSongs(Album album) {
 		this.tracks.clear();
 		if (album != null)
 			this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
 		fireTableDataChanged();
+	}
+
+	public void addAlbum(Album album) {
+		int size = album.getTracks().getItems().length;
+		this.tracks.addAll(Arrays.asList(album.getTracks().getItems()));
+		fireTableRowsInserted(tracks.size() - size, tracks.size());
 	}
 
 	public void clear() {

@@ -31,6 +31,7 @@ public class ArtistTable extends JTable {
 					pcs.firePropertyChange(Events.ARTIST_SELECTED, null, null);
 					return;
 				}
+
 				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
 				pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
 			}

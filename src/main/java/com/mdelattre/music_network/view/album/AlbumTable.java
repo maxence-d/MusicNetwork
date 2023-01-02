@@ -3,6 +3,7 @@ package com.mdelattre.music_network.view.album;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -36,11 +37,17 @@ public class AlbumTable extends JTable {
 			public void valueChanged(ListSelectionEvent e) {
 				if (e.getValueIsAdjusting())
 					return;
-				if (getSelectedRowCount() != 1) {
+				if (getSelectedRowCount() == -1) {
 					pcs.firePropertyChange(Events.ALBUM_SELECTED, null, null);
-				} else {
+				} else if (getSelectedRowCount() == 1) {
 					pcs.firePropertyChange(Events.ALBUM_SELECTED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				} else {
+					ArrayList<Album> albums = new ArrayList<Album>();
+					for (int row : getSelectedRows()) {
+						albums.add(albumTableModel.getAt(convertRowIndexToModel(row)));
+					}
+					pcs.firePropertyChange(Events.ALBUMS_SELECTED, null, albums);
 				}
 			}
 		});
