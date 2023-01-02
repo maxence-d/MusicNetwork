@@ -87,16 +87,16 @@ public class SpotifyService {
 		}
 	}
 
-	public Artist[] getRelated(String spId) {
+	public List<Artist> getRelatedArtists(String spId) {
 		try {
 			var request = spotifyApi.getArtistsRelatedArtists(spId).build();
-			return request.execute();
+			return Arrays.asList(request.execute());
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at getRelated with parameter %s", spId);
+			logger.severe("SpotifyService: error at getRelatedArtists with parameter %s", spId);
 			logger.exception(e);
 			return null;
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at getRelated with parameter %s", spId);
+			logger.severe("SpotifyService: error at getRelatedArtists with parameter %s", spId);
 			logger.exception(e);
 			return null;
 		}
@@ -213,6 +213,6 @@ public class SpotifyService {
 			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
 			logger.exception(e);
 		}
-
 	}
+
 }

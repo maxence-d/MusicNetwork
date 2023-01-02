@@ -183,6 +183,18 @@ public class Controller implements PropertyChangeListener {
 				model.trackToAlbum.put(track, album);
 			}
 		}
+		// Set as loaded
+		model.nonLoadedArtists.remove(artist);
+		// Get similar artists
+		List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId());
+		for (Artist relatedArtist : relatedArtists) {
+			logger.info(relatedArtist);
+			if (model.artists.containsKey(relatedArtist.getId()) == false) {
+				model.artists.put(relatedArtist.getId(), relatedArtist);
+				model.nonLoadedArtists.add(relatedArtist);
+			}
+		}
+
 	}
 
 	public List<Artist> getArtists() {
