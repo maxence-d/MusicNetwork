@@ -73,6 +73,8 @@ public class Controller implements PropertyChangeListener {
 			this.writeModel();
 		} else if (evt.getPropertyName() == Events.PLAY_ALBUM) {
 			sp.playAlbum((Album) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.PLAY_ALBUMS) {
+			sp.playAlbums((List<Album>) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.PLAY_TRACK) {
 			sp.playTrack((TrackSimplified) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.PLAY_TRACKS) {

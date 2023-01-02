@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.controller;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.hc.core5.http.ParseException;
@@ -179,6 +180,22 @@ public class SpotifyService {
 			logger.exception(e);
 		} catch (AssertionError e) {
 			logger.severe("SpotifyService: error at playAlbum with parameter %s", album);
+			logger.exception(e);
+		}
+	}
+
+	public void playAlbums(List<Album> albums) {
+		try {
+			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId())
+					.context_uri(albums.get(0).getUri()).build();
+			request.execute();
+			albums.remove(0);
+			albums.stream().forEach(album -> playTracks(Arrays.asList(album.getTracks().getItems())));
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at playAlbums with parameter %s", albums);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at playAlbums with parameter %s", albums);
 			logger.exception(e);
 		}
 	}

@@ -43,10 +43,7 @@ public class AlbumTable extends JTable {
 					pcs.firePropertyChange(Events.ALBUM_SELECTED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				} else {
-					ArrayList<Album> albums = new ArrayList<Album>();
-					for (int row : getSelectedRows()) {
-						albums.add(albumTableModel.getAt(convertRowIndexToModel(row)));
-					}
+					ArrayList<Album> albums = getSelectedAlbums();
 					pcs.firePropertyChange(Events.ALBUMS_SELECTED, null, albums);
 				}
 			}
@@ -71,8 +68,12 @@ public class AlbumTable extends JTable {
 		playMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.PLAY_ALBUM, null,
-						albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				if (getSelectedRowCount() == 1) {
+					pcs.firePropertyChange(Events.PLAY_ALBUM, null,
+							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				} else {
+					pcs.firePropertyChange(Events.PLAY_ALBUMS, null, getSelectedAlbums());
+				}
 			}
 		});
 		popupMenu.add(playMenu);
@@ -85,4 +86,11 @@ public class AlbumTable extends JTable {
 		return albumTableModel;
 	}
 
+	private ArrayList<Album> getSelectedAlbums() {
+		ArrayList<Album> albums = new ArrayList<Album>();
+		for (int row : getSelectedRows()) {
+			albums.add(albumTableModel.getAt(convertRowIndexToModel(row)));
+		}
+		return albums;
+	}
 }

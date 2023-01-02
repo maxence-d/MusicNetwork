@@ -23,6 +23,7 @@ public class Events {
 	public static final String ALBUM_COMPLETED = "ALBUM_COMPLETED";
 	public static final String TRACK_CHANGED = "TRACK_CHANGED";
 	public static final String PLAY_ALBUM = "PLAY_ALBUM";
+	public static final String PLAY_ALBUMS = "PLAY_ALBUMS";
 	public static final String PLAY_TRACK = "PLAY_TRACK";
 	public static final String PLAY_TRACKS = "PLAY_TRACKS";
 	public static final String ALBUMS_SELECTED = "ALBUMS_SELECTED";
