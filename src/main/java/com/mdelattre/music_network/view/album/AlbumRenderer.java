@@ -2,6 +2,7 @@ package com.mdelattre.music_network.view.album;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -45,6 +46,9 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		setLayout(gridBagLayout);
 
 		image = new JLabel();
+		image.setPreferredSize(new Dimension(160, 160));
+		image.setMaximumSize(new Dimension(160, 160));
+		image.setMinimumSize(new Dimension(160, 160));
 		GridBagConstraints gbc_image = new GridBagConstraints();
 		gbc_image.insets = new Insets(0, 0, 5, 5);
 		gbc_image.gridx = 0;

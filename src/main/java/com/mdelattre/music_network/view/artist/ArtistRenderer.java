@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.view.artist;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -38,6 +39,9 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		setLayout(gridBagLayout);
 
 		image = new JLabel("");
+		image.setPreferredSize(new Dimension(160, 160));
+		image.setMaximumSize(new Dimension(160, 160));
+		image.setMinimumSize(new Dimension(160, 160));
 		GridBagConstraints gbc_image = new GridBagConstraints();
 		gbc_image.fill = GridBagConstraints.BOTH;
 		gbc_image.insets = new Insets(5, 5, 5, 5);
@@ -74,6 +78,7 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 						try {
 							cache.put(url, new ImageIcon(
 									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
+
 							image.setIcon(cache.get(url));
 							((ArtistsViewModel) table.getModel()).fireTableCellUpdated(row, column);
 
