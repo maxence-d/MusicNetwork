@@ -6,6 +6,8 @@ import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
+import com.mdelattre.music_network.view.related.RelatedArtistPanel;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import madeutils.gui.LoggerTextPane;
@@ -19,6 +21,9 @@ public class SouthPanel extends JPanel {
 
 		JTabbedPane tabbedPane = new JTabbedPane(JTabbedPane.TOP);
 		add(tabbedPane);
+
+		RelatedArtistPanel panel = new RelatedArtistPanel();
+		tabbedPane.addTab("Related artists", null, panel, null);
 
 		LoggerTextPane loggerTextPane = new LoggerTextPane().setLogger(logger.getLogger());
 		tabbedPane.addTab("Logger", null, loggerTextPane, null);

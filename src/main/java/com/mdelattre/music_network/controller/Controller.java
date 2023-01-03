@@ -110,6 +110,8 @@ public class Controller implements PropertyChangeListener {
 			return;
 		}
 		model.artists.put(spId, artist);
+		model.similarTo.put(artist, new HashSet<>());
+		model.similarFrom.put(artist, new HashSet<>());
 		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 		loadArtistDiscography(artist);
@@ -198,9 +200,12 @@ public class Controller implements PropertyChangeListener {
 		for (Artist relatedArtist : relatedArtists) {
 			if (model.artists.containsKey(relatedArtist.getId()) == false) {
 				model.artists.put(relatedArtist.getId(), relatedArtist);
+				model.similarFrom.put(relatedArtist, new HashSet<>());
 				pcs.firePropertyChange(Events.NEW_ARTIST, null, relatedArtist);
 				model.nonLoadedArtists.add(relatedArtist);
 			}
+			model.similarTo.get(artist).add(relatedArtist);
+			model.similarFrom.get(relatedArtist).add(artist);
 		}
 	}
 
@@ -264,6 +269,14 @@ public class Controller implements PropertyChangeListener {
 
 	public void playTracks(List<TrackSimplified> tracks) {
 		sp.playTracks(tracks);
+	}
+
+	public Set<Artist> getSimilarTo(Artist artist) {
+		return model.similarTo.getOrDefault(artist, new HashSet<Artist>());
+	}
+
+	public Set<Artist> getSimilarFrom(Artist artist) {
+		return model.similarFrom.getOrDefault(artist, new HashSet<Artist>());
 	}
 
 }
