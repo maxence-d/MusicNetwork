@@ -50,9 +50,9 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 	public Object getValueAt(int rowIndex, int columnIndex) {
 		Artist artist = artists.get(rowIndex);
 		switch (columnIndex) {
-		case 1:
+		case 0:
 			return artist.getName();
-		case 2:
+		case 1:
 			return "TBI";
 		}
 		return null;
