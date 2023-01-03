@@ -122,15 +122,19 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 	private void getCompletion(Artist artist) {
 		int listened = 0;
 		int total = 0;
-		for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
-			for (TrackSimplified track : Arrays.asList(album.getTracks().getItems())) {
-				if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
-					listened += 1;
+		if (MainWindow.controller().getAlbumsForArtist(artist).size() == 0) {
+			completion.setText("N/A");
+		} else {
+			for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
+				for (TrackSimplified track : Arrays.asList(album.getTracks().getItems())) {
+					if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
+						listened += 1;
+					}
+					total += 1;
 				}
-				total += 1;
 			}
+			completion.setText(String.format("%d%%", 100 * listened / total));
 		}
-		completion.setText(String.format("%d%%", 100 * listened / total));
 	}
 
 }

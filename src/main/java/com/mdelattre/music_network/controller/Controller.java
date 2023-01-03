@@ -55,11 +55,19 @@ public class Controller implements PropertyChangeListener {
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.USER_SEARCH_ID) {
-			String userInput = (String) evt.getNewValue();
-			if (userInput.contains("https://open.spotify.com")) {
-				userInput = userInput.substring(userInput.lastIndexOf("/") + 1, userInput.indexOf("?"));
+			try {
+				String userInput = (String) evt.getNewValue();
+				if (userInput.contains("https://open.spotify.com")) {
+					if (userInput.indexOf("?") >= 0)
+						userInput = userInput.substring(userInput.lastIndexOf("/") + 1, userInput.indexOf("?"));
+					else
+						userInput = userInput.substring(userInput.lastIndexOf("/") + 1);
+
+				}
+				addArtist(userInput);
+			} catch (Exception e) {
+				logger.exception(e);
 			}
-			addArtist(userInput);
 			return;
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
@@ -102,9 +110,9 @@ public class Controller implements PropertyChangeListener {
 			return;
 		}
 		model.artists.put(spId, artist);
-		loadArtistDiscography(artist);
 		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
+		loadArtistDiscography(artist);
 	}
 
 	void writeModel() {
@@ -188,13 +196,12 @@ public class Controller implements PropertyChangeListener {
 		// Get similar artists
 		List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId());
 		for (Artist relatedArtist : relatedArtists) {
-			logger.info(relatedArtist);
 			if (model.artists.containsKey(relatedArtist.getId()) == false) {
 				model.artists.put(relatedArtist.getId(), relatedArtist);
+				pcs.firePropertyChange(Events.NEW_ARTIST, null, relatedArtist);
 				model.nonLoadedArtists.add(relatedArtist);
 			}
 		}
-
 	}
 
 	public List<Artist> getArtists() {

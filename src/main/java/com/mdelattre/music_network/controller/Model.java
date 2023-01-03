@@ -8,11 +8,13 @@ import java.util.Set;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Model implements Serializable {
 	protected Map<String, Artist> artists = new HashMap<>();
 	protected Map<String, Album> albums = new HashMap<>();
+	protected Map<String, Playlist> playlists = new HashMap<>();
 
 	protected Map<Artist, HashSet<Album>> albumsByArtist = new HashMap<>();
 	protected Map<Album, HashSet<TrackSimplified>> tracksByAlbum = new HashMap<>();

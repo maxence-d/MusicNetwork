@@ -19,6 +19,8 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 
@@ -135,6 +137,36 @@ public class SpotifyService {
 			return null;
 		} catch (AssertionError e) {
 			logger.severe("SpotifyService: error at getAlbum with parameter %s", spId);
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	public Playlist getPlaylist(String spId) {
+		try {
+			var request = spotifyApi.getPlaylist(spId).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getPlaylist with parameter %s", spId);
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getPlaylist with parameter %s", spId);
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	public Paging<PlaylistTrack> getPlaylistItems(String spId) {
+		try {
+			var request = spotifyApi.getPlaylistsItems(spId).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getPlaylistItems with parameter %s", spId);
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getPlaylistItems with parameter %s", spId);
 			logger.exception(e);
 			return null;
 		}
