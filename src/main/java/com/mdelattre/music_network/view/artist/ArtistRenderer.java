@@ -8,7 +8,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,14 +20,11 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.TableCellRenderer;
 
-import com.mdelattre.music_network.controller.Tags;
 import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class ArtistRenderer extends JPanel implements TableCellRenderer {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -81,8 +77,7 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		Artist artist = (Artist) value;
 
 		name.setText(artist.getName());
-
-		getCompletion(artist);
+		completion.setText(MainWindow.controller().getArtistCompletion(artist));
 
 		try {
 			URL url = new URL(artist.getImages()[1].getUrl());
@@ -117,24 +112,6 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		}
 
 		return this;
-	}
-
-	private void getCompletion(Artist artist) {
-		int listened = 0;
-		int total = 0;
-		if (MainWindow.controller().getAlbumsForArtist(artist).size() == 0) {
-			completion.setText("N/A");
-		} else {
-			for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
-				for (TrackSimplified track : Arrays.asList(album.getTracks().getItems())) {
-					if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
-						listened += 1;
-					}
-					total += 1;
-				}
-			}
-			completion.setText(String.format("%d%%", 100 * listened / total));
-		}
 	}
 
 }

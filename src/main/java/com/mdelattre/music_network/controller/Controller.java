@@ -17,6 +17,8 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
+import com.mdelattre.music_network.view.MainWindow;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.Album;
@@ -279,4 +281,37 @@ public class Controller implements PropertyChangeListener {
 		return model.similarFrom.getOrDefault(artist, new HashSet<Artist>());
 	}
 
+	public String getAlbumCompletion(Album album) {
+		int listened = 0;
+		int total = album.getTracks().getItems().length;
+		if (total == 0)
+			return "N/A";
+
+		for (TrackSimplified track : album.getTracks().getItems()) {
+			if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
+				listened += 1;
+			}
+		}
+		return String.format("%d%%", 100 * listened / total);
+	}
+
+	public String getArtistCompletion(Artist artist) {
+
+		int listened = 0;
+		int total = 0;
+
+		for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
+			for (TrackSimplified track : album.getTracks().getItems()) {
+				if (getTagForTrack(track) != Tags.NEW) {
+					listened += 1;
+				}
+				total += 1;
+			}
+		}
+
+		if (total == 0)
+			return "N/A";
+
+		return String.format("%d%%", 100 * listened / total);
+	}
 }

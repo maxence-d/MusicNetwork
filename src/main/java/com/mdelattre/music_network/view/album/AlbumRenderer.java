@@ -8,7 +8,6 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.IOException;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,13 +21,11 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.TableCellRenderer;
 
-import com.mdelattre.music_network.controller.Tags;
 import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class AlbumRenderer extends JPanel implements TableCellRenderer {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -81,15 +78,7 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		Album album = (Album) value;
 
 		name.setText(album.getName());
-
-		int listened = 0;
-
-		for (TrackSimplified track : Arrays.asList(album.getTracks().getItems())) {
-			if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
-				listened += 1;
-			}
-		}
-		completion.setText(String.format("%d%%", 100 * listened / album.getTracks().getItems().length));
+		completion.setText(MainWindow.controller().getAlbumCompletion(album));
 
 		try {
 			URL url = new URL(album.getImages()[1].getUrl());
