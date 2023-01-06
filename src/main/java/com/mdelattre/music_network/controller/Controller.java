@@ -100,6 +100,15 @@ public class Controller implements PropertyChangeListener {
 
 	private void addArtist(String spId) {
 		Artist artist = model.artists.getOrDefault(spId, null);
+		if (artist != null) {
+			if (model.nonLoadedArtists.contains(artist)) {
+				loadArtistDiscography(artist);
+			} else {
+				logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
+				pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
+				return;
+			}
+		}
 		if (artist == null) {
 			// Try to get artist
 			artist = this.sp.getArtist(spId);
@@ -107,18 +116,13 @@ public class Controller implements PropertyChangeListener {
 				logger.severe("Couldn't get artist %s", spId);
 				return;
 			}
-		}
-		if (model.nonLoadedArtists.contains(artist) == false) {
-			logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
+			model.artists.put(spId, artist);
+			model.similarTo.putIfAbsent(artist, new HashSet<>());
+			model.similarFrom.putIfAbsent(artist, new HashSet<>());
+			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
-			return;
+			loadArtistDiscography(artist);
 		}
-		model.artists.put(spId, artist);
-		model.similarTo.putIfAbsent(artist, new HashSet<>());
-		model.similarFrom.putIfAbsent(artist, new HashSet<>());
-		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
-		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
-		loadArtistDiscography(artist);
 	}
 
 	void writeModel() {
@@ -204,7 +208,8 @@ public class Controller implements PropertyChangeListener {
 		for (Artist relatedArtist : relatedArtists) {
 			if (model.artists.containsKey(relatedArtist.getId()) == false) {
 				model.artists.put(relatedArtist.getId(), relatedArtist);
-				model.similarFrom.put(relatedArtist, new HashSet<>());
+				model.similarTo.putIfAbsent(relatedArtist, new HashSet<>());
+				model.similarFrom.putIfAbsent(relatedArtist, new HashSet<>());
 				pcs.firePropertyChange(Events.NEW_ARTIST, null, relatedArtist);
 				model.nonLoadedArtists.add(relatedArtist);
 			}
