@@ -1,7 +1,11 @@
 package com.mdelattre.music_network.view.artist;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeSupport;
 
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
@@ -41,6 +45,23 @@ public class ArtistTable extends JTable {
 		setTableHeader(null);
 		setRowHeight(160);
 		setFillsViewportHeight(true);
+
+		final JPopupMenu popupMenu = new JPopupMenu();
+
+		JMenuItem completeMenu = new JMenuItem("Load artist");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int[] rows = getSelectedRows();
+				for (int row : rows) {
+					pcs.firePropertyChange(Events.USER_SEARCH_ID, null,
+							artistTableModel.getAt(convertRowIndexToModel(row)).getId());
+				}
+			}
+		});
+		popupMenu.add(completeMenu);
+
+		setComponentPopupMenu(popupMenu);
 
 	}
 

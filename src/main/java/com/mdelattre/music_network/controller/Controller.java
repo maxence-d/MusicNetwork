@@ -100,20 +100,22 @@ public class Controller implements PropertyChangeListener {
 
 	private void addArtist(String spId) {
 		Artist artist = model.artists.getOrDefault(spId, null);
-		if (artist != null) {
+		if (artist == null) {
+			// Try to get artist
+			artist = this.sp.getArtist(spId);
+			if (artist == null) {
+				logger.severe("Couldn't get artist %s", spId);
+				return;
+			}
+		}
+		if (model.nonLoadedArtists.contains(artist) == false) {
 			logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
 			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 			return;
 		}
-		// Try to get artist
-		artist = this.sp.getArtist(spId);
-		if (artist == null) {
-			logger.severe("Couldn't get artist %s", spId);
-			return;
-		}
 		model.artists.put(spId, artist);
-		model.similarTo.put(artist, new HashSet<>());
-		model.similarFrom.put(artist, new HashSet<>());
+		model.similarTo.putIfAbsent(artist, new HashSet<>());
+		model.similarFrom.putIfAbsent(artist, new HashSet<>());
 		pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 		loadArtistDiscography(artist);
@@ -299,7 +301,9 @@ public class Controller implements PropertyChangeListener {
 
 		int listened = 0;
 		int total = 0;
-
+		if (model.nonLoadedArtists.contains(artist)) {
+			return "Artist not loaded";
+		}
 		for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
 			for (TrackSimplified track : album.getTracks().getItems()) {
 				if (getTagForTrack(track) != Tags.NEW) {
