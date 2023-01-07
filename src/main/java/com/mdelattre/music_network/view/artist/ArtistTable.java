@@ -55,7 +55,7 @@ public class ArtistTable extends JTable {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.USER_SEARCH_ID, null,
+					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
 							artistTableModel.getAt(convertRowIndexToModel(row)).getId());
 				}
 			}

@@ -25,6 +25,7 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller implements PropertyChangeListener {
@@ -51,22 +52,23 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
+		addPlaylist("4WokqUWAROYMfLt3sihRku");
 	}
 
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.USER_SEARCH_ID) {
+		if (evt.getPropertyName() == Events.ARTIST_ID_ENTERED) {
 			try {
-				String userInput = (String) evt.getNewValue();
-				if (userInput.contains("https://open.spotify.com")) {
-					if (userInput.indexOf("?") >= 0)
-						userInput = userInput.substring(userInput.lastIndexOf("/") + 1, userInput.indexOf("?"));
-					else
-						userInput = userInput.substring(userInput.lastIndexOf("/") + 1);
-
-				}
-				addArtist(userInput);
+				addArtist(getIdFromUserInput((String) evt.getNewValue()));
+			} catch (Exception e) {
+				logger.exception(e);
+			}
+			return;
+		}
+		if (evt.getPropertyName() == Events.PLAYLIST_ID_ENTERED) {
+			try {
+				addPlaylist(getIdFromUserInput((String) evt.getNewValue()));
 			} catch (Exception e) {
 				logger.exception(e);
 			}
@@ -98,6 +100,16 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
+	private String getIdFromUserInput(String userInput) {
+		if (userInput.contains("https://open.spotify.com")) {
+			if (userInput.indexOf("?") >= 0)
+				userInput = userInput.substring(userInput.lastIndexOf("/") + 1, userInput.indexOf("?"));
+			else
+				userInput = userInput.substring(userInput.lastIndexOf("/") + 1);
+		}
+		return userInput;
+	}
+
 	private void addArtist(String spId) {
 		Artist artist = model.artists.getOrDefault(spId, null);
 		if (artist != null) {
@@ -105,11 +117,9 @@ public class Controller implements PropertyChangeListener {
 				loadArtistDiscography(artist);
 			} else {
 				logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
-				pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 				return;
 			}
-		}
-		if (artist == null) {
+		} else {
 			// Try to get artist
 			artist = this.sp.getArtist(spId);
 			if (artist == null) {
@@ -120,8 +130,17 @@ public class Controller implements PropertyChangeListener {
 			model.similarTo.putIfAbsent(artist, new HashSet<>());
 			model.similarFrom.putIfAbsent(artist, new HashSet<>());
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
-			pcs.firePropertyChange(Events.USER_SEARCH_ID_SUCCESS, null, true);
 			loadArtistDiscography(artist);
+		}
+	}
+
+	private void addPlaylist(String spId) {
+		Playlist playlist = model.playlists.getOrDefault(spId, null);
+		if (playlist == null) {
+			playlist = sp.getPlaylist(spId);
+			model.playlists.put(spId, playlist);
+		} else {
+			logger.info("Playlist %s already in model.", playlist.getId());
 		}
 	}
 

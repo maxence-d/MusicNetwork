@@ -46,7 +46,7 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table.getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.USER_SEARCH_ID, null,
+					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
 							((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)).getId());
 				}
 			}
@@ -63,7 +63,7 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table_1.getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.USER_SEARCH_ID, null,
+					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
 							((SimilarFromModel) table_1.getModel()).getAt(table_1.convertRowIndexToModel(row)).getId());
 				}
 			}

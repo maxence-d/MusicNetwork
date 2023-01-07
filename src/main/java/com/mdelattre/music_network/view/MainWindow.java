@@ -107,9 +107,6 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.USER_SEARCH_ID_SUCCESS) {
-			this.northPanel.clearTextField();
-		}
 	}
 
 }

@@ -22,6 +22,7 @@ public class NorthPanel extends JPanel {
 	private JTextField textField;
 	protected FilePathsPanel filePathsPanel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private JTextField textField_1;
 
 	/**
 	 * Create the panel.
@@ -42,21 +43,21 @@ public class NorthPanel extends JPanel {
 		JPanel panel_2 = new JPanel();
 		panel_2.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel_1.add(panel_2);
-		panel_2.setLayout(new BorderLayout(0, 0));
+		panel_2.setLayout(new BoxLayout(panel_2, BoxLayout.Y_AXIS));
 
 		JPanel panel = new JPanel();
-		panel_2.add(panel, BorderLayout.NORTH);
+		panel_2.add(panel);
 		GridBagLayout gbl_panel = new GridBagLayout();
 		gbl_panel.columnWidths = new int[] { 0, 0 };
-		gbl_panel.rowHeights = new int[] { 0, 0 };
+		gbl_panel.rowHeights = new int[] { 0, 0, 0 };
 		gbl_panel.columnWeights = new double[] { 0.0, 1.0 };
-		gbl_panel.rowWeights = new double[] { 0.0, Double.MIN_VALUE };
+		gbl_panel.rowWeights = new double[] { 0.0, 0.0, Double.MIN_VALUE };
 		panel.setLayout(gbl_panel);
 
-		JLabel lblNewLabel = new JLabel("Spotify ID:");
+		JLabel lblNewLabel = new JLabel("Artist ID:");
 		GridBagConstraints gbc_lblNewLabel = new GridBagConstraints();
-		gbc_lblNewLabel.anchor = GridBagConstraints.EAST;
-		gbc_lblNewLabel.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel.anchor = GridBagConstraints.WEST;
+		gbc_lblNewLabel.insets = new Insets(0, 0, 5, 5);
 		gbc_lblNewLabel.gridx = 0;
 		gbc_lblNewLabel.gridy = 0;
 		panel.add(lblNewLabel, gbc_lblNewLabel);
@@ -64,18 +65,47 @@ public class NorthPanel extends JPanel {
 		textField = new JTextField();
 		textField.setColumns(10);
 		GridBagConstraints gbc_textField = new GridBagConstraints();
-		gbc_textField.insets = new Insets(0, 0, 0, 5);
+		gbc_textField.insets = new Insets(0, 0, 5, 0);
 		gbc_textField.fill = GridBagConstraints.BOTH;
 		gbc_textField.gridx = 1;
 		gbc_textField.gridy = 0;
 		panel.add(textField, gbc_textField);
 
+		JLabel lblNewLabel_1 = new JLabel("Playlist ID:");
+		GridBagConstraints gbc_lblNewLabel_1 = new GridBagConstraints();
+		gbc_lblNewLabel_1.anchor = GridBagConstraints.EAST;
+		gbc_lblNewLabel_1.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel_1.gridx = 0;
+		gbc_lblNewLabel_1.gridy = 1;
+		panel.add(lblNewLabel_1, gbc_lblNewLabel_1);
+
+		textField_1 = new JTextField();
+		GridBagConstraints gbc_textField_1 = new GridBagConstraints();
+		gbc_textField_1.fill = GridBagConstraints.HORIZONTAL;
+		gbc_textField_1.gridx = 1;
+		gbc_textField_1.gridy = 1;
+		panel.add(textField_1, gbc_textField_1);
+		textField_1.setColumns(10);
+
+		JPanel panel_3 = new JPanel();
+		panel_2.add(panel_3);
+
 		textField.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange(Events.USER_SEARCH_ID, null, textField.getText());
+					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null, textField.getText());
 					textField.setText("");
+				}
+			}
+		});
+
+		textField_1.addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					pcs.firePropertyChange(Events.PLAYLIST_ID_ENTERED, null, textField_1.getText());
+					textField_1.setText("");
 				}
 			}
 		});

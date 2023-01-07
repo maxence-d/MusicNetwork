@@ -25,4 +25,5 @@ public class Model implements Serializable {
 	protected Map<Artist, HashSet<Artist>> similarFrom = new HashMap<>();
 
 	protected Set<Artist> nonLoadedArtists = new HashSet<>();
+
 }

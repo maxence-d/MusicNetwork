@@ -3,8 +3,8 @@ package com.mdelattre.music_network.controller;
 public class Events {
 
 	// Search
-	public static final String USER_SEARCH_ID = "USER_SEARCH_ID";
-	public static final String USER_SEARCH_ID_SUCCESS = "USER_SEARCH_ID_SUCCESS";
+	public static final String ARTIST_ID_ENTERED = "ARTIST_ID_ENTERED";
+	public static final String PLAYLIST_ID_ENTERED = "PLAYLIST_ID_ENTERED";
 	public static final String NEW_ARTIST = "NEW_ARTIST";
 	// Paths
 	public static final String LOAD_CSS = "LOAD_CSS";
