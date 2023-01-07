@@ -216,6 +216,7 @@ public class Controller implements PropertyChangeListener {
 			model.similarTo.get(artist).add(relatedArtist);
 			model.similarFrom.get(relatedArtist).add(artist);
 		}
+		pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
 	}
 
 	public List<Artist> getArtists() {

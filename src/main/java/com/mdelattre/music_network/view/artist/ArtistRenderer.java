@@ -7,6 +7,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
@@ -79,32 +80,35 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		name.setText(artist.getName());
 		completion.setText(MainWindow.controller().getArtistCompletion(artist));
 
-		try {
-			URL url = new URL(artist.getImages()[1].getUrl());
-			if (cache.containsKey(url) == false) {
-				Thread t = new Thread(new Runnable() {
-					public void run() {
-						try {
-							image.setIcon(null);
-							image.revalidate();
-							cache.put(url, new ImageIcon(
-									ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
-							image.setIcon(cache.get(url));
-							((ArtistsViewModel) table.getModel()).fireTableCellUpdated(row, column);
+		URL url = getUrl(artist);
 
-						} catch (IOException e) {
-							logger.exception(e);
+		if (url != null) {
+			try {
+				if (cache.containsKey(url) == false) {
+					Thread t = new Thread(new Runnable() {
+						public void run() {
+							try {
+								image.revalidate();
+								cache.put(url, new ImageIcon(
+										ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
+								image.setIcon(cache.get(url));
+								((ArtistsViewModel) table.getModel()).fireTableCellUpdated(row, column);
+
+							} catch (IOException e) {
+								logger.exception(e);
+							}
 						}
-					}
-				});
-				t.start();
-			} else {
-				image.setIcon(cache.get(url));
+					});
+					t.start();
+				} else {
+					image.setIcon(cache.get(url));
+				}
+			} catch (Exception e) {
+				logger.exception(e);
 			}
-		} catch (Exception e) {
-			logger.exception(e);
+		} else {
+			image.setIcon(null);
 		}
-
 		if (table.isCellSelected(row, column)) {
 			setBackground(UIManager.getColor("Table.selectionBackground"));
 		} else {
@@ -112,6 +116,21 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		}
 
 		return this;
+	}
+
+	private URL getUrl(Artist artist) {
+		URL url = null;
+		try {
+			if (artist.getImages().length > 1)
+				url = new URL(artist.getImages()[1].getUrl());
+			else if (artist.getImages().length > 0)
+				url = new URL(artist.getImages()[0].getUrl());
+			else
+				url = null;
+		} catch (MalformedURLException e1) {
+			logger.exception(e1);
+		}
+		return url;
 	}
 
 }
