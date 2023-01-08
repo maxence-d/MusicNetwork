@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.view.playlist;
+package com.mdelattre.music_network.view.song;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -20,11 +20,10 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongTable extends JTable {
 
-	private SongsViewModel songTableModel;
+	private SongsViewModel songTableModel = new SongsViewModel();
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public SongTable() {
-		songTableModel = new SongsViewModel();
 		setModel(songTableModel);
 		setFillsViewportHeight(true);
 

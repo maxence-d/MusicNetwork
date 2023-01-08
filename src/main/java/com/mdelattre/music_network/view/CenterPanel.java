@@ -11,8 +11,8 @@ import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.view.album.AlbumTable;
 import com.mdelattre.music_network.view.artist.ArtistTable;
-import com.mdelattre.music_network.view.playlist.SongTable;
-import com.mdelattre.music_network.view.playlist.SongsViewModel;
+import com.mdelattre.music_network.view.song.SongTable;
+import com.mdelattre.music_network.view.song.SongsViewModel;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;

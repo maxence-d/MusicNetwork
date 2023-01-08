@@ -11,6 +11,7 @@ import java.beans.PropertyChangeSupport;
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Events;
@@ -26,6 +27,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 	protected NorthPanel northPanel;
 	protected CenterPanel centerPanel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private PlaylistViewer playlistViewer;
 
 	public MainWindow(Controller controller) {
 		pcs.addPropertyChangeListener(this);
@@ -36,8 +38,13 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		EastPanel eastPanel = new EastPanel();
 		getContentPane().add(eastPanel, BorderLayout.EAST);
 
+		JTabbedPane centerTabbedPane = new JTabbedPane(JTabbedPane.TOP);
+		getContentPane().add(centerTabbedPane, BorderLayout.CENTER);
+
 		centerPanel = new CenterPanel();
-		getContentPane().add(centerPanel, BorderLayout.CENTER);
+		playlistViewer = new PlaylistViewer();
+		centerTabbedPane.addTab("Artist viewer", null, centerPanel, null);
+		centerTabbedPane.addTab("Playlist viewer", null, playlistViewer, null);
 
 		SouthPanel southPanel = new SouthPanel();
 		southPanel.setMaximumSize(new Dimension(32767, 200));
@@ -52,6 +59,9 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 		northPanel = new NorthPanel();
 		north.add(northPanel);
+
+		JTabbedPane tabbedPane = new JTabbedPane(JTabbedPane.TOP);
+		getContentPane().add(tabbedPane, BorderLayout.WEST);
 
 		Thread.setDefaultUncaughtExceptionHandler(new MadeGlobalExceptionHandler(logger));
 

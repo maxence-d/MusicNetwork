@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.view.playlist;
+package com.mdelattre.music_network.view.song;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -21,7 +21,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 
 	private List<TrackSimplified> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name", "Tag", "Album" };
-	private PropertyChangeSupport pcs = Pcs.pcs();
+	protected PropertyChangeSupport pcs = Pcs.pcs();
 	private Controller controller;
 
 	public SongsViewModel() {

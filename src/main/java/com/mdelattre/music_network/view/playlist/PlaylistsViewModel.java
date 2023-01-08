@@ -1,0 +1,79 @@
+package com.mdelattre.music_network.view.playlist;
+
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.table.AbstractTableModel;
+
+import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.view.MainWindow;
+
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
+
+public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
+
+	private List<Playlist> playlists = new ArrayList<>();
+	private String[] columnNames = { "Id", "Name", "Songs" };
+	private PropertyChangeSupport pcs = Pcs.pcs();
+	private Controller controller;
+
+	public PlaylistsViewModel() {
+		super();
+		pcs.addPropertyChangeListener(this);
+	}
+
+	@Override
+	public int getRowCount() {
+		// TODO Auto-generated method stub
+		return playlists.size();
+	}
+
+	@Override
+	public int getColumnCount() {
+		return columnNames.length;
+	}
+
+	public String getColumnName(int col) {
+		return columnNames[col];
+	}
+
+	public Class<? extends Object> getColumnClass(int c) {
+		return getValueAt(0, c).getClass();
+	}
+
+	@Override
+	public Object getValueAt(int rowIndex, int columnIndex) {
+		Playlist playlist = playlists.get(rowIndex);
+		switch (columnIndex) {
+		case 0:
+			return playlist.getId();
+		case 1:
+			return playlist.getName();
+		case 2:
+			return playlist.getTracks().getItems().length;
+		}
+		return null;
+	}
+
+	public Playlist getAt(int row) {
+		return playlists.get(row);
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+			this.playlists = MainWindow.controller().getPlaylists();
+			fireTableRowsInserted(0, getRowCount() - 1);
+		} else if (evt.getPropertyName() == Events.NEW_PLAYLIST) {
+			Playlist playlist = (Playlist) evt.getNewValue();
+			this.playlists.add(playlist);
+			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+		}
+	}
+
+}

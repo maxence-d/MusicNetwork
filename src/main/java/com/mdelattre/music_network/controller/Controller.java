@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
+import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
@@ -88,9 +89,17 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.PLAY_ALBUMS) {
 			sp.playAlbums((List<Album>) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.PLAY_TRACK) {
-			sp.playTrack((TrackSimplified) evt.getNewValue());
+			sp.playTrack(((TrackSimplified) evt.getNewValue()).getUri());
 		} else if (evt.getPropertyName() == Events.PLAY_TRACKS) {
-			sp.playTracks((List<TrackSimplified>) evt.getNewValue());
+			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
+			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
+			sp.playTracks(uris);
+		} else if (evt.getPropertyName() == Events.PLAY_PLAYLIST_TRACK) {
+			sp.playTrack(((PlayPlaylistTrack) evt.getNewValue()).getTrack().getTrack().getUri());
+		} else if (evt.getPropertyName() == Events.PLAY_PLAYLIST_TRACKS) {
+			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
+			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
+			sp.playTracks(uris);
 		} else if (evt.getPropertyName() == Events.ALBUM_COMPLETED) {
 			Album album = (Album) evt.getNewValue();
 			for (TrackSimplified track : album.getTracks().getItems()) {
@@ -138,6 +147,10 @@ public class Controller implements PropertyChangeListener {
 		Playlist playlist = model.playlists.getOrDefault(spId, null);
 		if (playlist == null) {
 			playlist = sp.getPlaylist(spId);
+			if (playlist == null) {
+				logger.severe("Couldn't get playlist %s", spId);
+				return;
+			}
 			model.playlists.put(spId, playlist);
 		} else {
 			logger.info("Playlist %s already in model.", playlist.getId());
@@ -242,6 +255,10 @@ public class Controller implements PropertyChangeListener {
 		return new ArrayList<Artist>(model.artists.values());
 	}
 
+	public List<Playlist> getPlaylists() {
+		return new ArrayList<Playlist>(model.playlists.values());
+	}
+
 	public void playTrack(TrackSimplified track) {
 		this.sp.playTrack(track);
 	}
@@ -343,4 +360,5 @@ public class Controller implements PropertyChangeListener {
 
 		return String.format("%d%%", 100 * listened / total);
 	}
+
 }

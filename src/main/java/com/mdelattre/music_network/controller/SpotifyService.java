@@ -3,6 +3,7 @@ package com.mdelattre.music_network.controller;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http.ParseException;
 
@@ -187,17 +188,17 @@ public class SpotifyService {
 		}
 	}
 
-	public void playTrack(TrackSimplified track) {
+	public void playTrack(String uri) {
 		try {
-			String string = String.format("[\"%s\"]", track.getUri());
+			String string = String.format("[\"%s\"]", uri);
 			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
 			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).uris(json).build();
 			request.execute();
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at playTrack with parameter %s", track);
+			logger.severe("SpotifyService: error at playTrack with parameter %s", uri);
 			logger.exception(e);
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at playTrack with parameter %s", track);
+			logger.severe("SpotifyService: error at playTrack with parameter %s", uri);
 			logger.exception(e);
 		}
 	}
@@ -222,7 +223,11 @@ public class SpotifyService {
 					.context_uri(albums.get(0).getUri()).build();
 			request.execute();
 			albums.remove(0);
-			albums.stream().forEach(album -> playTracks(Arrays.asList(album.getTracks().getItems())));
+			for (Album album : albums) {
+				List<String> uris = Arrays.asList(album.getTracks().getItems()).stream().map(track -> track.getUri())
+						.collect(Collectors.toList());
+				playTracks(uris);
+			}
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at playAlbums with parameter %s", albums);
 			logger.exception(e);
@@ -232,19 +237,33 @@ public class SpotifyService {
 		}
 	}
 
-	public void playTracks(List<TrackSimplified> tracks) {
+	public void playTracks(List<String> uris) {
 		try {
-			for (TrackSimplified track : tracks) {
-				logger.info("Adding %s to the queue", track.getName());
-				spotifyApi.addItemToUsersPlaybackQueue(track.getUri()).device_id(device.getId()).build().execute();
+			for (String uri : uris) {
+				spotifyApi.addItemToUsersPlaybackQueue(uri).device_id(device.getId()).build().execute();
 			}
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
+			logger.severe("SpotifyService: error at playTracks with parameter %s", uris);
 			logger.exception(e);
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at playTracks with parameter %s", tracks);
+			logger.severe("SpotifyService: error at playTracks with parameter %s", uris);
 			logger.exception(e);
 		}
+	}
+
+	public void playPlaylistTrack(PlaylistTrack track, Playlist playlist) {
+		try {
+			var request = spotifyApi.startResumeUsersPlayback().device_id(device.getId()).context_uri(playlist.getUri())
+					.build();
+			request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at playPlaylistTrack with parameter %s", track);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at playPlaylistTrack with parameter %s", track);
+			logger.exception(e);
+		}
+
 	}
 
 }
