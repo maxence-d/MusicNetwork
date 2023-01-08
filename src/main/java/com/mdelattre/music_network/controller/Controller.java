@@ -259,10 +259,6 @@ public class Controller implements PropertyChangeListener {
 		return new ArrayList<Playlist>(model.playlists.values());
 	}
 
-	public void playTrack(TrackSimplified track) {
-		this.sp.playTrack(track);
-	}
-
 	public Tags getTagForTrack(TrackSimplified track) {
 		if (model.tags.get(track) == null) {
 			model.tags.put(track, Tags.NEW);
@@ -311,10 +307,6 @@ public class Controller implements PropertyChangeListener {
 
 	public Album getAlbumFromSimplified(AlbumSimplified albumSimplified) {
 		return model.albums.get(albumSimplified.getId());
-	}
-
-	public void playTracks(List<TrackSimplified> tracks) {
-		sp.playTracks(tracks);
 	}
 
 	public Set<Artist> getSimilarTo(Artist artist) {
