@@ -32,5 +32,7 @@ public class Events {
 	public static final String NEW_PLAYLIST = "NEW_PLAYLIST";
 	public static final String PLAYLIST_SELECTED = "PLAYLIST_SELECTED";
 	public static final String PLAY_PLAYLIST_TRACKS = "PLAY_PLAYLIST_TRACKS";
+	public static final String ARTIST_GET_TOP_TRACKS = "ARTIST_GET_TOP_TRACKS";
+	public static final String TRACKLIST_SET = "TRACKLIST_SET";
 
 }

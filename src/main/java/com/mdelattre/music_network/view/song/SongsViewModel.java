@@ -15,6 +15,7 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
+import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
@@ -83,6 +84,11 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			int row = tracks.indexOf(evt.getNewValue());
 			if (row > -1)
 				fireTableCellUpdated(row, 2);
+		} else if (evt.getPropertyName() == Events.TRACKLIST_SET) {
+			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
+			this.tracks.clear();
+			this.tracks.addAll(tracks);
+			fireTableDataChanged();
 		}
 	}
 

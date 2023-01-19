@@ -27,6 +27,7 @@ import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller implements PropertyChangeListener {
@@ -109,6 +110,10 @@ public class Controller implements PropertyChangeListener {
 				model.tags.put(track, Tags.KNOW);
 				pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
 			}
+		} else if (evt.getPropertyName() == Events.ARTIST_GET_TOP_TRACKS) {
+			List<Track> tracks = sp.getTopTracks((Artist) evt.getNewValue());
+			List<TrackSimplified> simpleTracks = tracks.stream().map(track -> model.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
+			pcs.firePropertyChange(Events.TRACKLIST_SET, null, simpleTracks);
 		}
 	}
 
@@ -234,6 +239,10 @@ public class Controller implements PropertyChangeListener {
 			// Add to reverse lookup map
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
 				model.trackToAlbum.put(track, album);
+			}
+			// Add to track map
+			for (var track : Arrays.asList(album.getTracks().getItems())) {
+				model.tracks.put(track.getId(), track);
 			}
 		}
 		// Set as loaded

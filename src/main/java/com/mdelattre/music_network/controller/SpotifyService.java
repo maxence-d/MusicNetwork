@@ -9,6 +9,7 @@ import org.apache.hc.core5.http.ParseException;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
+import com.neovisionaries.i18n.CountryCode;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -22,6 +23,7 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
+import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 
@@ -264,6 +266,20 @@ public class SpotifyService {
 			logger.exception(e);
 		}
 
+	}
+
+	public List<Track> getTopTracks(Artist artist) {
+		try {
+			var request = spotifyApi.getArtistsTopTracks(artist.getId(), CountryCode.JP).build();
+			return Arrays.asList(request.execute());
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getTopTracks with parameter %s", artist);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getTopTracks with parameter %s", artist);
+			logger.exception(e);
+		}
+		return null;
 	}
 
 }

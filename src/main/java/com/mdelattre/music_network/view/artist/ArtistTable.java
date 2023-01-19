@@ -62,25 +62,15 @@ public class ArtistTable extends JTable {
 		});
 		popupMenu.add(completeMenu);
 
-		JMenuItem spotifyPageMenu = new JMenuItem("Go to Spotify page");
-		spotifyPageMenu.addActionListener(new ActionListener() {
+		JMenuItem getTopTracksMenu = new JMenuItem("Get top tracks");
+		getTopTracksMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-					Runtime rt = Runtime.getRuntime();
-					String url = "http://stackoverflow.com";
-					try {
-						rt.exec("rundll32 url.dll,FileProtocolHandler "
-								+ artistTableModel.getAt(convertRowIndexToModel(row)).getUri());
-					} catch (IOException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					}
-				}
+				pcs.firePropertyChange(Events.ARTIST_GET_TOP_TRACKS, null,
+						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
-		popupMenu.add(spotifyPageMenu);
+		popupMenu.add(getTopTracksMenu);
 
 		setComponentPopupMenu(popupMenu);
 
