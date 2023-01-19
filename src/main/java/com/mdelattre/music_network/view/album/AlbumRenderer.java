@@ -3,9 +3,11 @@ package com.mdelattre.music_network.view.album;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -71,6 +73,15 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		gbc_completion.gridx = 2;
 		gbc_completion.gridy = 0;
 		add(completion, gbc_completion);
+
+		BufferedImage image = new BufferedImage(160, 160, BufferedImage.TYPE_INT_RGB);
+		Graphics2D graphics = image.createGraphics();
+
+		graphics.setPaint(new Color(0, 0, 0));
+		graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
+
+		ImageIcon imageIcon = new ImageIcon(image);
+		cache.put(null, imageIcon);
 	}
 
 	@Override
@@ -93,6 +104,8 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		if (url != null) {
 			try {
 				if (cache.containsKey(url) == false) {
+					image.setIcon(cache.get(null));
+					int modelRow = table.convertRowIndexToModel(row);
 					Thread t = new Thread(new Runnable() {
 						public void run() {
 							try {
@@ -101,7 +114,7 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 								cache.put(url, new ImageIcon(
 										ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
 								image.setIcon(cache.get(url));
-								((AlbumsViewModel) table.getModel()).fireTableCellUpdated(row, column);
+								((AlbumsViewModel) table.getModel()).fireTableRowsUpdated(modelRow, modelRow);
 
 							} catch (IOException e) {
 								logger.exception(e);
