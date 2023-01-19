@@ -81,6 +81,9 @@ public class Controller implements PropertyChangeListener {
 			this.pathDb = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.SAVE_DB) {
 			this.writeModel();
+		} else if (evt.getPropertyName() == Events.LOAD_DB) {
+			this.loadModel();
+			pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 		} else if (evt.getPropertyName() == Events.PLAY_ALBUM) {
 			sp.playAlbum((Album) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.PLAY_ALBUMS) {

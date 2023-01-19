@@ -9,6 +9,7 @@ public class Events {
 	// Paths
 	public static final String LOAD_CSS = "LOAD_CSS";
 	public static final String SAVE_DB = "SAVE_DB";
+	public static final String LOAD_DB = "LOAD_DB";
 	// Close
 	public static final String APP_CLOSING = "APP_CLOSING";
 	// Savel/Load events
