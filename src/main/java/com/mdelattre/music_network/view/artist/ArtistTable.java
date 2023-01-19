@@ -5,6 +5,8 @@ import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -84,6 +86,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		pcs.addPropertyChangeListener(this);
 	}
 
+	@SuppressWarnings("unchecked")
 	private void setFilters() {
 
 		RowFilter<ArtistsViewModel, Integer> completeFilter = new RowFilter<ArtistsViewModel, Integer>() {
@@ -99,7 +102,25 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 			}
 		};
-		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(completeFilter);
+
+		RowFilter<ArtistsViewModel, Integer> unknownFilter = new RowFilter<ArtistsViewModel, Integer>() {
+			@Override
+			public boolean include(Entry<? extends ArtistsViewModel, ? extends Integer> entry) {
+				if (hideUnknown == false)
+					return true;
+
+				Artist artist = entry.getModel().getAt(entry.getIdentifier());
+				if (MainWindow.controller().getArtistCompletion(artist).equals("Artist not loaded"))
+					return false;
+				else
+					return true;
+			}
+		};
+		List<RowFilter<ArtistsViewModel, Integer>> filters = new ArrayList<>();
+		filters.add(unknownFilter);
+		filters.add(completeFilter);
+
+		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
 	}
 
 	public ArtistsViewModel getModel() {
