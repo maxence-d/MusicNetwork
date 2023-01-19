@@ -27,7 +27,7 @@ public class AlbumTable extends JTable {
 
 		setDefaultRenderer(Album.class, new AlbumRenderer());
 		setModel(albumTableModel);
-		setTableHeader(null);
+		setAutoCreateRowSorter(true);
 		setRowHeight(160);
 		setFillsViewportHeight(true);
 

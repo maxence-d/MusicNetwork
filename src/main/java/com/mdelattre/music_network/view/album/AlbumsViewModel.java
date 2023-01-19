@@ -20,7 +20,7 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Album> albums = new ArrayList<>();
-	private String[] columnNames = { "Name" };
+	private String[] columnNames = { "Name", "Tracks" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private Controller controller;
 
@@ -44,15 +44,24 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 	}
 
 	public Class<? extends Object> getColumnClass(int c) {
-		return getValueAt(0, c).getClass();
+		var value =  getValueAt(0, c);
+		if (value != null) 
+			return value.getClass();
+		else
+			return Class.class;
 	}
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
+		if (rowIndex >= albums.size()) 
+			return null ;
 		switch (columnIndex) {
 		case 0:
 			return albums.get(rowIndex);
+		case 1:
+			return albums.get(rowIndex).getTracks().getItems().length;
 		}
+			
 		return null;
 	}
 

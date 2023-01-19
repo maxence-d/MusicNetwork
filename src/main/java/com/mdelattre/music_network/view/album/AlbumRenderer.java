@@ -75,6 +75,13 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 	@Override
 	public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 			int row, int column) {
+		
+		//Track column
+		if(column == 1) {
+			return new JLabel((int)value +"");
+		}
+		
+		// Main column
 		Album album = (Album) value;
 
 		name.setText(album.getName());
