@@ -2,25 +2,31 @@ package com.mdelattre.music_network.view.artist;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.io.IOException;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.table.TableRowSorter;
 
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
-public class ArtistTable extends JTable {
+public class ArtistTable extends JTable implements PropertyChangeListener {
 
 	private ArtistsViewModel artistTableModel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private boolean hideUnknown;
+	private boolean hideComplete;
 
 	public ArtistTable() {
 		artistTableModel = new ArtistsViewModel();
@@ -43,6 +49,7 @@ public class ArtistTable extends JTable {
 		});
 		setDefaultRenderer(Artist.class, new ArtistRenderer());
 		setModel(artistTableModel);
+		setAutoCreateRowSorter(true);
 		setTableHeader(null);
 		setRowHeight(160);
 		setFillsViewportHeight(true);
@@ -71,13 +78,43 @@ public class ArtistTable extends JTable {
 			}
 		});
 		popupMenu.add(getTopTracksMenu);
-
 		setComponentPopupMenu(popupMenu);
 
+		setFilters();
+		pcs.addPropertyChangeListener(this);
+	}
+
+	private void setFilters() {
+
+		RowFilter<ArtistsViewModel, Integer> completeFilter = new RowFilter<ArtistsViewModel, Integer>() {
+			@Override
+			public boolean include(Entry<? extends ArtistsViewModel, ? extends Integer> entry) {
+				if (hideComplete == false)
+					return true;
+
+				Artist artist = entry.getModel().getAt(entry.getIdentifier());
+				if (MainWindow.controller().getArtistCompletion(artist).equals("100%"))
+					return false;
+				else
+					return true;
+			}
+		};
+		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(completeFilter);
 	}
 
 	public ArtistsViewModel getModel() {
 		return artistTableModel;
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_UNKNOWN) {
+			hideUnknown = (boolean) evt.getNewValue();
+			artistTableModel.fireTableDataChanged();
+		} else if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_COMPLETE) {
+			hideComplete = (boolean) evt.getNewValue();
+			artistTableModel.fireTableDataChanged();
+		}
 	}
 
 }

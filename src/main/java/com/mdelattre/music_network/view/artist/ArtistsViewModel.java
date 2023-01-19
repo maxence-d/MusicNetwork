@@ -40,11 +40,17 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 	}
 
 	public Class<? extends Object> getColumnClass(int c) {
-		return getValueAt(0, c).getClass();
+		var value = getValueAt(0, c);
+		if (value != null)
+			return value.getClass();
+		else
+			return Class.class;
 	}
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
+		if (rowIndex >= artists.size())
+			return null;
 		switch (columnIndex) {
 		case 0:
 			return artists.get(rowIndex);
