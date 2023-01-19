@@ -34,9 +34,9 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		pcs.addPropertyChangeListener(this);
 		setBorder(new EmptyBorder(5, 5, 5, 5));
 		GridBagLayout gridBagLayout = new GridBagLayout();
-		gridBagLayout.columnWidths = new int[] { 0, 0, 0 };
+		gridBagLayout.columnWidths = new int[] {0, 0, 0, 0};
 		gridBagLayout.rowHeights = new int[] { 0, 0, 0 };
-		gridBagLayout.columnWeights = new double[] { 0.0, 1.0, 0.0 };
+		gridBagLayout.columnWeights = new double[] { 0.0, 1.0, 0.0, 0.0 };
 		gridBagLayout.rowWeights = new double[] { 0.0, 0.0, Double.MIN_VALUE };
 		setLayout(gridBagLayout);
 
@@ -71,7 +71,7 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		add(tfDatabasePath, gbc_tfDatabasePath);
 		tfDatabasePath.setColumns(10);
 
-		JButton btnNewButton = new JButton("Save database");
+		JButton btnNewButton = new JButton("Save");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				pcs.firePropertyChange(Events.SAVE_DB, null, true);
@@ -79,10 +79,22 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 		});
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
 		gbc_btnNewButton.fill = GridBagConstraints.HORIZONTAL;
-		gbc_btnNewButton.insets = new Insets(0, 0, 5, 0);
+		gbc_btnNewButton.insets = new Insets(0, 0, 5, 5);
 		gbc_btnNewButton.gridx = 2;
 		gbc_btnNewButton.gridy = 0;
 		add(btnNewButton, gbc_btnNewButton);
+		
+		JButton btnLoad = new JButton("Load");
+		btnLoad.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.LOAD_DB, null, true);
+			}
+		});
+		GridBagConstraints gbc_btnLoad = new GridBagConstraints();
+		gbc_btnLoad.insets = new Insets(0, 0, 5, 0);
+		gbc_btnLoad.gridx = 3;
+		gbc_btnLoad.gridy = 0;
+		add(btnLoad, gbc_btnLoad);
 
 		JLabel lblNewLabel_1 = new JLabel("CSS path:");
 		lblNewLabel_1.setHorizontalAlignment(SwingConstants.LEFT);
@@ -118,6 +130,8 @@ public class FilePathsPanel extends JPanel implements PropertyChangeListener {
 
 		JButton btnNewButton_1 = new JButton("Reload CSS");
 		GridBagConstraints gbc_btnNewButton_1 = new GridBagConstraints();
+		gbc_btnNewButton_1.gridwidth = 2;
+		gbc_btnNewButton_1.anchor = GridBagConstraints.EAST;
 		gbc_btnNewButton_1.fill = GridBagConstraints.HORIZONTAL;
 		gbc_btnNewButton_1.gridx = 2;
 		gbc_btnNewButton_1.gridy = 1;
