@@ -89,7 +89,10 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			this.tracks.clear();
 			this.tracks.addAll(tracks);
 			fireTableDataChanged();
-		}
+		}else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
+			this.tracks.clear();
+			fireTableDataChanged();
+		} 
 	}
 
 	public void setAlbumSongs(Album album) {
