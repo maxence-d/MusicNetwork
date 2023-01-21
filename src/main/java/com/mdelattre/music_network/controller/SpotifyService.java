@@ -289,6 +289,15 @@ public class SpotifyService {
 			var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();
 
 			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
+			logger.info("Adding %d songs", uris.size());
+			while (uris.size() > 100) {
+				String string = String.join("\",\"", uris.subList(0, 99));
+				string = String.format("[\"%s\"]", string);
+				JsonArray json = JsonParser.parseString(string).getAsJsonArray();
+				logger.info(json);
+				spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
+				uris.subList(0, 99).clear();
+			}
 			String string = String.join("\",\"", uris);
 			string = String.format("[\"%s\"]", string);
 			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
