@@ -38,5 +38,6 @@ public class Events {
 	public static final String CB_ALBUM_HIDE_COMPLETE = "CB_ALBUM_HIDE_COMPLETE";
 	public static final String CB_ARTIST_HIDE_UNKNOWN = "CB_ARTIST_HIDE_UNKNOWN";
 	public static final String CB_ARTIST_HIDE_COMPLETE = "CB_ARTIST_HIDE_COMPLETE";
+	public static final String CREATE_ARTIST_PLAYLIST = "CREATE_ARTIST_PLAYLIST";
 
 }

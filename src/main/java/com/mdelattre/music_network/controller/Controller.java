@@ -112,8 +112,20 @@ public class Controller implements PropertyChangeListener {
 			}
 		} else if (evt.getPropertyName() == Events.ARTIST_GET_TOP_TRACKS) {
 			List<Track> tracks = sp.getTopTracks((Artist) evt.getNewValue());
-			List<TrackSimplified> simpleTracks = tracks.stream().map(track -> model.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
+			List<TrackSimplified> simpleTracks = tracks.stream()
+					.map(track -> model.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
 			pcs.firePropertyChange(Events.TRACKLIST_SET, null, simpleTracks);
+		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST) {
+			Artist artist = (Artist) evt.getNewValue();
+			var albums = model.albumsByArtist.get(artist);
+			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> model.tracksByAlbum.get(album))
+					.collect(Collectors.toList());
+			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+
+			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
+			if (success)
+				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
+
 		}
 	}
 

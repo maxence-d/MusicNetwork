@@ -282,4 +282,29 @@ public class SpotifyService {
 		return null;
 	}
 
+	public boolean createPlaylist(String name, List<TrackSimplified> tracks) {
+
+		try {
+			var user = spotifyApi.getCurrentUsersProfile().build().execute();
+			var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();
+
+			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
+			String string = String.join("\",\"", uris);
+			string = String.format("[\"%s\"]", string);
+			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
+			logger.info(json);
+			spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
+			// return Arrays.asList(request.execute());
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at createPlaylist with parameter %s", name);
+			logger.exception(e);
+			return false;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at createPlaylist with parameter %s", name);
+			logger.exception(e);
+			return false;
+		}
+		return true;
+	}
+
 }
