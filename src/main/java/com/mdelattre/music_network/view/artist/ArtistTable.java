@@ -52,7 +52,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		setDefaultRenderer(Artist.class, new ArtistRenderer());
 		setModel(artistTableModel);
 		setAutoCreateRowSorter(true);
-		setTableHeader(null);
+		// setTableHeader(null);
 		setRowHeight(160);
 		setFillsViewportHeight(true);
 
