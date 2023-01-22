@@ -41,6 +41,11 @@ public class PlaylistSongTable extends JTable {
 					pcs.firePropertyChange(Events.PLAY_PLAYLIST_TRACK, null, new PlayPlaylistTrack(
 							playlistSongTableModel.getAt(index), playlistSongTableModel.getPlaylist()));
 				}
+				// Single-click on Tag
+				else if (row != -1 && col == 1) {
+					int index = convertRowIndexToModel(row);
+					playlistSongTableModel.rotateTag(index, mouseEvent.getButton() == MouseEvent.BUTTON1);
+				}
 			}
 		});
 

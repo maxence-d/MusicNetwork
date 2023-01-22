@@ -108,4 +108,9 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 		return playlist;
 	}
 
+	public void rotateTag(int row, boolean b) {
+		controller.rotateTag(controller.getTrack(tracks.get(row).getTrack().getId()), b);
+		fireTableCellUpdated(row, 2);
+	}
+
 }
