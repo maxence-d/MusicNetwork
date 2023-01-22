@@ -299,6 +299,7 @@ public class Controller implements PropertyChangeListener {
 			logger.severe("Trying to add %s as placeholder but it already exists", artist.getName());
 		} else {
 			model.nonLoadedArtists.add(artist);
+			model.artists.put(artist.getId(), artist);
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		}
 	}
