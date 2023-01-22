@@ -14,8 +14,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 import com.mdelattre.music_network.view.MainWindow;
@@ -54,7 +56,6 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
-		addPlaylist("4WokqUWAROYMfLt3sihRku");
 	}
 
 	@SuppressWarnings("unchecked")
@@ -78,7 +79,7 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
 			prefs.put("pathCss", pathCss);
-			this.writeModel();
+			// this.writeModel();
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_CSS) {
 			this.pathCss = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
@@ -126,6 +127,29 @@ public class Controller implements PropertyChangeListener {
 			if (success)
 				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
 
+		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
+			Playlist playlist = (Playlist) evt.getNewValue();
+			// Add tracks without known tracks
+			Supplier<Stream<Track>> streamSupplier = () -> Arrays.stream(playlist.getTracks().getItems())
+					.map(track -> (Track) track.getTrack()).filter(track -> model.tracks.get(track.getId()) == null);
+
+			// Get artists IDs filtering out known artists
+			Stream<String> artistIds = streamSupplier.get().map(track -> track.getArtists())
+					.flatMap(artists -> Arrays.stream(artists))
+					.filter(artist -> model.artists.containsKey(artist.getId()) == false).map(artist -> artist.getId())
+					.distinct();
+
+			// Get artists from spotify and add placeholders
+			List<Artist> artists = sp.getArtists(artistIds.toList());
+			artists.forEach(artist -> addPlaceholderArtist(artist));
+
+			// Create TrackSimplifieds then add to model
+			Stream<TrackSimplified> trackSimplifieds = streamSupplier.get()
+					.map(track -> new TrackSimplified.Builder().setId(track.getId()).setName(track.getName())
+							.setUri(track.getUri()).setExplicit(track.getIsExplicit()).setArtists(track.getArtists())
+							.build());
+			trackSimplifieds.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
+			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 		}
 	}
 
@@ -229,11 +253,6 @@ public class Controller implements PropertyChangeListener {
 			}
 		} while (true);
 
-		// Remove known albums
-		albumSimplifieds = albumSimplifieds.stream()
-				.filter(albumSimplified -> !model.albums.containsKey(albumSimplified.getId()))
-				.collect(Collectors.toList());
-
 		// Get albums
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
 			Album album = sp.getAlbum(albumSimplified.getId());
@@ -250,11 +269,11 @@ public class Controller implements PropertyChangeListener {
 			}
 			// Add to reverse lookup map
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
-				model.trackToAlbum.put(track, album);
+				model.trackToAlbum.putIfAbsent(track, album);
 			}
 			// Add to track map
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
-				model.tracks.put(track.getId(), track);
+				model.tracks.putIfAbsent(track.getId(), track);
 			}
 		}
 		// Set as loaded
@@ -263,16 +282,25 @@ public class Controller implements PropertyChangeListener {
 		List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId());
 		for (Artist relatedArtist : relatedArtists) {
 			if (model.artists.containsKey(relatedArtist.getId()) == false) {
+				addPlaceholderArtist(relatedArtist);
 				model.artists.put(relatedArtist.getId(), relatedArtist);
 				model.similarTo.putIfAbsent(relatedArtist, new HashSet<>());
 				model.similarFrom.putIfAbsent(relatedArtist, new HashSet<>());
-				pcs.firePropertyChange(Events.NEW_ARTIST, null, relatedArtist);
-				model.nonLoadedArtists.add(relatedArtist);
+
 			}
 			model.similarTo.get(artist).add(relatedArtist);
 			model.similarFrom.get(relatedArtist).add(artist);
 		}
 		pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
+	}
+
+	private void addPlaceholderArtist(Artist artist) {
+		if (model.artists.containsKey(artist.getId()) == true) {
+			logger.severe("Trying to add %s as placeholder but it already exists", artist.getName());
+		} else {
+			model.nonLoadedArtists.add(artist);
+			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
+		}
 	}
 
 	public List<Artist> getArtists() {
@@ -375,6 +403,14 @@ public class Controller implements PropertyChangeListener {
 			return "N/A";
 
 		return String.format("%d%%", 100 * listened / total);
+	}
+
+	public Album getAlbumForTrack(String id) {
+		return model.trackToAlbum.getOrDefault(getTrack(id), null);
+	}
+
+	public TrackSimplified getTrack(String id) {
+		return model.tracks.get(id);
 	}
 
 }

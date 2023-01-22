@@ -1,7 +1,11 @@
 package com.mdelattre.music_network.view.playlist;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeSupport;
 
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
@@ -35,6 +39,18 @@ public class PlaylistTable extends JTable {
 			}
 		});
 
+		final JPopupMenu popupMenu = new JPopupMenu();
+
+		JMenuItem completeMenu = new JMenuItem("Get tracks");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.GET_PLAYLIST_TRACKS, null,
+						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(completeMenu);
+		setComponentPopupMenu(popupMenu);
 	}
 
 }

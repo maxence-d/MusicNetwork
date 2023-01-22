@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -92,6 +93,29 @@ public class SpotifyService {
 		}
 	}
 
+	public List<Artist> getArtists(final List<String> spIds) {
+		try {
+			List<String> queue = new ArrayList<>(spIds);
+			List<Artist> artists = new ArrayList<>();
+			do {
+				var REQ_SIZE = 50;
+				List<String> view = queue.subList(0, Math.min(REQ_SIZE, queue.size()));
+				String[] uris = view.toArray(new String[0]);
+				artists.addAll(Arrays.asList(spotifyApi.getSeveralArtists(uris).build().execute()));
+				view.clear();
+			} while (queue.size() > 0);
+			return artists;
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getArtists with parameter %s", spIds);
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getArtists with parameter %s", spIds);
+			logger.exception(e);
+			return null;
+		}
+	}
+
 	public List<Artist> getRelatedArtists(String spId) {
 		try {
 			var request = spotifyApi.getArtistsRelatedArtists(spId).build();
@@ -145,6 +169,29 @@ public class SpotifyService {
 		}
 	}
 
+	public List<Track> getTracks(List<String> spIds) {
+		try {
+			List<String> queue = new ArrayList<>(spIds);
+			List<Track> tracks = new ArrayList<>();
+			do {
+				var REQ_SIZE = 50;
+				var view = queue.subList(0, Math.min(REQ_SIZE, queue.size()));
+				String[] uris = view.toArray(new String[0]);
+				tracks.addAll(Arrays.asList(spotifyApi.getSeveralTracks(uris).build().execute()));
+				view.clear();
+			} while (queue.size() > 0);
+			return tracks;
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getTracks with parameter %s", spIds);
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getTracks with parameter %s", spIds);
+			logger.exception(e);
+			return null;
+		}
+	}
+
 	public Playlist getPlaylist(String spId) {
 		try {
 			var request = spotifyApi.getPlaylist(spId).build();
@@ -175,7 +222,7 @@ public class SpotifyService {
 		}
 	}
 
-	public Paging<TrackSimplified> getTracks(Album album) {
+	public Paging<TrackSimplified> getAlbumTracks(Album album) {
 		try {
 			var request = spotifyApi.getAlbumsTracks(album.getId()).build();
 			return request.execute();
