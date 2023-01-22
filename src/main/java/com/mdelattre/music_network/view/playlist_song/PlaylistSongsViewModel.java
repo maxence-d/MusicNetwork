@@ -15,6 +15,7 @@ import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -73,7 +74,8 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 				return "Track unknown";
 			}
 		case 3:
-			return "NA";
+			Album album = controller.getAlbumForTrack(track.getTrack().getId());
+			return album == null ? "N/A" : album.getName();
 		}
 		return null;
 	}
