@@ -284,8 +284,6 @@ public class Controller implements PropertyChangeListener {
 			if (model.artists.containsKey(relatedArtist.getId()) == false) {
 				addPlaceholderArtist(relatedArtist);
 				model.artists.put(relatedArtist.getId(), relatedArtist);
-				model.similarTo.putIfAbsent(relatedArtist, new HashSet<>());
-				model.similarFrom.putIfAbsent(relatedArtist, new HashSet<>());
 
 			}
 			model.similarTo.get(artist).add(relatedArtist);
@@ -300,6 +298,8 @@ public class Controller implements PropertyChangeListener {
 		} else {
 			model.nonLoadedArtists.add(artist);
 			model.artists.put(artist.getId(), artist);
+			model.similarTo.putIfAbsent(artist, new HashSet<>());
+			model.similarFrom.putIfAbsent(artist, new HashSet<>());
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		}
 	}
