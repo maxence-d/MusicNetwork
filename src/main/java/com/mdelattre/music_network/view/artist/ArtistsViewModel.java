@@ -66,7 +66,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
 			this.artists = MainWindow.controller().getArtists();
-			fireTableRowsInserted(0, getRowCount() - 1);
+			fireTableDataChanged();
 		} else if (evt.getPropertyName() == Events.NEW_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			this.artists.add(artist);
