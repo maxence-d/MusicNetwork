@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -122,7 +123,7 @@ public class Controller implements PropertyChangeListener {
 			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> model.tracksByAlbum.get(album))
 					.collect(Collectors.toList());
 			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
-
+			Collections.reverse(tracks);
 			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 			if (success)
 				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
