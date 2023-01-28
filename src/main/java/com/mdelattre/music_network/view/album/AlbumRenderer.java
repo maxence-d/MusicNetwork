@@ -20,7 +20,6 @@ import javax.swing.table.TableCellRenderer;
 
 import com.mdelattre.music_network.controller.ImageService;
 import com.mdelattre.music_network.view.MainWindow;
-import com.mdelattre.music_network.view.artist.ArtistsViewModel;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -99,7 +98,7 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 						future.get();
 						image.revalidate();
 						image.setIcon(imgService.getImage(url));
-						((ArtistsViewModel) table.getModel()).fireTableRowsUpdated(modelRow, modelRow);
+						((AlbumsViewModel) table.getModel()).fireTableRowsUpdated(modelRow, modelRow);
 
 					} catch (Exception e) {
 						logger.exception(e);
