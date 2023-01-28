@@ -114,7 +114,11 @@ public class ImageService {
 			rendered = buffered;
 		}
 		try {
-			ImageIO.write(rendered, "JPEG", new File(path));
+			if ((new File(path)).exists()) {
+				logger.severe("File exists: %s", path);
+			} else {
+				ImageIO.write(rendered, "JPEG", new File(path));
+			}
 		} catch (IOException e) {
 			logger.exception(e);
 		}
