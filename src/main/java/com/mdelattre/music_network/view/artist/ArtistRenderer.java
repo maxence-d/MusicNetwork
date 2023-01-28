@@ -3,18 +3,13 @@ package com.mdelattre.music_network.view.artist;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.Future;
 
-import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -23,6 +18,7 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.TableCellRenderer;
 
+import com.mdelattre.music_network.controller.ImageService;
 import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
@@ -31,10 +27,10 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class ArtistRenderer extends JPanel implements TableCellRenderer {
 	static MadeLogger logger = MadeUtils.getLogger();
-	Map<URL, ImageIcon> cache = new HashMap<>();
 	private JLabel name;
 	private JLabel image;
 	private JLabel completion;
+	private ImageService imgService = ImageService.getInstance();
 
 	public ArtistRenderer() {
 		GridBagLayout gridBagLayout = new GridBagLayout();
@@ -72,15 +68,7 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		gbc_completion.gridx = 2;
 		gbc_completion.gridy = 0;
 		add(completion, gbc_completion);
-		
-		BufferedImage image = new BufferedImage(160, 160, BufferedImage.TYPE_INT_RGB);
-		Graphics2D graphics = image.createGraphics();
 
-		graphics.setPaint(new Color(0, 0, 0));
-		graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
-
-		ImageIcon imageIcon = new ImageIcon(image);
-		cache.put(null, imageIcon);
 	}
 
 	@Override
@@ -93,34 +81,26 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 
 		URL url = getUrl(artist);
 
-		if (url != null) {
-			try {
-				if (cache.containsKey(url) == false) {
-					image.setIcon(cache.get(null));
-					int modelRow = table.convertRowIndexToModel(row);
-					Thread t = new Thread(new Runnable() {
-						public void run() {
-							try {
-								image.revalidate();
-								cache.put(url, new ImageIcon(
-										ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
-								image.setIcon(cache.get(url));
-								((ArtistsViewModel) table.getModel()).fireTableRowsUpdated(modelRow, modelRow);
+		ImageIcon img = imgService.getImage(url);
+		if (img == null) {
+			Future<ImageIcon> future = imgService.loadImage(url);
+			int modelRow = table.convertRowIndexToModel(row);
+			Thread t = new Thread(new Runnable() {
+				public void run() {
+					try {
+						future.get();
+						image.revalidate();
+						image.setIcon(imgService.getImage(url));
+						((ArtistsViewModel) table.getModel()).fireTableRowsUpdated(modelRow, modelRow);
 
-							} catch (IOException e) {
-								logger.exception(e);
-							}
-						}
-					});
-					t.start();
-				} else {
-					image.setIcon(cache.get(url));
+					} catch (Exception e) {
+						logger.exception(e);
+					}
 				}
-			} catch (Exception e) {
-				logger.exception(e);
-			}
+			});
+			t.start();
 		} else {
-			image.setIcon(null);
+			image.setIcon(imgService.getImage(url));
 		}
 		if (table.isCellSelected(row, column)) {
 			setBackground(UIManager.getColor("Table.selectionBackground"));
