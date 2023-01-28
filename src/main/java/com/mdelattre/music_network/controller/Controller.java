@@ -19,6 +19,8 @@ import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 import com.mdelattre.music_network.view.MainWindow;
@@ -205,7 +207,8 @@ public class Controller implements PropertyChangeListener {
 	void writeModel() {
 		try {
 			FileOutputStream fileOutputStream = new FileOutputStream(pathDb.toString());
-			ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+			GZIPOutputStream gz = new GZIPOutputStream(fileOutputStream);
+			ObjectOutputStream objectOutputStream = new ObjectOutputStream(gz);
 			objectOutputStream.writeObject(model);
 			objectOutputStream.flush();
 			objectOutputStream.close();
@@ -223,7 +226,8 @@ public class Controller implements PropertyChangeListener {
 				model = new Model();
 			} else {
 				FileInputStream fileInputStream = new FileInputStream(pathDb);
-				ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+				GZIPInputStream gz = new GZIPInputStream(fileInputStream);
+				ObjectInputStream objectInputStream = new ObjectInputStream(gz);
 				model = (Model) objectInputStream.readObject();
 				if (model == null) {
 					logger.severe("Couldn't read database at path %s", pathDb);
