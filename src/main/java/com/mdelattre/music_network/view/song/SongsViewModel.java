@@ -15,13 +15,12 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<TrackSimplified> tracks = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name", "Tag", "Album" };
+	private String[] columnNames = { "Id", "Name", "Tag", "Album", "Artists" };
 	protected PropertyChangeSupport pcs = Pcs.pcs();
 	private Controller controller;
 
@@ -61,6 +60,10 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			return controller.getTagForTrack(track);
 		case 3:
 			return controller.getAlbumForTrack(track).getName();
+		case 4:
+			var artists = Arrays.stream(track.getArtists()).map(artist -> artist.getName()).toList();
+			var label = String.join(", ", artists);
+			return label;
 		}
 		return null;
 	}
@@ -89,10 +92,10 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			this.tracks.clear();
 			this.tracks.addAll(tracks);
 			fireTableDataChanged();
-		}else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
+		} else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
 			this.tracks.clear();
 			fireTableDataChanged();
-		} 
+		}
 	}
 
 	public void setAlbumSongs(Album album) {
