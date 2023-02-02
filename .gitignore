@@ -26,3 +26,4 @@ hs_err_pid*
 #maven
 target/
 src/main/java/com/mdelattre/music_network/dummy/Security.java
+src/main/java/tmp/
