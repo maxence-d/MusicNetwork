@@ -27,6 +27,7 @@ import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.enums.AlbumType;
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
@@ -130,7 +131,38 @@ public class Controller implements PropertyChangeListener {
 			if (success)
 				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
 
-		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
+		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST_FILTERED) {
+			Artist artist = (Artist) evt.getNewValue();
+			//var albums = model.albumsByArtist.get(artist);
+			
+			var albums = model.albumsByArtist.get(artist).stream().filter(album -> album.getAlbumType() == AlbumType.ALBUM);
+			// Get album tracks
+			List<HashSet<TrackSimplified>> trackss = albums.map(album -> model.tracksByAlbum.get(album))
+					.collect(Collectors.toList());
+			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+			Set<String> names = tracks.stream().map(track -> track.getName()).collect(Collectors.toSet());
+			// get single & compilation tracks
+			var compils = model.albumsByArtist.get(artist).stream().filter(album -> album.getAlbumType() != AlbumType.ALBUM);
+			List<HashSet<TrackSimplified>> compilsTrackss = compils.map(album -> model.tracksByAlbum.get(album))
+					.collect(Collectors.toList());
+			List<TrackSimplified> compilsTracks = compilsTrackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+			
+			var allowedCompilTracks = new HashSet<>();
+			for (var compilsTrack : compilsTracks) {
+				if(!names.contains(compilsTrack.getName())) {
+					allowedCompilTracks.add(compilsTrack);
+				}
+			}
+
+			tracks.addAll(new ArrayList(allowedCompilTracks));
+			logger.info("Adding %d album tracks and %d compilation tracks (originally %d)", tracks.size(), allowedCompilTracks.size(), compilsTracks.size());
+			Collections.reverse(tracks);
+			
+			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
+			if (success)
+				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
+
+		}else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			// Add tracks without known tracks
 			Supplier<Stream<Track>> streamSupplier = () -> Arrays.stream(playlist.getTracks().getItems())

@@ -91,6 +91,16 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(createPlaylist);
 
+	    JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
+	    createPlaylistFiltered.addActionListener(new ActionListener() {
+	      @Override
+	      public void actionPerformed(ActionEvent e) {
+	        pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST_FILTERED, null,
+	            artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+	      }
+	    });
+	    popupMenu.add(createPlaylistFiltered);
+
 		setComponentPopupMenu(popupMenu);
 
 		setFilters();
