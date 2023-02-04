@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -33,6 +34,7 @@ import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
@@ -235,6 +237,8 @@ public class Controller implements PropertyChangeListener {
 				return;
 			}
 			model.playlists.put(spId, playlist);
+			var tracks = sp.getPlaylistItems(spId);
+			model.playlistTracks.put(playlist, tracks);
 			pcs.firePropertyChange(Events.NEW_PLAYLIST, null, playlist);
 		} else {
 			logger.info("Playlist %s already in model.", playlist.getId());
@@ -454,6 +458,10 @@ public class Controller implements PropertyChangeListener {
 
 	public TrackSimplified getTrack(String id) {
 		return model.tracks.get(id);
+	}
+
+	public Collection<? extends PlaylistTrack> getPlaylistTracks(Playlist playlist) {
+		return model.playlistTracks.getOrDefault(playlist, new ArrayList<>());
 	}
 
 }

@@ -207,10 +207,21 @@ public class SpotifyService {
 		}
 	}
 
-	public Paging<PlaylistTrack> getPlaylistItems(String spId) {
+	public List<PlaylistTrack> getPlaylistItems(String spId) {
 		try {
-			var request = spotifyApi.getPlaylistsItems(spId).build();
-			return request.execute();
+
+			List<PlaylistTrack> tracks = new ArrayList<>();
+			var offset = 0;
+			do {
+				var request = spotifyApi.getPlaylistsItems(spId).offset(offset).build();
+				var result = request.execute();
+				tracks.addAll(Arrays.asList(result.getItems()));
+				if (result.getNext() == null) {
+					break;
+				}
+				offset += result.getItems().length;
+			} while (true);
+			return tracks;
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at getPlaylistItems with parameter %s", spId);
 			logger.exception(e);

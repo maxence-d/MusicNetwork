@@ -98,8 +98,9 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	private void setPlaylist(Playlist playlist) {
 		this.tracks.clear();
-		if (playlist != null)
-			this.tracks.addAll(Arrays.asList(playlist.getTracks().getItems()));
+		if (playlist != null) {
+			this.tracks.addAll(controller.getPlaylistTracks(playlist));
+		}
 		this.playlist = playlist;
 		fireTableDataChanged();
 	}

@@ -55,7 +55,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		case 1:
 			return playlist.getName();
 		case 2:
-			return playlist.getTracks().getItems().length;
+			return controller.getPlaylistTracks(playlist).size();
 		}
 		return null;
 	}
@@ -67,6 +67,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+			controller = MainWindow.controller();
 			this.playlists = MainWindow.controller().getPlaylists();
 			fireTableRowsInserted(0, getRowCount() - 1);
 		} else if (evt.getPropertyName() == Events.NEW_PLAYLIST) {
