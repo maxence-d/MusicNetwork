@@ -89,7 +89,7 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
 			this.pathDb = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.SAVE_DB) {
-			this.writeModel();
+			this.writeModel(model);
 		} else if (evt.getPropertyName() == Events.LOAD_DB) {
 			this.loadModel();
 			pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
@@ -241,7 +241,7 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
-	void writeModel() {
+	void writeModel(Object model) {
 		try {
 			FileOutputStream fileOutputStream = new FileOutputStream(pathDb.toString());
 			GZIPOutputStream gz = new GZIPOutputStream(fileOutputStream);

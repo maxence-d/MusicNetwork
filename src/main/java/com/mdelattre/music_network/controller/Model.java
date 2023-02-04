@@ -22,6 +22,7 @@ public class Model implements Serializable {
 	protected Map<TrackSimplified, Album> trackToAlbum = new HashMap<>();
 	protected Map<TrackSimplified, Tags> tags = new HashMap<>();
 
+	protected Map<Playlist, TrackSimplified> playlistTracks = new HashMap<>();
 	protected Map<Artist, HashSet<Artist>> similarTo = new HashMap<>();
 	protected Map<Artist, HashSet<Artist>> similarFrom = new HashMap<>();
 
