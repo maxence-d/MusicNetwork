@@ -83,7 +83,7 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
 			prefs.put("pathCss", pathCss);
-			this.writeModel();
+			this.writeModel(model);
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_CSS) {
 			this.pathCss = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
