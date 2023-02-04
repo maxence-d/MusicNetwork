@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ import madeutils.MadeUtils;
 
 public class ImageService {
 	static MadeLogger logger = MadeUtils.getLogger();
-	Map<URL, ImageIcon> cache = new HashMap<>();
+	Map<URL, ImageIcon> cache = Collections.synchronizedMap(new HashMap<>());
 	private ExecutorService executor = Executors.newSingleThreadExecutor();
 
 	private static ImageService INSTANCE;
@@ -87,13 +88,16 @@ public class ImageService {
 	public Future<ImageIcon> loadImage(URL url) {
 		logger.info("Loading %s from the web...", url.toString());
 		return executor.submit(() -> {
-			try {
-				cache.put(url,
-						new ImageIcon(ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
-				writeImage(cache.get(url),
-						pathHome.toString() + url.toString().substring(url.toString().lastIndexOf("/")));
-			} catch (IOException e) {
-				logger.exception(e);
+			if (cache.containsKey(url) == false) {
+				cache.put(url, null);
+				try {
+					cache.put(url,
+							new ImageIcon(ImageIO.read(url).getScaledInstance(160, 160, java.awt.Image.SCALE_SMOOTH)));
+					writeImage(cache.get(url),
+							pathHome.toString() + url.toString().substring(url.toString().lastIndexOf("/")));
+				} catch (IOException e) {
+					logger.exception(e);
+				}
 			}
 			return getImage(url);
 		});
