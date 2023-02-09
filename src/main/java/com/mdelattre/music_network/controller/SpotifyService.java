@@ -341,7 +341,10 @@ public class SpotifyService {
 	}
 
 	public boolean createPlaylist(String name, List<TrackSimplified> tracks) {
-
+		if(tracks.isEmpty()) {
+			logger.info("Skipped creating empty playlist %s", name);
+			return false;
+		}
 		try {
 			var user = spotifyApi.getCurrentUsersProfile().build().execute();
 			var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();
@@ -359,7 +362,7 @@ public class SpotifyService {
 			String string = String.join("\",\"", uris);
 			string = String.format("[\"%s\"]", string);
 			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
-			logger.info(json);
+			//logger.info(json);
 			spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
 			// return Arrays.asList(request.execute());
 		} catch (Exception e) {

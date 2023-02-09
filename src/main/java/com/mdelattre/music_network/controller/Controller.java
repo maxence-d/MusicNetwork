@@ -143,31 +143,31 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST_FILTERED) {
 			Artist artist = (Artist) evt.getNewValue();
 
-			var albums = model.albumsByArtist.get(artist).stream()
-					.filter(album -> album.getAlbumType() == AlbumType.ALBUM);
+			List<TrackSimplified> allTracks = model.albumsByArtist.get(artist).stream()
+					.map(album -> model.tracksByAlbum.get(album))
+					.flatMap(HashSet::stream).toList();
 
-			// Get album tracks
-			List<HashSet<TrackSimplified>> trackss = albums.map(album -> model.tracksByAlbum.get(album))
-					.collect(Collectors.toList());
-			List<TrackSimplified> albumTracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+			List<TrackSimplified> albumTracks = model.albumsByArtist.get(artist).stream()
+					.filter(album -> album.getAlbumType() == AlbumType.ALBUM)
+					.map(album -> model.tracksByAlbum.get(album))
+					.flatMap(HashSet::stream).toList();
 
-			// get single & compilation tracks
-			var compils = model.albumsByArtist.get(artist).stream()
-					.filter(album -> album.getAlbumType() != AlbumType.ALBUM);
-			List<HashSet<TrackSimplified>> compilsTrackss = compils.map(album -> model.tracksByAlbum.get(album))
-					.collect(Collectors.toList());
-			List<TrackSimplified> compilsTracks = compilsTrackss.stream().flatMap(HashSet::stream)
-					.collect(Collectors.toList());
+			List<TrackSimplified> compilTracks = model.albumsByArtist.get(artist).stream()
+					.filter(album -> album.getAlbumType() != AlbumType.ALBUM)
+					.map(album -> model.tracksByAlbum.get(album))
+					.flatMap(HashSet::stream).toList();
 
 			var allowedTracks = new ArrayList<TrackSimplified>();
 			var names = new HashSet<String>();
-			albumTracks.stream().forEach(track -> {
+			int allowedCompils = 0;
+			
+			albumTracks.forEach(track -> {
 				if (!names.contains(track.getName())) {
 					names.add(track.getName());
 					allowedTracks.add(track);
 				}
 			});
-			compilsTracks.stream().forEach(compilsTrack -> {
+			compilTracks.forEach(compilsTrack -> {
 				if (!names.contains(compilsTrack.getName())) {
 					names.add(compilsTrack.getName());
 					allowedTracks.add(compilsTrack);
@@ -175,20 +175,28 @@ public class Controller implements PropertyChangeListener {
 			});
 
 			logger.info("Adding %d album tracks and %d compilation tracks (originally %d), total %d tracks.",
-					allowedTracks.size(), allowedTracks.size(), compilsTracks.size(), allowedTracks.size());
+					albumTracks.size(), (names.size() - albumTracks.size()), compilTracks.size(), allowedTracks.size());
 
-			var karaokes = allowedTracks.stream().filter(track -> track.getName().contains("Less Vocal")).toList();
+			var karaokes = allowedTracks.stream()
+					.filter(track -> track.getName().contains("Less Vocal"))
+					.filter(track -> track.getName().contains("instrumental"))
+					.toList();
 			allowedTracks.removeAll(karaokes);
 			logger.info("Reducing to %d tracks (%d karaoke tracks)", allowedTracks.size(), karaokes.size());
 
 			var lives = allowedTracks.stream().filter(track -> track.getName().contains("Live")).toList();
 			allowedTracks.removeAll(lives);
 			logger.info("Reducing to %d tracks (%d live tracks)", allowedTracks.size(), lives.size());
-
+			
+			var known = allowedTracks.stream().filter(track -> getTagForTrack(track) != Tags.NEW).toList();
+			allowedTracks.removeAll(known);
+			logger.info("Reducing to %d tracks (%d known tracks)", allowedTracks.size(), known.size());
+			
 			Collections.reverse(allowedTracks);
 			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), allowedTracks);
-			if (success)
-				allowedTracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
+			if (success) {
+				allTracks.forEach(track -> model.tags.put(track, Tags.KNOW));
+			}
 
 		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
 			Playlist playlist = (Playlist) evt.getNewValue();
