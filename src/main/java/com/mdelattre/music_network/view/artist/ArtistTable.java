@@ -91,15 +91,25 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(createPlaylist);
 
-	    JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
-	    createPlaylistFiltered.addActionListener(new ActionListener() {
-	      @Override
-	      public void actionPerformed(ActionEvent e) {
-	        pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST_FILTERED, null,
-	            artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
-	      }
-	    });
-	    popupMenu.add(createPlaylistFiltered);
+		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
+		createPlaylistFiltered.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST_FILTERED, null,
+						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(createPlaylistFiltered);
+
+		JMenuItem extractPlaylists = new JMenuItem("Extract playlists");
+		extractPlaylists.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.EXTRACT_PLAYLISTS, null,
+						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(extractPlaylists);
 
 		setComponentPopupMenu(popupMenu);
 

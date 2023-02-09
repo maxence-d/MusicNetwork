@@ -16,12 +16,19 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
 
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 import com.mdelattre.music_network.view.MainWindow;
@@ -62,8 +69,6 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
-		pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST_FILTERED, null,
-				model.artists.get("0hWvpmIrUgyPKOYvEGcERp"));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -208,6 +213,31 @@ public class Controller implements PropertyChangeListener {
 							.build());
 			trackSimplifieds.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
 			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+
+		} else if (evt.getPropertyName() == Events.EXTRACT_PLAYLISTS) {
+			Artist artist = (Artist) evt.getNewValue();
+
+			System.setProperty("webdriver.chrome.driver", "D:\\chromedriver.exe");
+			WebDriver driver = new ChromeDriver();
+			driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+			driver.manage().window().maximize();
+			driver.get("https://open.spotify.com/artist/" + artist.getId());
+			try {
+				Thread.sleep(2000);
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+
+			var doc = Jsoup.parse(driver.getPageSource());
+			Elements links = doc.select("a[href]");
+			List<Element> links_filtered = links.stream().filter(link -> link.attr("href").contains("playlist"))
+					.toList();
+			var playlists = links_filtered.stream().map(link -> {
+				return link.attr("href").replaceAll("/playlist/", "");
+			}).collect(Collectors.toSet());
+			playlists.forEach(playlist -> addPlaylist(playlist));
+			driver.close();
 		}
 	}
 
