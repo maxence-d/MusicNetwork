@@ -15,7 +15,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.prefs.Preferences;
@@ -144,23 +146,20 @@ public class Controller implements PropertyChangeListener {
 			Artist artist = (Artist) evt.getNewValue();
 
 			List<TrackSimplified> allTracks = model.albumsByArtist.get(artist).stream()
-					.map(album -> model.tracksByAlbum.get(album))
-					.flatMap(HashSet::stream).toList();
+					.map(album -> model.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
 			List<TrackSimplified> albumTracks = model.albumsByArtist.get(artist).stream()
 					.filter(album -> album.getAlbumType() == AlbumType.ALBUM)
-					.map(album -> model.tracksByAlbum.get(album))
-					.flatMap(HashSet::stream).toList();
+					.map(album -> model.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
 			List<TrackSimplified> compilTracks = model.albumsByArtist.get(artist).stream()
 					.filter(album -> album.getAlbumType() != AlbumType.ALBUM)
-					.map(album -> model.tracksByAlbum.get(album))
-					.flatMap(HashSet::stream).toList();
+					.map(album -> model.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
 			var allowedTracks = new ArrayList<TrackSimplified>();
 			var names = new HashSet<String>();
 			int allowedCompils = 0;
-			
+
 			albumTracks.forEach(track -> {
 				if (!names.contains(track.getName())) {
 					names.add(track.getName());
@@ -177,21 +176,19 @@ public class Controller implements PropertyChangeListener {
 			logger.info("Adding %d album tracks and %d compilation tracks (originally %d), total %d tracks.",
 					albumTracks.size(), (names.size() - albumTracks.size()), compilTracks.size(), allowedTracks.size());
 
-			var karaokes = allowedTracks.stream()
-					.filter(track -> track.getName().contains("Less Vocal"))
-					.filter(track -> track.getName().contains("instrumental"))
-					.toList();
+			var karaokes = allowedTracks.stream().filter(track -> track.getName().contains("Less Vocal"))
+					.filter(track -> track.getName().contains("instrumental")).toList();
 			allowedTracks.removeAll(karaokes);
 			logger.info("Reducing to %d tracks (%d karaoke tracks)", allowedTracks.size(), karaokes.size());
 
 			var lives = allowedTracks.stream().filter(track -> track.getName().contains("Live")).toList();
 			allowedTracks.removeAll(lives);
 			logger.info("Reducing to %d tracks (%d live tracks)", allowedTracks.size(), lives.size());
-			
+
 			var known = allowedTracks.stream().filter(track -> getTagForTrack(track) != Tags.NEW).toList();
 			allowedTracks.removeAll(known);
 			logger.info("Reducing to %d tracks (%d known tracks)", allowedTracks.size(), known.size());
-			
+
 			Collections.reverse(allowedTracks);
 			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), allowedTracks);
 			if (success) {
@@ -246,7 +243,18 @@ public class Controller implements PropertyChangeListener {
 			}).collect(Collectors.toSet());
 			playlists.forEach(playlist -> addPlaylist(playlist));
 			driver.close();
+		} else if (evt.getPropertyName() == Events.REMOVE_DUPLICATES) {
+			Playlist playlist = (Playlist) evt.getNewValue();
+			List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
+			Map<String, PlaylistTrack> allowedTracks = new TreeMap<>();
+			tracks.forEach(track -> {
+				if (allowedTracks.containsKey(track.getTrack().getName()) == false) {
+					allowedTracks.put(track.getTrack().getName(), track);
+				}
+			});
+			sp.clearPlaylist(playlist.getId());
 		}
+
 	}
 
 	private String getIdFromUserInput(String userInput) {

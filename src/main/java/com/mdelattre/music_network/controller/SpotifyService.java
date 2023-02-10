@@ -341,7 +341,7 @@ public class SpotifyService {
 	}
 
 	public boolean createPlaylist(String name, List<TrackSimplified> tracks) {
-		if(tracks.isEmpty()) {
+		if (tracks.isEmpty()) {
 			logger.info("Skipped creating empty playlist %s", name);
 			return false;
 		}
@@ -362,7 +362,7 @@ public class SpotifyService {
 			String string = String.join("\",\"", uris);
 			string = String.format("[\"%s\"]", string);
 			JsonArray json = JsonParser.parseString(string).getAsJsonArray();
-			//logger.info(json);
+			// logger.info(json);
 			spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
 			// return Arrays.asList(request.execute());
 		} catch (Exception e) {
@@ -375,6 +375,19 @@ public class SpotifyService {
 			return false;
 		}
 		return true;
+	}
+
+	public void clearPlaylist(String id) {
+		try {
+			var request = spotifyApi.pl;
+			return Arrays.asList(request.execute());
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at clearPlaylist with parameter %s", id);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at clearPlaylist with parameter %s", id);
+			logger.exception(e);
+		}
 	}
 
 }
