@@ -245,18 +245,30 @@ public class Controller implements PropertyChangeListener {
 			driver.close();
 		} else if (evt.getPropertyName() == Events.CLEAN_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
+			// Remove duplicates via ID
 			List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
-			Map<String, PlaylistTrack> allowedTracks = new TreeMap<>();
+			Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
 			tracks.forEach(track -> {
-				if (allowedTracks.containsKey(track.getTrack().getName()) == false) {
-					allowedTracks.put(track.getTrack().getName(), track);
+				if (uniqueTracks.containsKey(track.getTrack().getId()) == false) {
+					uniqueTracks.put(track.getTrack().getId(), track);
 				}
 			});
-			tracks.removeAll(allowedTracks.values());
-			sp.removeItemsFromPlaylist(playlist.getId(), tracks);
-			// Add back items because duplicates will be fully removed
-			sp.addItemsToPlaylist(playlist.getId(), tracks);
-
+			List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
+			toRemove.removeAll(uniqueTracks.values());
+			sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+			sp.addItemsToPlaylist(playlist.getId(), toRemove);
+			// Remove duplicates via name
+			tracks = sp.getPlaylistItems(playlist.getId());
+			uniqueTracks.clear();
+			tracks.forEach(track -> {
+				if (uniqueTracks.containsKey(track.getTrack().getName()) == false) {
+					uniqueTracks.put(track.getTrack().getName(), track);
+				}
+			});
+			toRemove = new ArrayList<PlaylistTrack>(tracks);
+			toRemove.removeAll(uniqueTracks.values());
+			sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+			// Finally refresh
 			refreshPlaylist(playlist);
 		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
 			refreshPlaylist((Playlist) evt.getNewValue());

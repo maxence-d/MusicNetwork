@@ -410,6 +410,7 @@ public class SpotifyService {
 				List<PlaylistTrack> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
 				// List URIs
 				List<String> uris = batch.stream().map(item -> item.getTrack().getUri()).distinct().toList();
+				logger.info(uris);
 				var request = spotifyApi.addItemsToPlaylist(playlistId, uris.toArray(new String[0]));
 				request.build().execute();
 				tracksBuffer.removeAll(batch);
