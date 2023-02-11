@@ -74,4 +74,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		}
 	}
 
+	public int getIndexOf(Artist artist) {
+		return artists.indexOf(artist);
+	}
+
 }

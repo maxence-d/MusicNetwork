@@ -1,5 +1,6 @@
 package com.mdelattre.music_network.view.artist;
 
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
@@ -182,6 +183,12 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.CB_FOLLOWED_ONLY) {
 			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
+		} else if (evt.getPropertyName() == Events.SELECT_ARTIST) {
+			Artist artist = (Artist) evt.getNewValue();
+			int row = convertRowIndexToView(getModel().getIndexOf(artist));
+			setRowSelectionInterval(row, row);
+			scrollRectToVisible(new Rectangle(getCellRect(row, 0, true)));
+			pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
 		}
 	}
 

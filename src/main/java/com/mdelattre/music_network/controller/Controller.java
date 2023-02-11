@@ -292,6 +292,7 @@ public class Controller implements PropertyChangeListener {
 		if (artist != null) {
 			if (model.nonLoadedArtists.contains(artist)) {
 				loadArtistDiscography(artist);
+				pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
 			} else {
 				logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
 				return;
@@ -308,6 +309,7 @@ public class Controller implements PropertyChangeListener {
 			model.similarFrom.putIfAbsent(artist, new HashSet<>());
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 			loadArtistDiscography(artist);
+			pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
 		}
 	}
 

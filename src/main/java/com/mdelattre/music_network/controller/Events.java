@@ -19,6 +19,7 @@ public class Events {
 	public static final String LOAD_PATH_CSS = "LOAD_PATH_CSS";
 	public static final String CONTROLLER_INITIALIZED = "MODEL_LOADED";
 	// Gui
+	public static final String SELECT_ARTIST = "SELECT_ARTIST";
 	public static final String ARTIST_SELECTED = "ARTIST_SELECTED";
 	public static final String ALBUM_SELECTED = "ALBUM_SELECTED";
 	public static final String ALBUM_COMPLETED = "ALBUM_COMPLETED";
