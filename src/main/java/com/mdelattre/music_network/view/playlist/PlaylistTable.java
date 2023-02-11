@@ -55,11 +55,21 @@ public class PlaylistTable extends JTable {
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.REMOVE_DUPLICATES, null,
+				pcs.firePropertyChange(Events.CLEAN_PLAYLIST, null,
 						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
 		popupMenu.add(cleanPlaylist);
+
+		JMenuItem refreshPlaylist = new JMenuItem("Refresh");
+		refreshPlaylist.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.REFRESH_PLAYLIST, null,
+						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(refreshPlaylist);
 		setComponentPopupMenu(popupMenu);
 	}
 

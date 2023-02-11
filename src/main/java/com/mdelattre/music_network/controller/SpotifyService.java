@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import org.apache.hc.core5.http.ParseException;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.neovisionaries.i18n.CountryCode;
 
@@ -209,7 +210,6 @@ public class SpotifyService {
 
 	public List<PlaylistTrack> getPlaylistItems(String spId) {
 		try {
-
 			List<PlaylistTrack> tracks = new ArrayList<>();
 			var offset = 0;
 			do {
@@ -377,15 +377,48 @@ public class SpotifyService {
 		return true;
 	}
 
-	public void clearPlaylist(String id) {
+	public void removeItemsFromPlaylist(String playlistId, List<PlaylistTrack> tracks) {
+		List<PlaylistTrack> tracksBuffer = new ArrayList<>(tracks);
 		try {
-			var request = spotifyApi.pl;
-			return Arrays.asList(request.execute());
+			while (tracksBuffer.size() > 0) {
+				List<PlaylistTrack> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
+				// List URIs
+				List<String> uris = batch.stream().map(item -> item.getTrack().getUri()).toList();
+				// Replace URIs with the dict form
+				uris = uris.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
+				// join and encapsulate
+				String string = String.format("[%s]", String.join(",", uris));
+				JsonElement json = JsonParser.parseString(string);
+				logger.info(json);
+				var request = spotifyApi.removeItemsFromPlaylist(playlistId, json.getAsJsonArray());
+				request.build().execute();
+				tracksBuffer.removeAll(batch);
+			}
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at clearPlaylist with parameter %s", id);
+			logger.severe("SpotifyService: error at removeItemsFromPlaylist with parameter %s", playlistId);
 			logger.exception(e);
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at clearPlaylist with parameter %s", id);
+			logger.severe("SpotifyService: error at removeItemsFromPlaylist with parameter %s", playlistId);
+			logger.exception(e);
+		}
+	}
+
+	public void addItemsToPlaylist(String playlistId, List<PlaylistTrack> tracks) {
+		List<PlaylistTrack> tracksBuffer = new ArrayList<>(tracks);
+		try {
+			while (tracksBuffer.size() > 0) {
+				List<PlaylistTrack> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
+				// List URIs
+				List<String> uris = batch.stream().map(item -> item.getTrack().getUri()).distinct().toList();
+				var request = spotifyApi.addItemsToPlaylist(playlistId, uris.toArray(new String[0]));
+				request.build().execute();
+				tracksBuffer.removeAll(batch);
+			}
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at addItemsToPlaylist with parameter %s", playlistId);
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at addItemsToPlaylist with parameter %s", playlistId);
 			logger.exception(e);
 		}
 	}

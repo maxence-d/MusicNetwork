@@ -243,7 +243,7 @@ public class Controller implements PropertyChangeListener {
 			}).collect(Collectors.toSet());
 			playlists.forEach(playlist -> addPlaylist(playlist));
 			driver.close();
-		} else if (evt.getPropertyName() == Events.REMOVE_DUPLICATES) {
+		} else if (evt.getPropertyName() == Events.CLEAN_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
 			Map<String, PlaylistTrack> allowedTracks = new TreeMap<>();
@@ -252,7 +252,14 @@ public class Controller implements PropertyChangeListener {
 					allowedTracks.put(track.getTrack().getName(), track);
 				}
 			});
-			sp.clearPlaylist(playlist.getId());
+			tracks.removeAll(allowedTracks.values());
+			sp.removeItemsFromPlaylist(playlist.getId(), tracks);
+			// Add back items because duplicates will be fully removed
+			sp.addItemsToPlaylist(playlist.getId(), tracks);
+
+			refreshPlaylist(playlist);
+		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
+			refreshPlaylist((Playlist) evt.getNewValue());
 		}
 
 	}
@@ -306,6 +313,17 @@ public class Controller implements PropertyChangeListener {
 		} else {
 			logger.info("Playlist %s already in model.", playlist.getId());
 		}
+	}
+
+	private void refreshPlaylist(Playlist playlist) {
+		if (model.playlists.containsKey(playlist.getId()) == false) {
+			logger.severe("refreshPlaylist called with unknown playlist");
+			return;
+		}
+		var tracks = sp.getPlaylistItems(playlist.getId());
+		model.playlistTracks.get(playlist).clear();
+		model.playlistTracks.put(playlist, tracks);
+		pcs.firePropertyChange(Events.UPDATED_PLAYLIST, null, playlist);
 	}
 
 	void writeModel(Object model) {

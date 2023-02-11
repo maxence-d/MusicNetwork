@@ -43,5 +43,7 @@ public class Events {
 	public static final String PLAYLIST_CHANGED = "PLAYLIST_CHANGED";
 	public static final String CREATE_ARTIST_PLAYLIST_FILTERED = "CREATE_ARTIST_PLAYLIST_FILTERED";
 	public static final String EXTRACT_PLAYLISTS = "EXTRACT_PLAYLISTS";
-	public static final String REMOVE_DUPLICATES = "REMOVE_DUPLICATES";
+	public static final String CLEAN_PLAYLIST = "CLEAN_PLAYLIST";
+	public static final String UPDATED_PLAYLIST = "UPDATED_PLAYLIST";
+	public static final String REFRESH_PLAYLIST = "REFRESH_PLAYLIST";
 }
