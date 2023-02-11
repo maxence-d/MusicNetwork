@@ -46,4 +46,5 @@ public class Events {
 	public static final String CLEAN_PLAYLIST = "CLEAN_PLAYLIST";
 	public static final String UPDATED_PLAYLIST = "UPDATED_PLAYLIST";
 	public static final String REFRESH_PLAYLIST = "REFRESH_PLAYLIST";
+	public static final String CB_FOLLOWED_ONLY = "CB_FOLLOWED_ONLY";
 }

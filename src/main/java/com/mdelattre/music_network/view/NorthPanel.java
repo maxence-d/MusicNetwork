@@ -55,9 +55,9 @@ public class NorthPanel extends JPanel {
 		panel_5.setBorder(new EmptyBorder(5, 5, 5, 5));
 		panel_4.add(panel_5);
 		GridBagLayout gbl_panel_5 = new GridBagLayout();
-		gbl_panel_5.columnWidths = new int[] { 0, 0, 0, 0 };
+		gbl_panel_5.columnWidths = new int[] { 0, 0, 0, 0, 0 };
 		gbl_panel_5.rowHeights = new int[] { 0, 0, 0 };
-		gbl_panel_5.columnWeights = new double[] { 0.0, 0.0, 0.0, Double.MIN_VALUE };
+		gbl_panel_5.columnWeights = new double[] { 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE };
 		gbl_panel_5.rowWeights = new double[] { 0.0, 0.0, Double.MIN_VALUE };
 		panel_5.setLayout(gbl_panel_5);
 
@@ -84,7 +84,7 @@ public class NorthPanel extends JPanel {
 
 		JCheckBox cbHideUnknown = new JCheckBox("Hide Unknown");
 		GridBagConstraints gbc_cbHideUnknown = new GridBagConstraints();
-		gbc_cbHideUnknown.insets = new Insets(0, 0, 5, 0);
+		gbc_cbHideUnknown.insets = new Insets(0, 0, 5, 5);
 		gbc_cbHideUnknown.gridx = 2;
 		gbc_cbHideUnknown.gridy = 0;
 		panel_5.add(cbHideUnknown, gbc_cbHideUnknown);
@@ -96,6 +96,20 @@ public class NorthPanel extends JPanel {
 			}
 		});
 
+		JCheckBox cbFollowedOnly = new JCheckBox("Followed Only");
+		GridBagConstraints gbc_cbFollowedOnly = new GridBagConstraints();
+		gbc_cbFollowedOnly.insets = new Insets(0, 0, 5, 0);
+		gbc_cbFollowedOnly.gridx = 3;
+		gbc_cbFollowedOnly.gridy = 0;
+		panel_5.add(cbFollowedOnly, gbc_cbFollowedOnly);
+
+		cbFollowedOnly.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent event) {
+				JCheckBox cb = (JCheckBox) event.getSource();
+				pcs.firePropertyChange(Events.CB_FOLLOWED_ONLY, null, cb.isSelected());
+			}
+		});
 		JLabel lblNewLabel_3 = new JLabel("Albums:");
 		GridBagConstraints gbc_lblNewLabel_3 = new GridBagConstraints();
 		gbc_lblNewLabel_3.insets = new Insets(0, 0, 0, 5);
@@ -119,6 +133,7 @@ public class NorthPanel extends JPanel {
 
 		JCheckBox cbHideUnknown_1 = new JCheckBox("Hide Unknown");
 		GridBagConstraints gbc_cbHideUnknown_1 = new GridBagConstraints();
+		gbc_cbHideUnknown_1.insets = new Insets(0, 0, 0, 5);
 		gbc_cbHideUnknown_1.gridx = 2;
 		gbc_cbHideUnknown_1.gridy = 1;
 		panel_5.add(cbHideUnknown_1, gbc_cbHideUnknown_1);

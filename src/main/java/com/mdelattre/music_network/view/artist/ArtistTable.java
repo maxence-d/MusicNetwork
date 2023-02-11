@@ -29,6 +29,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private boolean hideUnknown;
 	private boolean hideComplete;
+	private boolean followedOnly;
 
 	public ArtistTable() {
 		artistTableModel = new ArtistsViewModel();
@@ -147,9 +148,21 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 			}
 		};
+
+		RowFilter<ArtistsViewModel, Integer> followedFilter = new RowFilter<ArtistsViewModel, Integer>() {
+			@Override
+			public boolean include(Entry<? extends ArtistsViewModel, ? extends Integer> entry) {
+				if (followedOnly == false)
+					return true;
+
+				Artist artist = entry.getModel().getAt(entry.getIdentifier());
+				return MainWindow.controller().isFollowed(artist);
+			}
+		};
 		List<RowFilter<ArtistsViewModel, Integer>> filters = new ArrayList<>();
 		filters.add(unknownFilter);
 		filters.add(completeFilter);
+		filters.add(followedFilter);
 
 		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
 	}
@@ -165,6 +178,9 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			artistTableModel.fireTableDataChanged();
 		} else if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
+			artistTableModel.fireTableDataChanged();
+		} else if (evt.getPropertyName() == Events.CB_FOLLOWED_ONLY) {
+			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
 		}
 	}
