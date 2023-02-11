@@ -31,11 +31,15 @@ public class Model implements Serializable {
 	protected Map<Artist, HashSet<Artist>> similarFrom = new HashMap<>();
 
 	protected Set<Artist> nonLoadedArtists = new HashSet<>();
+	protected Set<Artist> followed = new HashSet<>();
 
 	private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
 		in.defaultReadObject();
 		if (playlistTracks == null) {
 			playlistTracks = new HashMap<>();
+		}
+		if (followed == null) {
+			followed = new HashSet<>();
 		}
 	}
 }

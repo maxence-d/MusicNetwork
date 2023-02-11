@@ -16,6 +16,7 @@ import com.neovisionaries.i18n.CountryCode;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
+import se.michaelthelin.spotify.enums.ModelObjectType;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.credentials.AuthorizationCodeCredentials;
 import se.michaelthelin.spotify.model_objects.miscellaneous.Device;
@@ -23,6 +24,7 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.PagingCursorbased;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
@@ -422,6 +424,31 @@ public class SpotifyService {
 			logger.severe("SpotifyService: error at addItemsToPlaylist with parameter %s", playlistId);
 			logger.exception(e);
 		}
+	}
+
+	public ArrayList<Artist> getFollowed() {
+		try {
+			logger.info("Getting followed artists...");
+			PagingCursorbased<Artist> paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50)
+					.build().execute();
+			logger.info("%d artists followed", paging.getTotal());
+
+			ArrayList<Artist> artists = new ArrayList<>(Arrays.asList(paging.getItems()));
+			while (paging.getNext() != null) {
+				paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50)
+						.after(artists.get(artists.size() - 1).getId()).build().execute();
+				artists.addAll(Arrays.asList(paging.getItems()));
+			}
+			logger.info("%d artists found", artists.size());
+			return artists;
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getFollowed");
+			logger.exception(e);
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getFollowed");
+			logger.exception(e);
+		}
+		return null;
 	}
 
 }

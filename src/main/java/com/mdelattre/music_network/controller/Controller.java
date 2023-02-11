@@ -70,6 +70,7 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
+		model.followed = new HashSet<>(sp.getFollowed());
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 	}
 
@@ -555,6 +556,10 @@ public class Controller implements PropertyChangeListener {
 
 	public Collection<? extends PlaylistTrack> getPlaylistTracks(Playlist playlist) {
 		return model.playlistTracks.getOrDefault(playlist, new ArrayList<>());
+	}
+
+	public boolean isFollowed(Artist artist) {
+		return model.followed.contains(artist);
 	}
 
 }
