@@ -51,6 +51,16 @@ public class PlaylistTable extends JTable {
 		});
 		popupMenu.add(completeMenu);
 
+		JMenuItem importMenu = new JMenuItem("Import playlist");
+		importMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				pcs.firePropertyChange(Events.IMPORT_PLAYLIST, null,
+						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(importMenu);
+
 		JMenuItem cleanPlaylist = new JMenuItem("Remove duplicates");
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override
