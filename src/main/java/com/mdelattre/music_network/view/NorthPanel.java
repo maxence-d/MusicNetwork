@@ -56,9 +56,9 @@ public class NorthPanel extends JPanel {
 		panel_4.add(panel_5);
 		GridBagLayout gbl_panel_5 = new GridBagLayout();
 		gbl_panel_5.columnWidths = new int[] { 0, 0, 0, 0, 0 };
-		gbl_panel_5.rowHeights = new int[] { 0, 0, 0 };
+		gbl_panel_5.rowHeights = new int[] { 0, 0, 0, 0 };
 		gbl_panel_5.columnWeights = new double[] { 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE };
-		gbl_panel_5.rowWeights = new double[] { 0.0, 0.0, Double.MIN_VALUE };
+		gbl_panel_5.rowWeights = new double[] { 0.0, 0.0, 0.0, Double.MIN_VALUE };
 		panel_5.setLayout(gbl_panel_5);
 
 		JLabel lblNewLabel_2 = new JLabel("Artists:");
@@ -112,14 +112,14 @@ public class NorthPanel extends JPanel {
 		});
 		JLabel lblNewLabel_3 = new JLabel("Albums:");
 		GridBagConstraints gbc_lblNewLabel_3 = new GridBagConstraints();
-		gbc_lblNewLabel_3.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel_3.insets = new Insets(0, 0, 5, 5);
 		gbc_lblNewLabel_3.gridx = 0;
 		gbc_lblNewLabel_3.gridy = 1;
 		panel_5.add(lblNewLabel_3, gbc_lblNewLabel_3);
 
 		JCheckBox cbHideComplete_1 = new JCheckBox("Hide Complete");
 		GridBagConstraints gbc_cbHideComplete_1 = new GridBagConstraints();
-		gbc_cbHideComplete_1.insets = new Insets(0, 0, 0, 5);
+		gbc_cbHideComplete_1.insets = new Insets(0, 0, 5, 5);
 		gbc_cbHideComplete_1.gridx = 1;
 		gbc_cbHideComplete_1.gridy = 1;
 		panel_5.add(cbHideComplete_1, gbc_cbHideComplete_1);
@@ -133,7 +133,7 @@ public class NorthPanel extends JPanel {
 
 		JCheckBox cbHideUnknown_1 = new JCheckBox("Hide Unknown");
 		GridBagConstraints gbc_cbHideUnknown_1 = new GridBagConstraints();
-		gbc_cbHideUnknown_1.insets = new Insets(0, 0, 0, 5);
+		gbc_cbHideUnknown_1.insets = new Insets(0, 0, 5, 5);
 		gbc_cbHideUnknown_1.gridx = 2;
 		gbc_cbHideUnknown_1.gridy = 1;
 		panel_5.add(cbHideUnknown_1, gbc_cbHideUnknown_1);
@@ -142,6 +142,27 @@ public class NorthPanel extends JPanel {
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
 				pcs.firePropertyChange(Events.CB_ALBUM_HIDE_UNKNOWN, null, cb.isSelected());
+			}
+		});
+
+		JLabel lblNewLabel_4 = new JLabel("Playlists:");
+		GridBagConstraints gbc_lblNewLabel_4 = new GridBagConstraints();
+		gbc_lblNewLabel_4.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel_4.gridx = 0;
+		gbc_lblNewLabel_4.gridy = 2;
+		panel_5.add(lblNewLabel_4, gbc_lblNewLabel_4);
+
+		JCheckBox cbHideComplete_2 = new JCheckBox("Hide Complete");
+		GridBagConstraints gbc_chckbxNewCheckBox = new GridBagConstraints();
+		gbc_chckbxNewCheckBox.insets = new Insets(0, 0, 0, 5);
+		gbc_chckbxNewCheckBox.gridx = 1;
+		gbc_chckbxNewCheckBox.gridy = 2;
+		panel_5.add(cbHideComplete_2, gbc_chckbxNewCheckBox);
+		cbHideComplete_2.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent event) {
+				JCheckBox cb = (JCheckBox) event.getSource();
+				pcs.firePropertyChange(Events.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 

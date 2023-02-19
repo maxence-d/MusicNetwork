@@ -592,6 +592,24 @@ public class Controller implements PropertyChangeListener {
 		return String.format("%d%%", 100 * listened / total);
 	}
 
+	public String getPlaylistCompletion(Playlist playlist) {
+		int listened = 0;
+		int total = 0;
+
+		for (PlaylistTrack playlistTrack : model.playlistTracks.get(playlist)) {
+			TrackSimplified trackSimplified = model.tracks.getOrDefault(playlistTrack.getTrack().getId(), null);
+			if ((trackSimplified != null) && (getTagForTrack(trackSimplified) != Tags.NEW)) {
+				listened += 1;
+			}
+			total += 1;
+		}
+
+		if (total == 0)
+			return "N/A";
+
+		return String.format("%d%%", 100 * listened / total);
+	}
+
 	public Album getAlbumForTrack(String id) {
 		return model.trackToAlbum.getOrDefault(getTrack(id), null);
 	}

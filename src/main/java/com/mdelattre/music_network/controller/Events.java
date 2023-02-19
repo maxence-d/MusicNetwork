@@ -49,4 +49,5 @@ public class Events {
 	public static final String REFRESH_PLAYLIST = "REFRESH_PLAYLIST";
 	public static final String CB_FOLLOWED_ONLY = "CB_FOLLOWED_ONLY";
 	public static final String IMPORT_PLAYLIST = "IMPORT_PLAYLIST";
+	public static final String CB_PLAYLIST_HIDE_COMPLETE = "CB_PLAYLIST_HIDE_COMPLETE";
 }

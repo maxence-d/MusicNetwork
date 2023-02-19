@@ -2,27 +2,39 @@ package com.mdelattre.music_network.view.playlist;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
+import javax.swing.JSeparator;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.table.TableRowSorter;
 
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.view.MainWindow;
 
-public class PlaylistTable extends JTable {
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
+
+public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 	private PlaylistsViewModel playlistTableModel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private boolean hideComplete;
 
 	public PlaylistTable() {
 		playlistTableModel = new PlaylistsViewModel();
 		setModel(playlistTableModel);
 		setFillsViewportHeight(true);
+		setAutoCreateRowSorter(true);
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -80,7 +92,41 @@ public class PlaylistTable extends JTable {
 			}
 		});
 		popupMenu.add(refreshPlaylist);
+		popupMenu.add(new JSeparator());
 		setComponentPopupMenu(popupMenu);
+		setFilters();
+		pcs.addPropertyChangeListener(this);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void setFilters() {
+
+		RowFilter<PlaylistsViewModel, Integer> completeFilter = new RowFilter<PlaylistsViewModel, Integer>() {
+			@Override
+			public boolean include(Entry<? extends PlaylistsViewModel, ? extends Integer> entry) {
+				if (hideComplete == false)
+					return true;
+
+				Playlist playlist = entry.getModel().getAt(entry.getIdentifier());
+				if (MainWindow.controller().getPlaylistCompletion(playlist).equals("100%"))
+					return false;
+				else
+					return true;
+			}
+		};
+
+		List<RowFilter<PlaylistsViewModel, Integer>> filters = new ArrayList<>();
+		filters.add(completeFilter);
+
+		((TableRowSorter<PlaylistsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName() == Events.CB_PLAYLIST_HIDE_COMPLETE) {
+			hideComplete = (boolean) evt.getNewValue();
+			playlistTableModel.fireTableDataChanged();
+		}
 	}
 
 }
