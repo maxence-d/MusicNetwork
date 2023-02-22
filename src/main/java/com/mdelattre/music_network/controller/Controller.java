@@ -72,6 +72,15 @@ public class Controller implements PropertyChangeListener {
 		loadModel();
 		model.followed = new HashSet<>(sp.getFollowed());
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
+		/*
+		 * for (Artist artist : model.artists.values()) { Set<String> trackNames =
+		 * model.artistTracksByName.get(artist); if (trackNames == null) {
+		 * model.artistTracksByName.put(artist, new HashSet<String>()); trackNames =
+		 * model.artistTracksByName.get(artist); } List<TrackSimplified> tracks =
+		 * getArtistTracks(artist); for (var track : tracks) { if
+		 * (trackNames.add(track.getName()) == false) { model.tags.put(track,
+		 * Tags.KNOW); logger.info("Track %s duplicate", track.getName()); } } }
+		 */
 	}
 
 	@SuppressWarnings("unchecked")
@@ -134,10 +143,7 @@ public class Controller implements PropertyChangeListener {
 			pcs.firePropertyChange(Events.TRACKLIST_SET, null, simpleTracks);
 		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST) {
 			Artist artist = (Artist) evt.getNewValue();
-			var albums = model.albumsByArtist.get(artist);
-			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> model.tracksByAlbum.get(album))
-					.collect(Collectors.toList());
-			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+			List<TrackSimplified> tracks = getArtistTracks(artist);
 			Collections.reverse(tracks);
 			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 			if (success)
@@ -193,30 +199,8 @@ public class Controller implements PropertyChangeListener {
 			driver.close();
 		} else if (evt.getPropertyName() == Events.CLEAN_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
-			// Remove duplicates via ID
-			List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
-			Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
-			tracks.forEach(track -> {
-				if (uniqueTracks.containsKey(track.getTrack().getId()) == false) {
-					uniqueTracks.put(track.getTrack().getId(), track);
-				}
-			});
-			List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
-			toRemove.removeAll(uniqueTracks.values());
-			sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
-			sp.addItemsToPlaylist(playlist.getId(), toRemove);
-			// Remove duplicates via name
-			tracks = sp.getPlaylistItems(playlist.getId());
-			uniqueTracks.clear();
-			tracks.forEach(track -> {
-				if (uniqueTracks.containsKey(track.getTrack().getName()) == false) {
-					uniqueTracks.put(track.getTrack().getName(), track);
-				}
-			});
-			toRemove = new ArrayList<PlaylistTrack>(tracks);
-			toRemove.removeAll(uniqueTracks.values());
-			sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
-			// Finally refresh
+			removeDuplicateByIds(playlist);
+			removeDuplicateByName(playlist);
 			refreshPlaylist(playlist);
 		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
 			refreshPlaylist((Playlist) evt.getNewValue());
@@ -224,6 +208,49 @@ public class Controller implements PropertyChangeListener {
 			importPlaylist((Playlist) evt.getNewValue());
 		}
 
+	}
+
+	private List<TrackSimplified> getArtistTracks(Artist artist) {
+		var albums = model.albumsByArtist.get(artist);
+		if (albums != null) {
+			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> model.tracksByAlbum.get(album))
+					.collect(Collectors.toList());
+			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
+			return tracks;
+		}
+		return new ArrayList<TrackSimplified>();
+	}
+
+	private void removeDuplicateByName(Playlist playlist) {
+		List<PlaylistTrack> tracks;
+		List<PlaylistTrack> toRemove;
+
+		// Remove duplicates via name (within playlist)
+		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
+		tracks = sp.getPlaylistItems(playlist.getId());
+		tracks.forEach(track -> {
+			if (uniqueTracks.containsKey(track.getTrack().getName()) == false) {
+				uniqueTracks.put(track.getTrack().getName(), track);
+			}
+		});
+		toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(uniqueTracks.values());
+		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+	}
+
+	private void removeDuplicateByIds(Playlist playlist) {
+		// Find duplicates via ID
+		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
+		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
+		tracks.forEach(track -> {
+			if (uniqueTracks.containsKey(track.getTrack().getId()) == false) {
+				uniqueTracks.put(track.getTrack().getId(), track);
+			}
+		});
+		List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(uniqueTracks.values());
+		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+		sp.addItemsToPlaylist(playlist.getId(), toRemove);
 	}
 
 	private List<TrackSimplified> createTrackSimplifiedFromTracks(List<Track> tracks) {
@@ -426,7 +453,7 @@ public class Controller implements PropertyChangeListener {
 	public void loadArtistDiscography(Artist artist) {
 		logger.debug("Getting albums for %s", artist.getName());
 		model.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
-
+		model.artistTracksByName.putIfAbsent(artist, new HashSet<String>());
 		// List all albumSimplified
 		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
 		Paging<AlbumSimplified> albumPaging = sp.getSimplifiedAlbums(artist.getId());
@@ -461,6 +488,15 @@ public class Controller implements PropertyChangeListener {
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
 				model.tracks.putIfAbsent(track.getId(), track);
 			}
+			// Check name duplicates
+			Set<String> trackNames = model.artistTracksByName.get(artist);
+			for (var track : Arrays.asList(album.getTracks().getItems())) {
+				if (trackNames.add(track.getName()) == false) {
+					model.tags.put(track, Tags.KNOW);
+					logger.info("Track %s duplicate", track.getName());
+				}
+			}
+
 		}
 		// Set as loaded
 		model.nonLoadedArtists.remove(artist);

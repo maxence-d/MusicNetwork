@@ -19,7 +19,9 @@ public class Model implements Serializable {
 	protected Map<String, Artist> artists = new HashMap<>();
 	protected Map<String, Album> albums = new HashMap<>();
 	protected Map<String, Playlist> playlists = new HashMap<>();
+
 	protected Map<String, TrackSimplified> tracks = new HashMap<>();
+	protected Map<Artist, Set<String>> artistTracksByName = new HashMap<>();
 
 	protected Map<Artist, HashSet<Album>> albumsByArtist = new HashMap<>();
 	protected Map<Album, HashSet<TrackSimplified>> tracksByAlbum = new HashMap<>();
@@ -41,5 +43,9 @@ public class Model implements Serializable {
 		if (followed == null) {
 			followed = new HashSet<>();
 		}
+		if (artistTracksByName == null) {
+			artistTracksByName = new HashMap<>();
+		}
+
 	}
 }

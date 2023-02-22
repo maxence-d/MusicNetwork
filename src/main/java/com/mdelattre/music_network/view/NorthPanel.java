@@ -236,6 +236,7 @@ public class NorthPanel extends JPanel {
 			}
 		});
 
+		cbHideComplete_2.doClick();
 	}
 
 	public void clearTextField() {
