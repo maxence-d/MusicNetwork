@@ -97,6 +97,8 @@ public class SpotifyService {
 	}
 
 	public List<Artist> getArtists(final List<String> spIds) {
+		if (spIds.isEmpty())
+			return new ArrayList<Artist>();
 		try {
 			List<String> queue = new ArrayList<>(spIds);
 			List<Artist> artists = new ArrayList<>();

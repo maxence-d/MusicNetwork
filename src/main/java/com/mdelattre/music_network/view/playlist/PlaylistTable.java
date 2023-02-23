@@ -36,7 +36,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		setFillsViewportHeight(true);
 		setAutoCreateRowSorter(true);
 
-		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
+		getSelectionModel().setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
@@ -47,6 +47,8 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				} else if (getSelectedRowCount() == 1) {
 					pcs.firePropertyChange(Events.PLAYLIST_SELECTED, null,
 							playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				} else {
+
 				}
 			}
 		});
@@ -57,8 +59,10 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		completeMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.GET_PLAYLIST_TRACKS, null,
-						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				for (var row : getSelectedRows()) {
+					pcs.firePropertyChange(Events.GET_PLAYLIST_TRACKS, null,
+							playlistTableModel.getAt(convertRowIndexToModel(row)));
+				}
 			}
 		});
 		popupMenu.add(completeMenu);
@@ -67,8 +71,10 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		importMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.IMPORT_PLAYLIST, null,
-						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				for (var row : getSelectedRows()) {
+					pcs.firePropertyChange(Events.IMPORT_PLAYLIST, null,
+							playlistTableModel.getAt(convertRowIndexToModel(row)));
+				}
 			}
 		});
 		popupMenu.add(importMenu);
@@ -87,8 +93,10 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		refreshPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.REFRESH_PLAYLIST, null,
-						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				for (var row : getSelectedRows()) {
+					pcs.firePropertyChange(Events.REFRESH_PLAYLIST, null,
+							playlistTableModel.getAt(convertRowIndexToModel(row)));
+				}
 			}
 		});
 		popupMenu.add(refreshPlaylist);

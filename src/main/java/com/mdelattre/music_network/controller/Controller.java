@@ -19,10 +19,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -153,22 +151,27 @@ public class Controller implements PropertyChangeListener {
 			createArtistPlaylistFiltered((Artist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
 			Playlist playlist = (Playlist) evt.getNewValue();
-			// Add tracks without known tracks
-			Supplier<Stream<Track>> streamSupplier = () -> Arrays.stream(playlist.getTracks().getItems())
-					.map(track -> (Track) track.getTrack()).filter(track -> model.tracks.get(track.getId()) == null);
+
+			// Remove episodes
+			List<Track> actualTracks = getPlaylistTracks(playlist).stream().map(track -> (Track) track.getTrack())
+					.toList();
+
+			// Remove known
+			List<Track> validTracks = actualTracks.stream().filter(track -> model.tracks.get(track.getId()) == null)
+					.toList();
 
 			// Get artists IDs filtering out known artists
-			Stream<String> artistIds = streamSupplier.get().map(track -> track.getArtists())
-					.flatMap(artists -> Arrays.stream(artists))
-					.filter(artist -> model.artists.containsKey(artist.getId()) == false).map(artist -> artist.getId())
-					.distinct();
-
-			// Get artists from spotify and add placeholders
-			List<Artist> artists = sp.getArtists(artistIds.toList());
-			artists.forEach(artist -> addPlaceholderArtist(artist));
+			List<String> artistIds = validTracks.stream().map(track -> track.getArtists())
+					.flatMap(artists -> Arrays.stream(artists)).map(artist -> artist.getId()).distinct()
+					.filter(artistId -> model.artists.containsKey(artistId) == false).toList();
+			if (artistIds != null) {
+				// Get artists from spotify and add placeholders
+				List<Artist> artists = sp.getArtists(artistIds);
+				artists.forEach(artist -> addPlaceholderArtist(artist));
+			}
 
 			// Create TrackSimplifieds then add to model
-			List<TrackSimplified> tracks = createTrackSimplifiedFromTracks(streamSupplier.get().toList());
+			List<TrackSimplified> tracks = createTrackSimplifiedFromTracks(validTracks);
 
 			tracks.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
 			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
@@ -368,19 +371,28 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	private void refreshPlaylist(Playlist playlist) {
+		logger.info("Refreshing %s", playlist.getId());
 		if (model.playlists.containsKey(playlist.getId()) == false) {
 			logger.severe("refreshPlaylist called with unknown playlist");
 			return;
 		}
-		var tracks = sp.getPlaylistItems(playlist.getId());
-		model.playlistTracks.get(playlist).clear();
+		var tracks = sp.getPlaylistItems(playlist.getId()).stream().filter(track -> track.getTrack() instanceof Track)
+				.toList();
 		model.playlistTracks.put(playlist, tracks);
 		pcs.firePropertyChange(Events.UPDATED_PLAYLIST, null, playlist);
 	}
 
 	private void importPlaylist(Playlist playlist) {
-		List<Track> tracks = model.playlistTracks.get(playlist).stream().map(pTrack -> (Track) pTrack.getTrack())
-				.toList();
+		List<Track> tracks = model.playlistTracks.get(playlist).stream().map(pTrack -> {
+			try {
+				return (Track) pTrack.getTrack();
+			} catch (Exception e) {
+				return null;
+			}
+		}).toList();
+		tracks = new ArrayList<>(tracks);
+		while (tracks.remove(null)) {
+		}
 		List<TrackSimplified> trackSimplifieds = createTrackSimplifiedFromTracks(tracks);
 		trackSimplifieds.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
 
@@ -535,7 +547,7 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	public Tags getTagForTrack(TrackSimplified track) {
-		if (model.tags.get(track) == null) {
+		if ((track == null) || (model.tags.get(track) == null)) {
 			model.tags.put(track, Tags.NEW);
 		}
 		return model.tags.get(track);
