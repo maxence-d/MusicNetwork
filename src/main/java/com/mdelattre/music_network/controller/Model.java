@@ -33,6 +33,7 @@ public class Model implements Serializable {
 	protected Map<Artist, HashSet<Artist>> similarFrom = new HashMap<>();
 
 	protected Set<Artist> nonLoadedArtists = new HashSet<>();
+	protected Set<Artist> ignoredArtists = new HashSet<>();
 	protected Set<Artist> followed = new HashSet<>();
 
 	private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -45,6 +46,9 @@ public class Model implements Serializable {
 		}
 		if (artistTracksByName == null) {
 			artistTracksByName = new HashMap<>();
+		}
+		if (ignoredArtists == null) {
+			ignoredArtists = new HashSet<>();
 		}
 
 	}

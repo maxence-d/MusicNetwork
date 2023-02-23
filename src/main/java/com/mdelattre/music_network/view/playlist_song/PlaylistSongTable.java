@@ -1,9 +1,14 @@
 package com.mdelattre.music_network.view.playlist_song;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeSupport;
 
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JSeparator;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
@@ -12,6 +17,8 @@ import javax.swing.event.ListSelectionListener;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
+
+import se.michaelthelin.spotify.model_objects.specification.Track;
 
 public class PlaylistSongTable extends JTable {
 
@@ -22,7 +29,7 @@ public class PlaylistSongTable extends JTable {
 		playlistSongTableModel = new PlaylistSongsViewModel();
 		setModel(playlistSongTableModel);
 		setFillsViewportHeight(true);
-
+		setAutoCreateRowSorter(true);
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
 			@Override
@@ -48,6 +55,23 @@ public class PlaylistSongTable extends JTable {
 				}
 			}
 		});
+
+		final JPopupMenu popupMenu = new JPopupMenu();
+
+		JMenuItem ignoreMenu = new JMenuItem("Ignore Artist");
+		ignoreMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				for (var row : getSelectedRows()) {
+					Track track = (Track) playlistSongTableModel.getAt(convertRowIndexToModel(row)).getTrack();
+					pcs.firePropertyChange(Events.IGNORE_ARTIST, null, track.getArtists()[0]);
+				}
+			}
+		});
+		popupMenu.add(ignoreMenu);
+
+		popupMenu.add(new JSeparator());
+		setComponentPopupMenu(popupMenu);
 
 	}
 }

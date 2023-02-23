@@ -93,6 +93,8 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 		} else if (evt.getPropertyName() == Events.PLAYLIST_CHANGED) {
 			if (playlist == (Playlist) evt.getNewValue())
 				fireTableDataChanged();
+		} else if (evt.getPropertyName() == Events.ARTIST_CHANGED) {
+			fireTableDataChanged();
 		}
 	}
 

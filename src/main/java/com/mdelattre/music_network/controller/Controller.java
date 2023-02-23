@@ -39,6 +39,7 @@ import se.michaelthelin.spotify.enums.AlbumType;
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
@@ -70,15 +71,7 @@ public class Controller implements PropertyChangeListener {
 		loadModel();
 		model.followed = new HashSet<>(sp.getFollowed());
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
-		/*
-		 * for (Artist artist : model.artists.values()) { Set<String> trackNames =
-		 * model.artistTracksByName.get(artist); if (trackNames == null) {
-		 * model.artistTracksByName.put(artist, new HashSet<String>()); trackNames =
-		 * model.artistTracksByName.get(artist); } List<TrackSimplified> tracks =
-		 * getArtistTracks(artist); for (var track : tracks) { if
-		 * (trackNames.add(track.getName()) == false) { model.tags.put(track,
-		 * Tags.KNOW); logger.info("Track %s duplicate", track.getName()); } } }
-		 */
+
 	}
 
 	@SuppressWarnings("unchecked")
@@ -209,8 +202,15 @@ public class Controller implements PropertyChangeListener {
 			refreshPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.IMPORT_PLAYLIST) {
 			importPlaylist((Playlist) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.IGNORE_ARTIST) {
+			ignoreArtist(model.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
 		}
 
+	}
+
+	private void ignoreArtist(Artist artist) {
+		model.ignoredArtists.add(artist);
+		pcs.firePropertyChange(Events.ARTIST_CHANGED, null, artist);
 	}
 
 	private List<TrackSimplified> getArtistTracks(Artist artist) {
@@ -547,8 +547,17 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	public Tags getTagForTrack(TrackSimplified track) {
-		if ((track == null) || (model.tags.get(track) == null)) {
+		if (track == null) {
+			return Tags.NA;
+		} else if (model.tags.get(track) == null) {
 			model.tags.put(track, Tags.NEW);
+		} else if (model.tags.get(track) == Tags.NEW) {
+			boolean hasIgnored = Arrays.stream(track.getArtists())
+					.filter(artist -> model.ignoredArtists.contains(model.artists.get(artist.getId())) == false)
+					.toList().isEmpty() == true;
+			if (hasIgnored) {
+				model.tags.put(track, Tags.IGNORED);
+			}
 		}
 		return model.tags.get(track);
 	}
