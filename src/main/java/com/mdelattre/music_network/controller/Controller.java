@@ -197,7 +197,9 @@ public class Controller implements PropertyChangeListener {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			removeDuplicateByIds(playlist);
 			removeDuplicateByName(playlist);
+			removeDisliked(playlist);
 			refreshPlaylist(playlist);
+			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
 			refreshPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.IMPORT_PLAYLIST) {
@@ -238,6 +240,23 @@ public class Controller implements PropertyChangeListener {
 		});
 		toRemove = new ArrayList<PlaylistTrack>(tracks);
 		toRemove.removeAll(uniqueTracks.values());
+		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+	}
+
+	private void removeDisliked(Playlist playlist) {
+		List<PlaylistTrack> tracks;
+		List<PlaylistTrack> toRemove;
+
+		// Remove duplicates via name (within playlist)
+		Map<String, PlaylistTrack> keepTracks = new TreeMap<>();
+		tracks = sp.getPlaylistItems(playlist.getId());
+		tracks.forEach(track -> {
+			if (getTagForTrack(model.tracks.get(track.getTrack().getId())) != Tags.IGNORED) {
+				keepTracks.put(track.getTrack().getName(), track);
+			}
+		});
+		toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(keepTracks.values());
 		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
 	}
 

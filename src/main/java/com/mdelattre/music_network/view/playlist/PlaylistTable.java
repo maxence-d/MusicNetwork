@@ -79,7 +79,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(importMenu);
 
-		JMenuItem cleanPlaylist = new JMenuItem("Remove duplicates");
+		JMenuItem cleanPlaylist = new JMenuItem("Clean playlist");
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
