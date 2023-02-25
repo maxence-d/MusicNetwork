@@ -3,6 +3,7 @@ package com.mdelattre.music_network.controller;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -344,14 +345,14 @@ public class SpotifyService {
 		return null;
 	}
 
-	public boolean createPlaylist(String name, List<TrackSimplified> tracks) {
-		if (tracks.isEmpty()) {
-			logger.info("Skipped creating empty playlist %s", name);
-			return false;
-		}
+	public Playlist createPlaylist(String name, List<TrackSimplified> tracks) {
 		try {
 			var user = spotifyApi.getCurrentUsersProfile().build().execute();
 			var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();
+			if (tracks.isEmpty()) {
+				logger.info("Created empty playlist %s", name);
+				return playlist;
+			}
 
 			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
 			logger.info("Adding %d songs", uris.size());
@@ -369,19 +370,19 @@ public class SpotifyService {
 			// logger.info(json);
 			spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
 			// return Arrays.asList(request.execute());
+			return playlist;
 		} catch (Exception e) {
 			logger.severe("SpotifyService: error at createPlaylist with parameter %s", name);
 			logger.exception(e);
-			return false;
+			return null;
 		} catch (AssertionError e) {
 			logger.severe("SpotifyService: error at createPlaylist with parameter %s", name);
 			logger.exception(e);
-			return false;
+			return null;
 		}
-		return true;
 	}
 
-	public void removeItemsFromPlaylist(String playlistId, List<PlaylistTrack> tracks) {
+	public void removeItemsFromPlaylist(String playlistId, Collection<PlaylistTrack> tracks) {
 		List<PlaylistTrack> tracksBuffer = new ArrayList<>(tracks);
 		try {
 			while (tracksBuffer.size() > 0) {
@@ -407,7 +408,7 @@ public class SpotifyService {
 		}
 	}
 
-	public void addItemsToPlaylist(String playlistId, List<PlaylistTrack> tracks) {
+	public void addItemsToPlaylist(String playlistId, Collection<PlaylistTrack> tracks) {
 		List<PlaylistTrack> tracksBuffer = new ArrayList<>(tracks);
 		try {
 			while (tracksBuffer.size() > 0) {

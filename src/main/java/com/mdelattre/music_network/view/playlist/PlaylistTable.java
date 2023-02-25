@@ -100,6 +100,19 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			}
 		});
 		popupMenu.add(refreshPlaylist);
+
+		JMenuItem mergePlaylists = new JMenuItem("Merge & Create");
+		mergePlaylists.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				ArrayList<Playlist> playlists = new ArrayList<Playlist>();
+				for (var row : getSelectedRows()) {
+					playlists.add(playlistTableModel.getAt(convertRowIndexToModel(row)));
+				}
+				pcs.firePropertyChange(Events.MERGE_PLAYLISTS, null, playlists);
+			}
+		});
+		popupMenu.add(mergePlaylists);
 		popupMenu.add(new JSeparator());
 		setComponentPopupMenu(popupMenu);
 		setFilters();

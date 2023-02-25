@@ -136,10 +136,9 @@ public class Controller implements PropertyChangeListener {
 			Artist artist = (Artist) evt.getNewValue();
 			List<TrackSimplified> tracks = getArtistTracks(artist);
 			Collections.reverse(tracks);
-			boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
-			if (success)
+			var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
+			if (playlist != null)
 				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
-
 		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST_FILTERED) {
 			createArtistPlaylistFiltered((Artist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
@@ -194,20 +193,84 @@ public class Controller implements PropertyChangeListener {
 			playlists.forEach(playlist -> addPlaylist(playlist));
 			driver.close();
 		} else if (evt.getPropertyName() == Events.CLEAN_PLAYLIST) {
-			Playlist playlist = (Playlist) evt.getNewValue();
-			removeDuplicateByIds(playlist);
-			removeDuplicateByName(playlist);
-			removeDisliked(playlist);
-			refreshPlaylist(playlist);
-			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+			cleanPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
 			refreshPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.IMPORT_PLAYLIST) {
 			importPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.IGNORE_ARTIST) {
 			ignoreArtist(model.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
+		} else if (evt.getPropertyName() == Events.MERGE_PLAYLISTS) {
+			mergePlaylists((List<Playlist>) evt.getNewValue());
 		}
 
+	}
+
+	private void mergePlaylists(List<Playlist> playlists) {
+		Playlist target = sp.createPlaylist("mn_merge_" + playlists.get(0).getName(), new ArrayList<>());
+		playlists.forEach(playlist -> {
+			sp.addItemsToPlaylist(target.getId(), new ArrayList<>(getPlaylistTracks(playlist)));
+		});
+		addPlaylist(target.getId());
+	}
+
+	private void cleanPlaylist(Playlist playlist) {
+
+		Set<PlaylistTrack> toRemove = new HashSet<PlaylistTrack>();
+
+		toRemove.addAll(removeDuplicateByIds(playlist));
+		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+		sp.addItemsToPlaylist(playlist.getId(), toRemove);
+		toRemove.clear();
+
+		toRemove.addAll(removeDuplicateByName(playlist));
+		toRemove.addAll(keepTagged(playlist, Tags.NEW));
+		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
+
+		refreshPlaylist(playlist);
+		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+	}
+
+	private List<PlaylistTrack> removeDuplicateByName(Playlist playlist) {
+		// Remove duplicates via name (within playlist)
+		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
+		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
+		tracks.forEach(track -> {
+			if (uniqueTracks.containsKey(track.getTrack().getName()) == false) {
+				uniqueTracks.put(track.getTrack().getName(), track);
+			}
+		});
+		List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(uniqueTracks.values());
+		return toRemove;
+	}
+
+	private List<PlaylistTrack> removeDuplicateByIds(Playlist playlist) {
+		// Find duplicates via ID
+		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
+		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
+		tracks.forEach(track -> {
+			if (uniqueTracks.containsKey(track.getTrack().getId()) == false) {
+				uniqueTracks.put(track.getTrack().getId(), track);
+			}
+		});
+		List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(uniqueTracks.values());
+		return toRemove;
+	}
+
+	private List<PlaylistTrack> keepTagged(Playlist playlist, Tags tag) {
+		// Remove duplicates via name (within playlist)
+		Map<String, PlaylistTrack> keepTracks = new TreeMap<>();
+		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
+		tracks.forEach(track -> {
+			if (getTagForTrack(model.tracks.get(track.getTrack().getId())) == tag) {
+				keepTracks.put(track.getTrack().getName(), track);
+			}
+		});
+		ArrayList<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
+		toRemove.removeAll(keepTracks.values());
+		return toRemove;
 	}
 
 	private void ignoreArtist(Artist artist) {
@@ -224,55 +287,6 @@ public class Controller implements PropertyChangeListener {
 			return tracks;
 		}
 		return new ArrayList<TrackSimplified>();
-	}
-
-	private void removeDuplicateByName(Playlist playlist) {
-		List<PlaylistTrack> tracks;
-		List<PlaylistTrack> toRemove;
-
-		// Remove duplicates via name (within playlist)
-		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
-		tracks = sp.getPlaylistItems(playlist.getId());
-		tracks.forEach(track -> {
-			if (uniqueTracks.containsKey(track.getTrack().getName()) == false) {
-				uniqueTracks.put(track.getTrack().getName(), track);
-			}
-		});
-		toRemove = new ArrayList<PlaylistTrack>(tracks);
-		toRemove.removeAll(uniqueTracks.values());
-		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
-	}
-
-	private void removeDisliked(Playlist playlist) {
-		List<PlaylistTrack> tracks;
-		List<PlaylistTrack> toRemove;
-
-		// Remove duplicates via name (within playlist)
-		Map<String, PlaylistTrack> keepTracks = new TreeMap<>();
-		tracks = sp.getPlaylistItems(playlist.getId());
-		tracks.forEach(track -> {
-			if (getTagForTrack(model.tracks.get(track.getTrack().getId())) != Tags.IGNORED) {
-				keepTracks.put(track.getTrack().getName(), track);
-			}
-		});
-		toRemove = new ArrayList<PlaylistTrack>(tracks);
-		toRemove.removeAll(keepTracks.values());
-		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
-	}
-
-	private void removeDuplicateByIds(Playlist playlist) {
-		// Find duplicates via ID
-		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
-		Map<String, PlaylistTrack> uniqueTracks = new TreeMap<>();
-		tracks.forEach(track -> {
-			if (uniqueTracks.containsKey(track.getTrack().getId()) == false) {
-				uniqueTracks.put(track.getTrack().getId(), track);
-			}
-		});
-		List<PlaylistTrack> toRemove = new ArrayList<PlaylistTrack>(tracks);
-		toRemove.removeAll(uniqueTracks.values());
-		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
-		sp.addItemsToPlaylist(playlist.getId(), toRemove);
 	}
 
 	private List<TrackSimplified> createTrackSimplifiedFromTracks(List<Track> tracks) {
@@ -329,8 +343,8 @@ public class Controller implements PropertyChangeListener {
 		logger.info("Reducing to %d tracks (%d known tracks)", allowedTracks.size(), known.size());
 
 		Collections.reverse(allowedTracks);
-		boolean success = sp.createPlaylist(String.format("mn_%s", artist.getName()), allowedTracks);
-		if (success) {
+		var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), allowedTracks);
+		if (playlist != null) {
 			allTracks.forEach(track -> model.tags.put(track, Tags.KNOW));
 		}
 
@@ -416,8 +430,8 @@ public class Controller implements PropertyChangeListener {
 		trackSimplifieds.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
 
 		ArrayList<TrackSimplified> finalTracks = filterTracks(trackSimplifieds);
-		boolean success = sp.createPlaylist(String.format("mn_%s", playlist.getName()), finalTracks);
-		if (success) {
+		var newPlaylist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), finalTracks);
+		if (newPlaylist != null) {
 			trackSimplifieds.forEach(track -> model.tags.put(track, Tags.KNOW));
 		}
 		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
@@ -671,7 +685,9 @@ public class Controller implements PropertyChangeListener {
 	public String getPlaylistCompletion(Playlist playlist) {
 		int listened = 0;
 		int total = 0;
-
+		if (model.playlistTracks.get(playlist) == null) {
+			return "N/A";
+		}
 		for (PlaylistTrack playlistTrack : model.playlistTracks.get(playlist)) {
 			TrackSimplified trackSimplified = model.tracks.getOrDefault(playlistTrack.getTrack().getId(), null);
 			if ((trackSimplified != null) && (getTagForTrack(trackSimplified) != Tags.NEW)) {

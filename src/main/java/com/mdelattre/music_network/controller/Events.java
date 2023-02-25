@@ -53,4 +53,5 @@ public class Events {
 	public static final String IMPORT_PLAYLIST = "IMPORT_PLAYLIST";
 	public static final String CB_PLAYLIST_HIDE_COMPLETE = "CB_PLAYLIST_HIDE_COMPLETE";
 	public static final String IGNORE_ARTIST = "IGNORE_ARTIST";
+	public static final String MERGE_PLAYLISTS = "MERGE_PLAYLISTS";
 }
