@@ -86,6 +86,11 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 			Playlist playlist = (Playlist) evt.getNewValue();
 			var rowIndex = playlists.indexOf(playlist);
 			fireTableRowsUpdated(rowIndex, rowIndex);
+		} else if (evt.getPropertyName() == Events.PLAYLIST_CHANGED) {
+			Playlist playlist = (Playlist) evt.getNewValue();
+			var rowIndex = playlists.indexOf(playlist);
+			fireTableRowsUpdated(rowIndex, rowIndex);
+			fireTableDataChanged();
 		}
 	}
 

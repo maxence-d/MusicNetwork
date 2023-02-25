@@ -55,8 +55,8 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem completeMenu = new JMenuItem("Get tracks");
-		completeMenu.addActionListener(new ActionListener() {
+		JMenuItem getTracks = new JMenuItem("Get tracks");
+		getTracks.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
@@ -65,7 +65,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				}
 			}
 		});
-		popupMenu.add(completeMenu);
+		popupMenu.add(getTracks);
 
 		JMenuItem importMenu = new JMenuItem("Import playlist");
 		importMenu.addActionListener(new ActionListener() {
@@ -114,6 +114,20 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(mergePlaylists);
 		popupMenu.add(new JSeparator());
+
+		JMenuItem completeMenu = new JMenuItem("Mark as completed");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int[] rows = getSelectedRows();
+				for (int row : rows) {
+					pcs.firePropertyChange(Events.PLAYLIST_COMPLETED, null,
+							playlistTableModel.getAt(convertRowIndexToModel(row)));
+				}
+			}
+		});
+		popupMenu.add(completeMenu);
+
 		setComponentPopupMenu(popupMenu);
 		setFilters();
 		pcs.addPropertyChangeListener(this);
@@ -148,6 +162,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			hideComplete = (boolean) evt.getNewValue();
 			playlistTableModel.fireTableDataChanged();
 		}
+
 	}
 
 }

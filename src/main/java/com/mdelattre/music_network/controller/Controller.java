@@ -202,8 +202,16 @@ public class Controller implements PropertyChangeListener {
 			ignoreArtist(model.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
 		} else if (evt.getPropertyName() == Events.MERGE_PLAYLISTS) {
 			mergePlaylists((List<Playlist>) evt.getNewValue());
+		} else if (evt.getPropertyName() == Events.PLAYLIST_COMPLETED) {
+			completePlaylists((Playlist) evt.getNewValue());
 		}
 
+	}
+
+	private void completePlaylists(Playlist playlist) {
+		getPlaylistTracks(playlist)
+				.forEach(track -> model.tags.put(model.tracks.get(track.getTrack().getId()), Tags.KNOW));
+		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 	}
 
 	private void mergePlaylists(List<Playlist> playlists) {
