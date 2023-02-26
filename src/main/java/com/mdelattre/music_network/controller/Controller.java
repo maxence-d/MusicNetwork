@@ -726,4 +726,22 @@ public class Controller implements PropertyChangeListener {
 		return model.followed.contains(artist);
 	}
 
+	@SuppressWarnings("unchecked")
+	public Set<Artist> getArtistsForItems(Collection<? extends Object> items) {
+		List<Artist> artists = items.stream().map(item -> {
+			if (item instanceof Track) {
+				return Arrays.asList(((Track) item).getArtists());
+			} else if (item instanceof TrackSimplified) {
+				return Arrays.asList(((TrackSimplified) item).getArtists());
+			} else if (item instanceof Artist) {
+				return Arrays.asList(new Artist[] { (Artist) item });
+			} else if (item instanceof Album) {
+				return Arrays.asList(((Album) item).getArtists());
+			} else {
+				return new ArrayList<>();
+			}
+		}).flatMap(item -> ((List<Artist>) item).stream()).toList();
+		return new HashSet<Artist>(artists);
+	}
+
 }

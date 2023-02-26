@@ -7,7 +7,9 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -16,16 +18,21 @@ import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
 import javax.swing.table.TableRowSorter;
 
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
+import madeutils.MadeLogger;
+import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class ArtistTable extends JTable implements PropertyChangeListener {
 
+	MadeLogger logger = MadeUtils.getLogger();
 	private ArtistsViewModel artistTableModel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private boolean hideUnknown;
@@ -115,6 +122,30 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 		setComponentPopupMenu(popupMenu);
 
+		popupMenu.addPopupMenuListener(new PopupMenuListener() {
+
+			@Override
+			public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
+
+				List<Integer> rows = Arrays.stream(getSelectedRows()).boxed().toList();
+				List<Artist> items = rows.stream().map(row -> artistTableModel.getAt(convertRowIndexToModel(row)))
+						.toList();
+				Set<Artist> artists = MainWindow.controller().getArtistsForItems(items);
+				artists.forEach(a -> logger.info(a.getName()));
+			}
+
+			@Override
+			public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
+				// TODO Auto-generated method stub
+
+			}
+
+			@Override
+			public void popupMenuCanceled(PopupMenuEvent e) {
+				// TODO Auto-generated method stub
+
+			}
+		});
 		setFilters();
 		pcs.addPropertyChangeListener(this);
 	}
