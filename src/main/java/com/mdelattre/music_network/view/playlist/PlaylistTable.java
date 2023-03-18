@@ -79,7 +79,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(getTracks);
 
-		JMenuItem importMenu = new JMenuItem("Import playlist");
+		JMenuItem importMenu = new JMenuItem("Import playlist to user (with filter)");
 		importMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {

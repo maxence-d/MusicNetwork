@@ -445,6 +445,7 @@ public class Controller implements PropertyChangeListener {
 		if (newPlaylist != null) {
 			trackSimplifieds.forEach(track -> model.tags.put(track, Tags.KNOW));
 		}
+		addPlaylist(newPlaylist.getId());
 		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 	}
 
