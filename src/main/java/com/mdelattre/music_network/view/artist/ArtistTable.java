@@ -160,7 +160,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getArtistCompletion(artist).equals("100%"))
+				if (MainWindow.controller().getCompletion(artist).completed)
 					return false;
 				else
 					return true;
@@ -174,7 +174,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getArtistCompletion(artist).equals("Artist not loaded"))
+				if (MainWindow.controller().getCompletion(artist).total == 0)
 					return false;
 				else
 					return true;

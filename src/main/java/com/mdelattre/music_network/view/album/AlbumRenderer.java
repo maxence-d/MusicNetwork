@@ -84,7 +84,7 @@ public class AlbumRenderer extends JPanel implements TableCellRenderer {
 		Album album = (Album) value;
 
 		name.setText(album.getName());
-		completion.setText(MainWindow.controller().getAlbumCompletion(album));
+		completion.setText(MainWindow.controller().getCompletion(album).toString());
 
 		URL url = getUrl(album);
 

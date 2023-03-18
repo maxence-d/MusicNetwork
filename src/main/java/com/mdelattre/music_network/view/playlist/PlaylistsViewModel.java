@@ -18,7 +18,7 @@ import se.michaelthelin.spotify.model_objects.specification.Playlist;
 public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Playlist> playlists = new ArrayList<>();
-	private String[] columnNames = { "Id", "Name", "Songs", "Completion" };
+	private String[] columnNames = { "Id", "Owner", "Name", "Songs", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private Controller controller;
 
@@ -59,11 +59,13 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		case 0:
 			return playlist.getId();
 		case 1:
-			return playlist.getName();
+			return playlist.getOwner().getDisplayName();
 		case 2:
-			return controller.getPlaylistTracks(playlist).size();
+			return playlist.getName();
 		case 3:
-			return controller.getPlaylistCompletion(playlist);
+			return controller.getPlaylistTracks(playlist).size();
+		case 4:
+			return controller.getCompletion(playlist).toString();
 		}
 		return null;
 	}

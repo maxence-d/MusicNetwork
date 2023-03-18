@@ -53,7 +53,7 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 		case 0:
 			return artist.getName();
 		case 1:
-			return controller.getArtistCompletion(artist);
+			return controller.getCompletion(artist).toString();
 		}
 		return null;
 	}

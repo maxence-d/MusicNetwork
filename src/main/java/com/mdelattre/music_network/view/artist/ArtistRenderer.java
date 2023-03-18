@@ -95,7 +95,7 @@ public class ArtistRenderer extends JPanel implements TableCellRenderer {
 		Artist artist = (Artist) value;
 
 		name.setText(artist.getName());
-		completion.setText(MainWindow.controller().getArtistCompletion(artist));
+		completion.setText(MainWindow.controller().getCompletion(artist).toString());
 		if (MainWindow.controller().isFollowed(artist)) {
 			followed.setText(Consts.FullHeart);
 		} else {

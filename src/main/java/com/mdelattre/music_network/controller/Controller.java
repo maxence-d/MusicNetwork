@@ -31,11 +31,12 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
-import com.mdelattre.music_network.view.MainWindow;
 
+import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.enums.AlbumType;
+import se.michaelthelin.spotify.model_objects.AbstractModelObject;
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
@@ -69,6 +70,8 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
+		CompletionUtils.setModel(model);
+		TagUtils.setModel(model);
 		model.followed = new HashSet<>(sp.getFollowed());
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 
@@ -587,53 +590,6 @@ public class Controller implements PropertyChangeListener {
 		return new ArrayList<Playlist>(model.playlists.values());
 	}
 
-	public Tags getTagForTrack(TrackSimplified track) {
-		if (track == null) {
-			return Tags.NA;
-		} else if (model.tags.get(track) == null) {
-			model.tags.put(track, Tags.NEW);
-		} else if (model.tags.get(track) == Tags.NEW) {
-			boolean hasIgnored = Arrays.stream(track.getArtists())
-					.filter(artist -> model.ignoredArtists.contains(model.artists.get(artist.getId())) == false)
-					.toList().isEmpty() == true;
-			if (hasIgnored) {
-				model.tags.put(track, Tags.IGNORED);
-			}
-		}
-		return model.tags.get(track);
-	}
-
-	public void rotateTag(TrackSimplified track, boolean direction) {
-		Tags tag = getTagForTrack(track);
-		switch (tag) {
-		case NEW:
-			if (direction)
-				model.tags.put(track, Tags.KNOW);
-			else
-				model.tags.put(track, Tags.DISLIKE);
-			break;
-		case KNOW:
-			if (direction)
-				model.tags.put(track, Tags.LIKE);
-			else
-				model.tags.put(track, Tags.NEW);
-			break;
-		case LIKE:
-			if (direction)
-				model.tags.put(track, Tags.DISLIKE);
-			else
-				model.tags.put(track, Tags.KNOW);
-			break;
-		case DISLIKE:
-			if (direction)
-				model.tags.put(track, Tags.NEW);
-			else
-				model.tags.put(track, Tags.LIKE);
-			break;
-		}
-		pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
-	}
-
 	public Set<Album> getAlbumsForArtist(Artist artist) {
 		return model.albumsByArtist.getOrDefault(artist, new HashSet<Album>());
 	}
@@ -654,60 +610,23 @@ public class Controller implements PropertyChangeListener {
 		return model.similarFrom.getOrDefault(artist, new HashSet<Artist>());
 	}
 
-	public String getAlbumCompletion(Album album) {
-		int listened = 0;
-		int total = album.getTracks().getItems().length;
-		if (total == 0)
-			return "N/A";
-
-		for (TrackSimplified track : album.getTracks().getItems()) {
-			if (MainWindow.controller().getTagForTrack(track) != Tags.NEW) {
-				listened += 1;
-			}
-		}
-		return String.format("%d%%", 100 * listened / total);
+	public Completion getCompletion(AbstractModelObject item) {
+		if (item instanceof Playlist)
+			return CompletionUtils.getPlaylistCompletion((Playlist) item);
+		if (item instanceof Artist)
+			return CompletionUtils.getArtistCompletion((Artist) item);
+		if (item instanceof Album)
+			return CompletionUtils.getAlbumCompletion((Album) item);
+		throw new MadeException("getCompletion called with unsupported type");
 	}
 
-	public String getArtistCompletion(Artist artist) {
-
-		int listened = 0;
-		int total = 0;
-		if (model.nonLoadedArtists.contains(artist)) {
-			return "Artist not loaded";
-		}
-		for (Album album : MainWindow.controller().getAlbumsForArtist(artist)) {
-			for (TrackSimplified track : album.getTracks().getItems()) {
-				if (getTagForTrack(track) != Tags.NEW) {
-					listened += 1;
-				}
-				total += 1;
-			}
-		}
-
-		if (total == 0)
-			return "N/A";
-
-		return String.format("%d%%", 100 * listened / total);
+	public Tags getTagForTrack(TrackSimplified track) {
+		return TagUtils.getTagForTrack(track);
 	}
 
-	public String getPlaylistCompletion(Playlist playlist) {
-		int listened = 0;
-		int total = 0;
-		if (model.playlistTracks.get(playlist) == null) {
-			return "N/A";
-		}
-		for (PlaylistTrack playlistTrack : model.playlistTracks.get(playlist)) {
-			TrackSimplified trackSimplified = model.tracks.getOrDefault(playlistTrack.getTrack().getId(), null);
-			if ((trackSimplified != null) && (getTagForTrack(trackSimplified) != Tags.NEW)) {
-				listened += 1;
-			}
-			total += 1;
-		}
-
-		if (total == 0)
-			return "N/A";
-
-		return String.format("%d%%", 100 * listened / total);
+	public void rotateTag(TrackSimplified track, boolean direction) {
+		TagUtils.rotateTag(track, direction);
+		pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
 	}
 
 	public Album getAlbumForTrack(String id) {

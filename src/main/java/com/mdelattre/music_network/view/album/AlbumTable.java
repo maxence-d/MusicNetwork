@@ -102,7 +102,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Album album = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getAlbumCompletion(album).equals("100%"))
+				if (MainWindow.controller().getCompletion(album).completed)
 					return false;
 				else
 					return true;
@@ -116,7 +116,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Album album = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getAlbumCompletion(album).equals("Artist not loaded"))
+				if (MainWindow.controller().getCompletion(album).total == 0)
 					return false;
 				else
 					return true;
