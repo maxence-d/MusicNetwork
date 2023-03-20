@@ -5,7 +5,8 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * Simple utility class to be able to log parameterized strings without explicit call of String.format, and also with implicit newline
+ * Simple utility class to be able to log parameterized strings without explicit
+ * call of String.format, and also with implicit newline
  * 
  * @author uidt2932
  *
@@ -52,6 +53,18 @@ public class MadeLogger {
 
 	public void info(String s, Object... args) {
 		logger.info(String.format(s + "\n", args));
+	}
+
+	public void fine(String s) {
+		logger.fine(s + "\n");
+	}
+
+	public void fine(Object o) {
+		logger.fine(o.toString() + "\n");
+	}
+
+	public void fine(String s, Object... args) {
+		logger.fine(String.format(s + "\n", args));
 	}
 
 	public void warning(String s) {
@@ -140,4 +153,5 @@ public class MadeLogger {
 		else
 			logger.info("No exception thrown during execution.");
 	}
+
 }
