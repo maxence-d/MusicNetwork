@@ -50,16 +50,15 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 public class Controller implements PropertyChangeListener {
 
 	static MadeLogger logger = MadeUtils.getLogger();
-	private Model model;
+	private static Model model;
 	private SpotifyService sp;
 	private String pathCss;
 	private String pathDb;
 	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
-	public Controller(Model model) {
+	public Controller() {
 		pcs.addPropertyChangeListener(this);
-		this.model = model;
 	}
 
 	public void init() {
@@ -662,6 +661,10 @@ public class Controller implements PropertyChangeListener {
 			}
 		}).flatMap(item -> ((List<Artist>) item).stream()).toList();
 		return new HashSet<Artist>(artists);
+	}
+
+	public static Model getModel() {
+		return model;
 	}
 
 }
