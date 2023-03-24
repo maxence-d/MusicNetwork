@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.model;
 
+import java.util.Objects;
+
 import com.j256.ormlite.field.DatabaseField;
 
 public abstract class SpotifyItem {
@@ -15,6 +17,31 @@ public abstract class SpotifyItem {
 		super();
 		Id = id;
 		Name = name;
+	}
+
+	public String getId() {
+		return Id;
+	}
+
+	public String getName() {
+		return Name;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(Id);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		SpotifyItem other = (SpotifyItem) obj;
+		return Objects.equals(Id, other.Id);
 	}
 
 }
