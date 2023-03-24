@@ -1,18 +1,21 @@
 package com.mdelattre.music_network.controller;
 
+import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Sanitizers.cleanArtistUserInput;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
+import com.mdelattre.music_network.controller.events.ArtistRefreshedEvent;
 import com.mdelattre.music_network.controller.events.Event;
+import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
 
 public class Controller implements PropertyChangeListener {
 
@@ -42,9 +45,12 @@ public class Controller implements PropertyChangeListener {
 
 	private void createAndLoadArtist(String userInput) {
 		String artistId = cleanArtistUserInput(userInput);
-		Artist spArtist = sp.getArtist(artistId);
-		// model.getArtistDao().createIfNotExists(new
-		// com.mdelattre.music_network.model.Artist(artistId, artistId));
+		try {
+			Artist artist = model.getArtistDao().createIfNotExists(toArtist(sp.getArtist(artistId)));
+			pcs.firePropertyChange("", null, new ArtistRefreshedEvent(artist));
+		} catch (SQLException e) {
+			logger.exception(e);
+		}
 	}
 
 }
