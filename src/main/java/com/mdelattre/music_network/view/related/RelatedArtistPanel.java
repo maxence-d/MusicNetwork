@@ -11,8 +11,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.legacy.LegacyEvents;
 
 public class RelatedArtistPanel extends JPanel {
 	private JTable table_1;

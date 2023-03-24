@@ -9,9 +9,9 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.legacy.LegacyController;
+import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;

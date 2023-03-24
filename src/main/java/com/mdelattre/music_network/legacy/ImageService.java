@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

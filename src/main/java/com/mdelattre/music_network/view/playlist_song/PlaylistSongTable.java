@@ -14,9 +14,9 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
+import com.mdelattre.music_network.legacy.LegacyEvents;
 
 import se.michaelthelin.spotify.model_objects.specification.Track;
 

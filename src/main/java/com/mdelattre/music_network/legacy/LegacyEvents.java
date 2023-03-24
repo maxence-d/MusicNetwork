@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
 
 public class LegacyEvents {
 

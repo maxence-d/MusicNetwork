@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import com.mdelattre.music_network.controller.Tags;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Artist;

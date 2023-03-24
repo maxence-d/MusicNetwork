@@ -17,8 +17,8 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
 
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
@@ -33,10 +33,8 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 	public AlbumTable() {
 		albumTableModel = new AlbumsViewModel();
 
-		setDefaultRenderer(Album.class, new AlbumRenderer());
 		setModel(albumTableModel);
 		setAutoCreateRowSorter(true);
-		setRowHeight(160);
 		setFillsViewportHeight(true);
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);

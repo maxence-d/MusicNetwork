@@ -18,9 +18,9 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
+import com.mdelattre.music_network.legacy.LegacyEvents;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;

@@ -11,8 +11,8 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
-import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.legacy.LegacyController;
 
 import madeutils.MadeGlobalExceptionHandler;
 import madeutils.MadeLogger;

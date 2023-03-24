@@ -1,4 +1,7 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
+
+import com.mdelattre.music_network.controller.Completion;
+import com.mdelattre.music_network.controller.Tags;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.Artist;

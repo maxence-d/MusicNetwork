@@ -1,6 +1,8 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
 
 import java.util.Arrays;
+
+import com.mdelattre.music_network.controller.Tags;
 
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 

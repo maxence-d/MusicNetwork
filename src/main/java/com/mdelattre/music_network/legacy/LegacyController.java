@@ -1,4 +1,4 @@
-package com.mdelattre.music_network.controller;
+package com.mdelattre.music_network.legacy;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -30,6 +30,11 @@ import org.jsoup.select.Elements;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
+import com.mdelattre.music_network.controller.Completion;
+import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.Security;
+import com.mdelattre.music_network.controller.SpotifyService;
+import com.mdelattre.music_network.controller.Tags;
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 import com.mdelattre.music_network.model.Model;
 
