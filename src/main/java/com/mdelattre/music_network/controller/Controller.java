@@ -31,6 +31,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
+import com.mdelattre.music_network.model.Model;
 
 import madeutils.MadeException;
 import madeutils.MadeLogger;
@@ -50,14 +51,16 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 public class Controller implements PropertyChangeListener {
 
 	static MadeLogger logger = MadeUtils.getLogger();
-	private static Model model;
+	private static LegacyModel legacyModel;
 	private SpotifyService sp;
 	private String pathCss;
 	private String pathDb;
 	Preferences prefs = Preferences.userRoot().node(this.getClass().getName());
 	private PropertyChangeSupport pcs = Pcs.pcs();
+	private Model model;
 
-	public Controller() {
+	public Controller(Model model) {
+		this.model = model;
 		pcs.addPropertyChangeListener(this);
 	}
 
@@ -69,9 +72,9 @@ public class Controller implements PropertyChangeListener {
 		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
 		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
 		loadModel();
-		CompletionUtils.setModel(model);
-		TagUtils.setModel(model);
-		model.followed = new HashSet<>(sp.getFollowed());
+		CompletionUtils.setModel(legacyModel);
+		TagUtils.setModel(legacyModel);
+		legacyModel.followed = new HashSet<>(sp.getFollowed());
 		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
 
 	}
@@ -97,13 +100,13 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
 			prefs.put("pathCss", pathCss);
-			this.writeModel(model);
+			this.writeModel(legacyModel);
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_CSS) {
 			this.pathCss = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
 			this.pathDb = (String) evt.getNewValue();
 		} else if (evt.getPropertyName() == Events.SAVE_DB) {
-			this.writeModel(model);
+			this.writeModel(legacyModel);
 		} else if (evt.getPropertyName() == Events.LOAD_DB) {
 			this.loadModel();
 			pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
@@ -126,13 +129,13 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.ALBUM_COMPLETED) {
 			Album album = (Album) evt.getNewValue();
 			for (TrackSimplified track : album.getTracks().getItems()) {
-				model.tags.put(track, Tags.KNOW);
+				legacyModel.tags.put(track, Tags.KNOW);
 				pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
 			}
 		} else if (evt.getPropertyName() == Events.ARTIST_GET_TOP_TRACKS) {
 			List<Track> tracks = sp.getTopTracks((Artist) evt.getNewValue());
 			List<TrackSimplified> simpleTracks = tracks.stream()
-					.map(track -> model.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
+					.map(track -> legacyModel.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
 			pcs.firePropertyChange(Events.TRACKLIST_SET, null, simpleTracks);
 		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST) {
 			Artist artist = (Artist) evt.getNewValue();
@@ -140,7 +143,7 @@ public class Controller implements PropertyChangeListener {
 			Collections.reverse(tracks);
 			var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 			if (playlist != null)
-				tracks.stream().forEach(track -> model.tags.put(track, Tags.KNOW));
+				tracks.stream().forEach(track -> legacyModel.tags.put(track, Tags.KNOW));
 		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST_FILTERED) {
 			createArtistPlaylistFiltered((Artist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
@@ -151,13 +154,13 @@ public class Controller implements PropertyChangeListener {
 					.toList();
 
 			// Remove known
-			List<Track> validTracks = actualTracks.stream().filter(track -> model.tracks.get(track.getId()) == null)
-					.toList();
+			List<Track> validTracks = actualTracks.stream()
+					.filter(track -> legacyModel.tracks.get(track.getId()) == null).toList();
 
 			// Get artists IDs filtering out known artists
 			List<String> artistIds = validTracks.stream().map(track -> track.getArtists())
 					.flatMap(artists -> Arrays.stream(artists)).map(artist -> artist.getId()).distinct()
-					.filter(artistId -> model.artists.containsKey(artistId) == false).toList();
+					.filter(artistId -> legacyModel.artists.containsKey(artistId) == false).toList();
 			if (artistIds != null) {
 				// Get artists from spotify and add placeholders
 				List<Artist> artists = sp.getArtists(artistIds);
@@ -167,7 +170,7 @@ public class Controller implements PropertyChangeListener {
 			// Create TrackSimplifieds then add to model
 			List<TrackSimplified> tracks = createTrackSimplifiedFromTracks(validTracks);
 
-			tracks.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
+			tracks.forEach(track -> legacyModel.tracks.putIfAbsent(track.getId(), track));
 			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 
 		} else if (evt.getPropertyName() == Events.EXTRACT_PLAYLISTS) {
@@ -201,7 +204,7 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == Events.IMPORT_PLAYLIST) {
 			importPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.IGNORE_ARTIST) {
-			ignoreArtist(model.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
+			ignoreArtist(legacyModel.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
 		} else if (evt.getPropertyName() == Events.MERGE_PLAYLISTS) {
 			mergePlaylists((List<Playlist>) evt.getNewValue());
 		} else if (evt.getPropertyName() == Events.PLAYLIST_COMPLETED) {
@@ -212,7 +215,7 @@ public class Controller implements PropertyChangeListener {
 
 	private void completePlaylists(Playlist playlist) {
 		getPlaylistTracks(playlist)
-				.forEach(track -> model.tags.put(model.tracks.get(track.getTrack().getId()), Tags.KNOW));
+				.forEach(track -> legacyModel.tags.put(legacyModel.tracks.get(track.getTrack().getId()), Tags.KNOW));
 		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
 	}
 
@@ -274,7 +277,7 @@ public class Controller implements PropertyChangeListener {
 		Map<String, PlaylistTrack> keepTracks = new TreeMap<>();
 		List<PlaylistTrack> tracks = sp.getPlaylistItems(playlist.getId());
 		tracks.forEach(track -> {
-			if (getTagForTrack(model.tracks.get(track.getTrack().getId())) == tag) {
+			if (getTagForTrack(legacyModel.tracks.get(track.getTrack().getId())) == tag) {
 				keepTracks.put(track.getTrack().getName(), track);
 			}
 		});
@@ -284,14 +287,14 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	private void ignoreArtist(Artist artist) {
-		model.ignoredArtists.add(artist);
+		legacyModel.ignoredArtists.add(artist);
 		pcs.firePropertyChange(Events.ARTIST_CHANGED, null, artist);
 	}
 
 	private List<TrackSimplified> getArtistTracks(Artist artist) {
-		var albums = model.albumsByArtist.get(artist);
+		var albums = legacyModel.albumsByArtist.get(artist);
 		if (albums != null) {
-			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> model.tracksByAlbum.get(album))
+			List<HashSet<TrackSimplified>> trackss = albums.stream().map(album -> legacyModel.tracksByAlbum.get(album))
 					.collect(Collectors.toList());
 			List<TrackSimplified> tracks = trackss.stream().flatMap(HashSet::stream).collect(Collectors.toList());
 			return tracks;
@@ -309,16 +312,16 @@ public class Controller implements PropertyChangeListener {
 
 	private void createArtistPlaylistFiltered(Artist artist) {
 
-		List<TrackSimplified> allTracks = model.albumsByArtist.get(artist).stream()
-				.map(album -> model.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
+		List<TrackSimplified> allTracks = legacyModel.albumsByArtist.get(artist).stream()
+				.map(album -> legacyModel.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
-		List<TrackSimplified> albumTracks = model.albumsByArtist.get(artist).stream()
-				.filter(album -> album.getAlbumType() == AlbumType.ALBUM).map(album -> model.tracksByAlbum.get(album))
-				.flatMap(HashSet::stream).toList();
+		List<TrackSimplified> albumTracks = legacyModel.albumsByArtist.get(artist).stream()
+				.filter(album -> album.getAlbumType() == AlbumType.ALBUM)
+				.map(album -> legacyModel.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
-		List<TrackSimplified> compilTracks = model.albumsByArtist.get(artist).stream()
-				.filter(album -> album.getAlbumType() != AlbumType.ALBUM).map(album -> model.tracksByAlbum.get(album))
-				.flatMap(HashSet::stream).toList();
+		List<TrackSimplified> compilTracks = legacyModel.albumsByArtist.get(artist).stream()
+				.filter(album -> album.getAlbumType() != AlbumType.ALBUM)
+				.map(album -> legacyModel.tracksByAlbum.get(album)).flatMap(HashSet::stream).toList();
 
 		var allowedTracks = new ArrayList<TrackSimplified>();
 		var names = new HashSet<String>();
@@ -355,7 +358,7 @@ public class Controller implements PropertyChangeListener {
 		Collections.reverse(allowedTracks);
 		var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), allowedTracks);
 		if (playlist != null) {
-			allTracks.forEach(track -> model.tags.put(track, Tags.KNOW));
+			allTracks.forEach(track -> legacyModel.tags.put(track, Tags.KNOW));
 		}
 
 	}
@@ -371,9 +374,9 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	private void addArtist(String spId) {
-		Artist artist = model.artists.getOrDefault(spId, null);
+		Artist artist = legacyModel.artists.getOrDefault(spId, null);
 		if (artist != null) {
-			if (model.nonLoadedArtists.contains(artist)) {
+			if (legacyModel.nonLoadedArtists.contains(artist)) {
 				loadArtistDiscography(artist);
 				pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
 			} else {
@@ -387,9 +390,9 @@ public class Controller implements PropertyChangeListener {
 				logger.severe("Couldn't get artist %s", spId);
 				return;
 			}
-			model.artists.put(spId, artist);
-			model.similarTo.putIfAbsent(artist, new HashSet<>());
-			model.similarFrom.putIfAbsent(artist, new HashSet<>());
+			legacyModel.artists.put(spId, artist);
+			legacyModel.similarTo.putIfAbsent(artist, new HashSet<>());
+			legacyModel.similarFrom.putIfAbsent(artist, new HashSet<>());
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 			loadArtistDiscography(artist);
 			pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
@@ -397,16 +400,16 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	private void addPlaylist(String spId) {
-		Playlist playlist = model.playlists.getOrDefault(spId, null);
+		Playlist playlist = legacyModel.playlists.getOrDefault(spId, null);
 		if (playlist == null) {
 			playlist = sp.getPlaylist(spId);
 			if (playlist == null) {
 				logger.severe("Couldn't get playlist %s", spId);
 				return;
 			}
-			model.playlists.put(spId, playlist);
+			legacyModel.playlists.put(spId, playlist);
 			var tracks = sp.getPlaylistItems(spId);
-			model.playlistTracks.put(playlist, tracks);
+			legacyModel.playlistTracks.put(playlist, tracks);
 			pcs.firePropertyChange(Events.NEW_PLAYLIST, null, playlist);
 		} else {
 			logger.info("Playlist %s already in model.", playlist.getId());
@@ -415,18 +418,18 @@ public class Controller implements PropertyChangeListener {
 
 	private void refreshPlaylist(Playlist playlist) {
 		logger.info("Refreshing %s", playlist.getId());
-		if (model.playlists.containsKey(playlist.getId()) == false) {
+		if (legacyModel.playlists.containsKey(playlist.getId()) == false) {
 			logger.severe("refreshPlaylist called with unknown playlist");
 			return;
 		}
 		var tracks = sp.getPlaylistItems(playlist.getId()).stream().filter(track -> track.getTrack() instanceof Track)
 				.toList();
-		model.playlistTracks.put(playlist, tracks);
+		legacyModel.playlistTracks.put(playlist, tracks);
 		pcs.firePropertyChange(Events.UPDATED_PLAYLIST, null, playlist);
 	}
 
 	private void importPlaylist(Playlist playlist) {
-		List<Track> tracks = model.playlistTracks.get(playlist).stream().map(pTrack -> {
+		List<Track> tracks = legacyModel.playlistTracks.get(playlist).stream().map(pTrack -> {
 			try {
 				return (Track) pTrack.getTrack();
 			} catch (Exception e) {
@@ -437,12 +440,12 @@ public class Controller implements PropertyChangeListener {
 		while (tracks.remove(null)) {
 		}
 		List<TrackSimplified> trackSimplifieds = createTrackSimplifiedFromTracks(tracks);
-		trackSimplifieds.forEach(track -> model.tracks.putIfAbsent(track.getId(), track));
+		trackSimplifieds.forEach(track -> legacyModel.tracks.putIfAbsent(track.getId(), track));
 
 		ArrayList<TrackSimplified> finalTracks = filterTracks(trackSimplifieds);
 		var newPlaylist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), finalTracks);
 		if (newPlaylist != null) {
-			trackSimplifieds.forEach(track -> model.tags.put(track, Tags.KNOW));
+			trackSimplifieds.forEach(track -> legacyModel.tags.put(track, Tags.KNOW));
 		}
 		addPlaylist(newPlaylist.getId());
 		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
@@ -487,19 +490,19 @@ public class Controller implements PropertyChangeListener {
 		try {
 			if (Files.exists(Paths.get(pathDb)) == false) {
 				logger.info("Path does not exists: %s, creating new database...", pathDb);
-				model = new Model();
+				legacyModel = new LegacyModel();
 			} else {
 				FileInputStream fileInputStream = new FileInputStream(pathDb);
 				GZIPInputStream gz = new GZIPInputStream(fileInputStream);
 				ObjectInputStream objectInputStream = new ObjectInputStream(gz);
-				model = (Model) objectInputStream.readObject();
-				if (model == null) {
+				legacyModel = (LegacyModel) objectInputStream.readObject();
+				if (legacyModel == null) {
 					logger.severe("Couldn't read database at path %s", pathDb);
 				}
 				objectInputStream.close();
 			}
 
-			logger.debug("Loaded %d artists", model.artists.size());
+			logger.debug("Loaded %d artists", legacyModel.artists.size());
 		} catch (Exception e) {
 			logger.severe("Couldn't read database at path %s", pathDb);
 			logger.exception(e);
@@ -508,8 +511,8 @@ public class Controller implements PropertyChangeListener {
 
 	public void loadArtistDiscography(Artist artist) {
 		logger.debug("Getting albums for %s", artist.getName());
-		model.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
-		model.artistTracksByName.putIfAbsent(artist, new HashSet<String>());
+		legacyModel.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
+		legacyModel.artistTracksByName.putIfAbsent(artist, new HashSet<String>());
 		// List all albumSimplified
 		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
 		Paging<AlbumSimplified> albumPaging = sp.getSimplifiedAlbums(artist.getId());
@@ -525,89 +528,89 @@ public class Controller implements PropertyChangeListener {
 		// Get albums
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
 			Album album = sp.getAlbum(albumSimplified.getId());
-			model.albums.putIfAbsent(album.getId(), album);
-			model.albumsByArtist.get(artist).add(album);
+			legacyModel.albums.putIfAbsent(album.getId(), album);
+			legacyModel.albumsByArtist.get(artist).add(album);
 		}
 
 		// Get tracks
-		for (Album album : model.albums.values()) {
+		for (Album album : legacyModel.albums.values()) {
 			// Add tracks to album
-			if (model.tracksByAlbum.containsKey(album) == false) {
-				model.tracksByAlbum.put(album, new HashSet<TrackSimplified>());
-				model.tracksByAlbum.get(album).addAll(Arrays.asList(album.getTracks().getItems()));
+			if (legacyModel.tracksByAlbum.containsKey(album) == false) {
+				legacyModel.tracksByAlbum.put(album, new HashSet<TrackSimplified>());
+				legacyModel.tracksByAlbum.get(album).addAll(Arrays.asList(album.getTracks().getItems()));
 			}
 			// Add to reverse lookup map
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
-				model.trackToAlbum.putIfAbsent(track, album);
+				legacyModel.trackToAlbum.putIfAbsent(track, album);
 			}
 			// Add to track map
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
-				model.tracks.putIfAbsent(track.getId(), track);
+				legacyModel.tracks.putIfAbsent(track.getId(), track);
 			}
 			// Check name duplicates
-			Set<String> trackNames = model.artistTracksByName.get(artist);
+			Set<String> trackNames = legacyModel.artistTracksByName.get(artist);
 			for (var track : Arrays.asList(album.getTracks().getItems())) {
 				if (trackNames.add(track.getName()) == false) {
-					model.tags.put(track, Tags.KNOW);
+					legacyModel.tags.put(track, Tags.KNOW);
 					logger.info("Track %s duplicate", track.getName());
 				}
 			}
 
 		}
 		// Set as loaded
-		model.nonLoadedArtists.remove(artist);
+		legacyModel.nonLoadedArtists.remove(artist);
 		// Get similar artists
 		List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId());
 		for (Artist relatedArtist : relatedArtists) {
-			if (model.artists.containsKey(relatedArtist.getId()) == false) {
+			if (legacyModel.artists.containsKey(relatedArtist.getId()) == false) {
 				addPlaceholderArtist(relatedArtist);
-				model.artists.put(relatedArtist.getId(), relatedArtist);
+				legacyModel.artists.put(relatedArtist.getId(), relatedArtist);
 
 			}
-			model.similarTo.get(artist).add(relatedArtist);
-			model.similarFrom.get(relatedArtist).add(artist);
+			legacyModel.similarTo.get(artist).add(relatedArtist);
+			legacyModel.similarFrom.get(relatedArtist).add(artist);
 		}
 		pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
 	}
 
 	private void addPlaceholderArtist(Artist artist) {
-		if (model.artists.containsKey(artist.getId()) == true) {
+		if (legacyModel.artists.containsKey(artist.getId()) == true) {
 			logger.severe("Trying to add %s as placeholder but it already exists", artist.getName());
 		} else {
-			model.nonLoadedArtists.add(artist);
-			model.artists.put(artist.getId(), artist);
-			model.similarTo.putIfAbsent(artist, new HashSet<>());
-			model.similarFrom.putIfAbsent(artist, new HashSet<>());
+			legacyModel.nonLoadedArtists.add(artist);
+			legacyModel.artists.put(artist.getId(), artist);
+			legacyModel.similarTo.putIfAbsent(artist, new HashSet<>());
+			legacyModel.similarFrom.putIfAbsent(artist, new HashSet<>());
 			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
 		}
 	}
 
 	public List<Artist> getArtists() {
-		return new ArrayList<Artist>(model.artists.values());
+		return new ArrayList<Artist>(legacyModel.artists.values());
 	}
 
 	public List<Playlist> getPlaylists() {
-		return new ArrayList<Playlist>(model.playlists.values());
+		return new ArrayList<Playlist>(legacyModel.playlists.values());
 	}
 
 	public Set<Album> getAlbumsForArtist(Artist artist) {
-		return model.albumsByArtist.getOrDefault(artist, new HashSet<Album>());
+		return legacyModel.albumsByArtist.getOrDefault(artist, new HashSet<Album>());
 	}
 
 	public Album getAlbumForTrack(TrackSimplified track) {
-		return model.trackToAlbum.get(track);
+		return legacyModel.trackToAlbum.get(track);
 	}
 
 	public Album getAlbumFromSimplified(AlbumSimplified albumSimplified) {
-		return model.albums.get(albumSimplified.getId());
+		return legacyModel.albums.get(albumSimplified.getId());
 	}
 
 	public Set<Artist> getSimilarTo(Artist artist) {
-		return model.similarTo.getOrDefault(artist, new HashSet<Artist>());
+		return legacyModel.similarTo.getOrDefault(artist, new HashSet<Artist>());
 	}
 
 	public Set<Artist> getSimilarFrom(Artist artist) {
-		return model.similarFrom.getOrDefault(artist, new HashSet<Artist>());
+		return legacyModel.similarFrom.getOrDefault(artist, new HashSet<Artist>());
 	}
 
 	public Completion getCompletion(AbstractModelObject item) {
@@ -630,19 +633,19 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	public Album getAlbumForTrack(String id) {
-		return model.trackToAlbum.getOrDefault(getTrack(id), null);
+		return legacyModel.trackToAlbum.getOrDefault(getTrack(id), null);
 	}
 
 	public TrackSimplified getTrack(String id) {
-		return model.tracks.get(id);
+		return legacyModel.tracks.get(id);
 	}
 
 	public Collection<? extends PlaylistTrack> getPlaylistTracks(Playlist playlist) {
-		return model.playlistTracks.getOrDefault(playlist, new ArrayList<>());
+		return legacyModel.playlistTracks.getOrDefault(playlist, new ArrayList<>());
 	}
 
 	public boolean isFollowed(Artist artist) {
-		return model.followed.contains(artist);
+		return legacyModel.followed.contains(artist);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -663,8 +666,8 @@ public class Controller implements PropertyChangeListener {
 		return new HashSet<Artist>(artists);
 	}
 
-	public static Model getModel() {
-		return model;
+	public static LegacyModel getModel() {
+		return legacyModel;
 	}
 
 }

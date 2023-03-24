@@ -8,9 +8,9 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class CompletionUtils {
 
-	private static Model model = null;
+	private static LegacyModel model = null;
 
-	public static void setModel(Model model) {
+	public static void setModel(LegacyModel model) {
 		CompletionUtils.model = model;
 	}
 

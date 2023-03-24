@@ -14,7 +14,7 @@ import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
-public class Model implements Serializable {
+public class LegacyModel implements Serializable {
 	private static final long serialVersionUID = -1019275841635158970L;
 	protected Map<String, Artist> artists = new HashMap<>();
 	protected Map<String, Album> albums = new HashMap<>();

@@ -79,7 +79,8 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
 			this.playlists = MainWindow.controller().getPlaylists();
-			fireTableRowsInserted(0, getRowCount() - 1);
+			if (getRowCount() > 0)
+				fireTableRowsInserted(0, getRowCount() - 1);
 		} else if (evt.getPropertyName() == Events.NEW_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			this.playlists.add(playlist);
