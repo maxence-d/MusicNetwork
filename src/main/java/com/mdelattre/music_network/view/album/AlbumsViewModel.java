@@ -9,7 +9,7 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -71,13 +71,13 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == Events.TRACK_CHANGED) {
+		} else if (evt.getPropertyName() == LegacyEvents.TRACK_CHANGED) {
 			TrackSimplified track = (TrackSimplified) evt.getNewValue();
 			int row = albums.indexOf(controller.getAlbumForTrack(track));
 			fireTableRowsUpdated(row, row);
-		} else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
 			Artist artist = (Artist) evt.getNewValue();
 			albums = new ArrayList<Album>(controller.getAlbumsForArtist(artist));
 			fireTableDataChanged();

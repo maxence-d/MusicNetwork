@@ -14,7 +14,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.PlayPlaylistTrack;
 
@@ -45,7 +45,7 @@ public class PlaylistSongTable extends JTable {
 				int col = columnAtPoint(mouseEvent.getPoint());
 				if (mouseEvent.getClickCount() == 2 && row != -1) {
 					int index = convertRowIndexToModel(row);
-					pcs.firePropertyChange(Events.PLAY_PLAYLIST_TRACK, null, new PlayPlaylistTrack(
+					pcs.firePropertyChange(LegacyEvents.PLAY_PLAYLIST_TRACK, null, new PlayPlaylistTrack(
 							playlistSongTableModel.getAt(index), playlistSongTableModel.getPlaylist()));
 				}
 				// Single-click on Tag
@@ -64,7 +64,7 @@ public class PlaylistSongTable extends JTable {
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
 					Track track = (Track) playlistSongTableModel.getAt(convertRowIndexToModel(row)).getTrack();
-					pcs.firePropertyChange(Events.IGNORE_ARTIST, null, track.getArtists()[0]);
+					pcs.firePropertyChange(LegacyEvents.IGNORE_ARTIST, null, track.getArtists()[0]);
 				}
 			}
 		});

@@ -9,7 +9,7 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -76,20 +76,20 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
 			this.playlists = MainWindow.controller().getPlaylists();
 			if (getRowCount() > 0)
 				fireTableRowsInserted(0, getRowCount() - 1);
-		} else if (evt.getPropertyName() == Events.NEW_PLAYLIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.NEW_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			this.playlists.add(playlist);
 			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-		} else if (evt.getPropertyName() == Events.UPDATED_PLAYLIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.UPDATED_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			var rowIndex = playlists.indexOf(playlist);
 			fireTableRowsUpdated(rowIndex, rowIndex);
-		} else if (evt.getPropertyName() == Events.PLAYLIST_CHANGED) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_CHANGED) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			var rowIndex = playlists.indexOf(playlist);
 			fireTableRowsUpdated(rowIndex, rowIndex);

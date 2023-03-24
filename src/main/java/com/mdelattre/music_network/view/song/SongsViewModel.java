@@ -10,7 +10,7 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -75,24 +75,24 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == Events.ALBUM_SELECTED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ALBUM_SELECTED) {
 			setAlbumSongs((Album) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.ALBUMS_SELECTED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ALBUMS_SELECTED) {
 			this.tracks.clear();
 			List<Album> albums = (ArrayList<Album>) (evt.getNewValue());
 			albums.stream().forEach(album -> addAlbum(album));
-		} else if (evt.getPropertyName() == Events.TRACK_CHANGED) {
+		} else if (evt.getPropertyName() == LegacyEvents.TRACK_CHANGED) {
 			int row = tracks.indexOf(evt.getNewValue());
 			if (row > -1)
 				fireTableCellUpdated(row, 2);
-		} else if (evt.getPropertyName() == Events.TRACKLIST_SET) {
+		} else if (evt.getPropertyName() == LegacyEvents.TRACKLIST_SET) {
 			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
 			this.tracks.clear();
 			this.tracks.addAll(tracks);
 			fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.ARTIST_SELECTED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
 			this.tracks.clear();
 			fireTableDataChanged();
 		}

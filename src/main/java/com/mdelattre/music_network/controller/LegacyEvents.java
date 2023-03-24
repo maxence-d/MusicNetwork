@@ -1,6 +1,6 @@
 package com.mdelattre.music_network.controller;
 
-public class Events {
+public class LegacyEvents {
 
 	// Search
 	public static final String ARTIST_ID_ENTERED = "ARTIST_ID_ENTERED";

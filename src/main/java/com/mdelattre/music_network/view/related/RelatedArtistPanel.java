@@ -11,7 +11,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 
 public class RelatedArtistPanel extends JPanel {
@@ -46,7 +46,7 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table.getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
+					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null,
 							((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)).getId());
 				}
 			}
@@ -63,7 +63,7 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table_1.getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
+					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null,
 							((SimilarFromModel) table_1.getModel()).getAt(table_1.convertRowIndexToModel(row)).getId());
 				}
 			}

@@ -13,7 +13,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -48,7 +48,7 @@ public class SongTable extends JTable {
 				// Double-click
 				else if (mouseEvent.getClickCount() == 2 && row != -1) {
 					int index = convertRowIndexToModel(row);
-					pcs.firePropertyChange(Events.PLAY_TRACK, null, songTableModel.getAt(index));
+					pcs.firePropertyChange(LegacyEvents.PLAY_TRACK, null, songTableModel.getAt(index));
 				}
 			}
 		});
@@ -69,7 +69,7 @@ public class SongTable extends JTable {
 					for (int row : rows) {
 						tracks.add((TrackSimplified) songTableModel.getValueAt(convertRowIndexToModel(row), -1));
 					}
-					pcs.firePropertyChange(Events.PLAY_TRACKS, null, tracks);
+					pcs.firePropertyChange(LegacyEvents.PLAY_TRACKS, null, tracks);
 				}
 			}
 

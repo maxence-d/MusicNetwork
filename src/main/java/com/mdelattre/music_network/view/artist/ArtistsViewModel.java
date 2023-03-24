@@ -8,7 +8,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -64,10 +64,10 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
 			this.artists = MainWindow.controller().getArtists();
 			fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.NEW_ARTIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.NEW_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			this.artists.add(artist);
 			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);

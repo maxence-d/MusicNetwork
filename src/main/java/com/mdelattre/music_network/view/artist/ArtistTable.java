@@ -22,7 +22,7 @@ import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 import javax.swing.table.TableRowSorter;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -50,12 +50,12 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRow() == -1) {
-					pcs.firePropertyChange(Events.ARTIST_SELECTED, null, null);
+					pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, null);
 					return;
 				}
 
 				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
-				pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
+				pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 			}
 		});
 		setDefaultRenderer(Artist.class, new ArtistRenderer());
@@ -73,7 +73,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null,
+					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null,
 							artistTableModel.getAt(convertRowIndexToModel(row)).getId());
 				}
 			}
@@ -84,7 +84,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		getTopTracksMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.ARTIST_GET_TOP_TRACKS, null,
+				pcs.firePropertyChange(LegacyEvents.ARTIST_GET_TOP_TRACKS, null,
 						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
@@ -94,7 +94,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST, null,
+				pcs.firePropertyChange(LegacyEvents.CREATE_ARTIST_PLAYLIST, null,
 						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
@@ -104,7 +104,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		createPlaylistFiltered.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.CREATE_ARTIST_PLAYLIST_FILTERED, null,
+				pcs.firePropertyChange(LegacyEvents.CREATE_ARTIST_PLAYLIST_FILTERED, null,
 						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
@@ -114,7 +114,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		extractPlaylists.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.EXTRACT_PLAYLISTS, null,
+				pcs.firePropertyChange(LegacyEvents.EXTRACT_PLAYLISTS, null,
 						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
@@ -205,21 +205,21 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_UNKNOWN) {
+		if (evt.getPropertyName() == LegacyEvents.CB_ARTIST_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_COMPLETE) {
+		} else if (evt.getPropertyName() == LegacyEvents.CB_ARTIST_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.CB_FOLLOWED_ONLY) {
+		} else if (evt.getPropertyName() == LegacyEvents.CB_FOLLOWED_ONLY) {
 			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.SELECT_ARTIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.SELECT_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			int row = convertRowIndexToView(getModel().getIndexOf(artist));
 			setRowSelectionInterval(row, row);
 			scrollRectToVisible(new Rectangle(getCellRect(row, 0, true)));
-			pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
+			pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 		}
 	}
 

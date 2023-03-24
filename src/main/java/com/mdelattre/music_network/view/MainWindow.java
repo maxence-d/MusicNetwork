@@ -14,7 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 
 import madeutils.MadeGlobalExceptionHandler;
@@ -93,7 +93,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 			@Override
 			public void windowClosing(WindowEvent e) {
-				pcs.firePropertyChange(Events.APP_CLOSING, null, true);
+				pcs.firePropertyChange(LegacyEvents.APP_CLOSING, null, true);
 			}
 
 			@Override

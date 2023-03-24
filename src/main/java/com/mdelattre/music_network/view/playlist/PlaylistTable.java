@@ -21,7 +21,7 @@ import javax.swing.table.TableRowSorter;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -55,9 +55,9 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRowCount() == -1) {
-					pcs.firePropertyChange(Events.PLAYLIST_SELECTED, null, null);
+					pcs.firePropertyChange(LegacyEvents.PLAYLIST_SELECTED, null, null);
 				} else if (getSelectedRowCount() == 1) {
-					pcs.firePropertyChange(Events.PLAYLIST_SELECTED, null,
+					pcs.firePropertyChange(LegacyEvents.PLAYLIST_SELECTED, null,
 							playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				} else {
 
@@ -72,7 +72,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(Events.GET_PLAYLIST_TRACKS, null,
+					pcs.firePropertyChange(LegacyEvents.GET_PLAYLIST_TRACKS, null,
 							playlistTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
@@ -84,7 +84,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(Events.IMPORT_PLAYLIST, null,
+					pcs.firePropertyChange(LegacyEvents.IMPORT_PLAYLIST, null,
 							playlistTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
@@ -95,7 +95,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(Events.CLEAN_PLAYLIST, null,
+				pcs.firePropertyChange(LegacyEvents.CLEAN_PLAYLIST, null,
 						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
@@ -106,7 +106,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(Events.REFRESH_PLAYLIST, null,
+					pcs.firePropertyChange(LegacyEvents.REFRESH_PLAYLIST, null,
 							playlistTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
@@ -121,7 +121,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				for (var row : getSelectedRows()) {
 					playlists.add(playlistTableModel.getAt(convertRowIndexToModel(row)));
 				}
-				pcs.firePropertyChange(Events.MERGE_PLAYLISTS, null, playlists);
+				pcs.firePropertyChange(LegacyEvents.MERGE_PLAYLISTS, null, playlists);
 			}
 		});
 		popupMenu.add(mergePlaylists);
@@ -133,7 +133,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.PLAYLIST_COMPLETED, null,
+					pcs.firePropertyChange(LegacyEvents.PLAYLIST_COMPLETED, null,
 							playlistTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
@@ -170,7 +170,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CB_PLAYLIST_HIDE_COMPLETE) {
+		if (evt.getPropertyName() == LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			playlistTableModel.fireTableDataChanged();
 		}

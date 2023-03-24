@@ -69,20 +69,20 @@ public class LegacyController implements PropertyChangeListener {
 				Security.ACCESS_TOKEN);
 		pathCss = prefs.get("pathCss", "");
 		pathDb = prefs.get("pathDb", "");
-		pcs.firePropertyChange(Events.LOAD_PATH_CSS, false, pathCss);
-		pcs.firePropertyChange(Events.LOAD_PATH_DB, false, pathDb);
+		pcs.firePropertyChange(LegacyEvents.LOAD_PATH_CSS, false, pathCss);
+		pcs.firePropertyChange(LegacyEvents.LOAD_PATH_DB, false, pathDb);
 		loadModel();
 		CompletionUtils.setModel(legacyModel);
 		TagUtils.setModel(legacyModel);
 		legacyModel.followed = new HashSet<>(sp.getFollowed());
-		pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
+		pcs.firePropertyChange(LegacyEvents.CONTROLLER_INITIALIZED, false, this);
 
 	}
 
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.ARTIST_ID_ENTERED) {
+		if (evt.getPropertyName() == LegacyEvents.ARTIST_ID_ENTERED) {
 			try {
 				addArtist(getIdFromUserInput((String) evt.getNewValue()));
 			} catch (Exception e) {
@@ -90,63 +90,63 @@ public class LegacyController implements PropertyChangeListener {
 			}
 			return;
 		}
-		if (evt.getPropertyName() == Events.PLAYLIST_ID_ENTERED) {
+		if (evt.getPropertyName() == LegacyEvents.PLAYLIST_ID_ENTERED) {
 			try {
 				addPlaylist(getIdFromUserInput((String) evt.getNewValue()));
 			} catch (Exception e) {
 				logger.exception(e);
 			}
 			return;
-		} else if (evt.getPropertyName() == Events.APP_CLOSING) {
+		} else if (evt.getPropertyName() == LegacyEvents.APP_CLOSING) {
 			prefs.put("pathDb", pathDb);
 			prefs.put("pathCss", pathCss);
 			this.writeModel(legacyModel);
-		} else if (evt.getPropertyName() == Events.WRITE_PATH_CSS) {
+		} else if (evt.getPropertyName() == LegacyEvents.WRITE_PATH_CSS) {
 			this.pathCss = (String) evt.getNewValue();
-		} else if (evt.getPropertyName() == Events.WRITE_PATH_DB) {
+		} else if (evt.getPropertyName() == LegacyEvents.WRITE_PATH_DB) {
 			this.pathDb = (String) evt.getNewValue();
-		} else if (evt.getPropertyName() == Events.SAVE_DB) {
+		} else if (evt.getPropertyName() == LegacyEvents.SAVE_DB) {
 			this.writeModel(legacyModel);
-		} else if (evt.getPropertyName() == Events.LOAD_DB) {
+		} else if (evt.getPropertyName() == LegacyEvents.LOAD_DB) {
 			this.loadModel();
-			pcs.firePropertyChange(Events.CONTROLLER_INITIALIZED, false, this);
-		} else if (evt.getPropertyName() == Events.PLAY_ALBUM) {
+			pcs.firePropertyChange(LegacyEvents.CONTROLLER_INITIALIZED, false, this);
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_ALBUM) {
 			sp.playAlbum((Album) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.PLAY_ALBUMS) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_ALBUMS) {
 			sp.playAlbums((List<Album>) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.PLAY_TRACK) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_TRACK) {
 			sp.playTrack(((TrackSimplified) evt.getNewValue()).getUri());
-		} else if (evt.getPropertyName() == Events.PLAY_TRACKS) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_TRACKS) {
 			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
 			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
 			sp.playTracks(uris);
-		} else if (evt.getPropertyName() == Events.PLAY_PLAYLIST_TRACK) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_PLAYLIST_TRACK) {
 			sp.playTrack(((PlayPlaylistTrack) evt.getNewValue()).getTrack().getTrack().getUri());
-		} else if (evt.getPropertyName() == Events.PLAY_PLAYLIST_TRACKS) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAY_PLAYLIST_TRACKS) {
 			List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
 			List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
 			sp.playTracks(uris);
-		} else if (evt.getPropertyName() == Events.ALBUM_COMPLETED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ALBUM_COMPLETED) {
 			Album album = (Album) evt.getNewValue();
 			for (TrackSimplified track : album.getTracks().getItems()) {
 				legacyModel.tags.put(track, Tags.KNOW);
-				pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
+				pcs.firePropertyChange(LegacyEvents.TRACK_CHANGED, null, track);
 			}
-		} else if (evt.getPropertyName() == Events.ARTIST_GET_TOP_TRACKS) {
+		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_GET_TOP_TRACKS) {
 			List<Track> tracks = sp.getTopTracks((Artist) evt.getNewValue());
 			List<TrackSimplified> simpleTracks = tracks.stream()
 					.map(track -> legacyModel.tracks.getOrDefault(track.getId(), null)).collect(Collectors.toList());
-			pcs.firePropertyChange(Events.TRACKLIST_SET, null, simpleTracks);
-		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST) {
+			pcs.firePropertyChange(LegacyEvents.TRACKLIST_SET, null, simpleTracks);
+		} else if (evt.getPropertyName() == LegacyEvents.CREATE_ARTIST_PLAYLIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			List<TrackSimplified> tracks = getArtistTracks(artist);
 			Collections.reverse(tracks);
 			var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 			if (playlist != null)
 				tracks.stream().forEach(track -> legacyModel.tags.put(track, Tags.KNOW));
-		} else if (evt.getPropertyName() == Events.CREATE_ARTIST_PLAYLIST_FILTERED) {
+		} else if (evt.getPropertyName() == LegacyEvents.CREATE_ARTIST_PLAYLIST_FILTERED) {
 			createArtistPlaylistFiltered((Artist) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.GET_PLAYLIST_TRACKS) {
+		} else if (evt.getPropertyName() == LegacyEvents.GET_PLAYLIST_TRACKS) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 
 			// Remove episodes
@@ -171,9 +171,9 @@ public class LegacyController implements PropertyChangeListener {
 			List<TrackSimplified> tracks = createTrackSimplifiedFromTracks(validTracks);
 
 			tracks.forEach(track -> legacyModel.tracks.putIfAbsent(track.getId(), track));
-			pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+			pcs.firePropertyChange(LegacyEvents.PLAYLIST_CHANGED, null, playlist);
 
-		} else if (evt.getPropertyName() == Events.EXTRACT_PLAYLISTS) {
+		} else if (evt.getPropertyName() == LegacyEvents.EXTRACT_PLAYLISTS) {
 			Artist artist = (Artist) evt.getNewValue();
 
 			System.setProperty("webdriver.chrome.driver", "D:\\chromedriver.exe");
@@ -197,17 +197,17 @@ public class LegacyController implements PropertyChangeListener {
 			}).collect(Collectors.toSet());
 			playlists.forEach(playlist -> addPlaylist(playlist));
 			driver.close();
-		} else if (evt.getPropertyName() == Events.CLEAN_PLAYLIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.CLEAN_PLAYLIST) {
 			cleanPlaylist((Playlist) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.REFRESH_PLAYLIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.REFRESH_PLAYLIST) {
 			refreshPlaylist((Playlist) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.IMPORT_PLAYLIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.IMPORT_PLAYLIST) {
 			importPlaylist((Playlist) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.IGNORE_ARTIST) {
+		} else if (evt.getPropertyName() == LegacyEvents.IGNORE_ARTIST) {
 			ignoreArtist(legacyModel.artists.get(((ArtistSimplified) evt.getNewValue()).getId()));
-		} else if (evt.getPropertyName() == Events.MERGE_PLAYLISTS) {
+		} else if (evt.getPropertyName() == LegacyEvents.MERGE_PLAYLISTS) {
 			mergePlaylists((List<Playlist>) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.PLAYLIST_COMPLETED) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_COMPLETED) {
 			completePlaylists((Playlist) evt.getNewValue());
 		}
 
@@ -216,7 +216,7 @@ public class LegacyController implements PropertyChangeListener {
 	private void completePlaylists(Playlist playlist) {
 		getPlaylistTracks(playlist)
 				.forEach(track -> legacyModel.tags.put(legacyModel.tracks.get(track.getTrack().getId()), Tags.KNOW));
-		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+		pcs.firePropertyChange(LegacyEvents.PLAYLIST_CHANGED, null, playlist);
 	}
 
 	private void mergePlaylists(List<Playlist> playlists) {
@@ -241,7 +241,7 @@ public class LegacyController implements PropertyChangeListener {
 		sp.removeItemsFromPlaylist(playlist.getId(), toRemove);
 
 		refreshPlaylist(playlist);
-		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+		pcs.firePropertyChange(LegacyEvents.PLAYLIST_CHANGED, null, playlist);
 	}
 
 	private List<PlaylistTrack> removeDuplicateByName(Playlist playlist) {
@@ -288,7 +288,7 @@ public class LegacyController implements PropertyChangeListener {
 
 	private void ignoreArtist(Artist artist) {
 		legacyModel.ignoredArtists.add(artist);
-		pcs.firePropertyChange(Events.ARTIST_CHANGED, null, artist);
+		pcs.firePropertyChange(LegacyEvents.ARTIST_CHANGED, null, artist);
 	}
 
 	private List<TrackSimplified> getArtistTracks(Artist artist) {
@@ -378,7 +378,7 @@ public class LegacyController implements PropertyChangeListener {
 		if (artist != null) {
 			if (legacyModel.nonLoadedArtists.contains(artist)) {
 				loadArtistDiscography(artist);
-				pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
+				pcs.firePropertyChange(LegacyEvents.SELECT_ARTIST, null, artist);
 			} else {
 				logger.info("Artist %s already in the model (%s)", artist.getId(), artist.getName());
 				return;
@@ -393,9 +393,9 @@ public class LegacyController implements PropertyChangeListener {
 			legacyModel.artists.put(spId, artist);
 			legacyModel.similarTo.putIfAbsent(artist, new HashSet<>());
 			legacyModel.similarFrom.putIfAbsent(artist, new HashSet<>());
-			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
+			pcs.firePropertyChange(LegacyEvents.NEW_ARTIST, null, artist);
 			loadArtistDiscography(artist);
-			pcs.firePropertyChange(Events.SELECT_ARTIST, null, artist);
+			pcs.firePropertyChange(LegacyEvents.SELECT_ARTIST, null, artist);
 		}
 	}
 
@@ -410,7 +410,7 @@ public class LegacyController implements PropertyChangeListener {
 			legacyModel.playlists.put(spId, playlist);
 			var tracks = sp.getPlaylistItems(spId);
 			legacyModel.playlistTracks.put(playlist, tracks);
-			pcs.firePropertyChange(Events.NEW_PLAYLIST, null, playlist);
+			pcs.firePropertyChange(LegacyEvents.NEW_PLAYLIST, null, playlist);
 		} else {
 			logger.info("Playlist %s already in model.", playlist.getId());
 		}
@@ -425,7 +425,7 @@ public class LegacyController implements PropertyChangeListener {
 		var tracks = sp.getPlaylistItems(playlist.getId()).stream().filter(track -> track.getTrack() instanceof Track)
 				.toList();
 		legacyModel.playlistTracks.put(playlist, tracks);
-		pcs.firePropertyChange(Events.UPDATED_PLAYLIST, null, playlist);
+		pcs.firePropertyChange(LegacyEvents.UPDATED_PLAYLIST, null, playlist);
 	}
 
 	private void importPlaylist(Playlist playlist) {
@@ -448,7 +448,7 @@ public class LegacyController implements PropertyChangeListener {
 			trackSimplifieds.forEach(track -> legacyModel.tags.put(track, Tags.KNOW));
 		}
 		addPlaylist(newPlaylist.getId());
-		pcs.firePropertyChange(Events.PLAYLIST_CHANGED, null, playlist);
+		pcs.firePropertyChange(LegacyEvents.PLAYLIST_CHANGED, null, playlist);
 	}
 
 	private ArrayList<TrackSimplified> filterTracks(List<TrackSimplified> tracks) {
@@ -570,7 +570,7 @@ public class LegacyController implements PropertyChangeListener {
 			legacyModel.similarTo.get(artist).add(relatedArtist);
 			legacyModel.similarFrom.get(relatedArtist).add(artist);
 		}
-		pcs.firePropertyChange(Events.ARTIST_SELECTED, null, artist);
+		pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 	}
 
 	private void addPlaceholderArtist(Artist artist) {
@@ -581,7 +581,7 @@ public class LegacyController implements PropertyChangeListener {
 			legacyModel.artists.put(artist.getId(), artist);
 			legacyModel.similarTo.putIfAbsent(artist, new HashSet<>());
 			legacyModel.similarFrom.putIfAbsent(artist, new HashSet<>());
-			pcs.firePropertyChange(Events.NEW_ARTIST, null, artist);
+			pcs.firePropertyChange(LegacyEvents.NEW_ARTIST, null, artist);
 		}
 	}
 
@@ -629,7 +629,7 @@ public class LegacyController implements PropertyChangeListener {
 
 	public void rotateTag(TrackSimplified track, boolean direction) {
 		TagUtils.rotateTag(track, direction);
-		pcs.firePropertyChange(Events.TRACK_CHANGED, null, track);
+		pcs.firePropertyChange(LegacyEvents.TRACK_CHANGED, null, track);
 	}
 
 	public Album getAlbumForTrack(String id) {

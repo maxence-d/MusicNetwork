@@ -18,7 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 
 public class NorthPanel extends JPanel {
@@ -78,7 +78,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_ARTIST_HIDE_COMPLETE, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_ARTIST_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 
@@ -92,7 +92,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_ARTIST_HIDE_UNKNOWN, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_ARTIST_HIDE_UNKNOWN, null, cb.isSelected());
 			}
 		});
 
@@ -107,7 +107,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_FOLLOWED_ONLY, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_FOLLOWED_ONLY, null, cb.isSelected());
 			}
 		});
 		JLabel lblNewLabel_3 = new JLabel("Albums:");
@@ -127,7 +127,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_ALBUM_HIDE_COMPLETE, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 
@@ -141,7 +141,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_ALBUM_HIDE_UNKNOWN, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_UNKNOWN, null, cb.isSelected());
 			}
 		});
 
@@ -162,7 +162,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(Events.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 
@@ -220,7 +220,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange(Events.ARTIST_ID_ENTERED, null, textField.getText());
+					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null, textField.getText());
 					textField.setText("");
 				}
 			}
@@ -230,7 +230,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange(Events.PLAYLIST_ID_ENTERED, null, textField_1.getText());
+					pcs.firePropertyChange(LegacyEvents.PLAYLIST_ID_ENTERED, null, textField_1.getText());
 					textField_1.setText("");
 				}
 			}

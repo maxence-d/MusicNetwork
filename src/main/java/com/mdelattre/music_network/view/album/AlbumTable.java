@@ -17,7 +17,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
 
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -46,13 +46,13 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRowCount() == -1) {
-					pcs.firePropertyChange(Events.ALBUM_SELECTED, null, null);
+					pcs.firePropertyChange(LegacyEvents.ALBUM_SELECTED, null, null);
 				} else if (getSelectedRowCount() == 1) {
-					pcs.firePropertyChange(Events.ALBUM_SELECTED, null,
+					pcs.firePropertyChange(LegacyEvents.ALBUM_SELECTED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				} else {
 					ArrayList<Album> albums = getSelectedAlbums();
-					pcs.firePropertyChange(Events.ALBUMS_SELECTED, null, albums);
+					pcs.firePropertyChange(LegacyEvents.ALBUMS_SELECTED, null, albums);
 				}
 			}
 		});
@@ -65,7 +65,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(Events.ALBUM_COMPLETED, null,
+					pcs.firePropertyChange(LegacyEvents.ALBUM_COMPLETED, null,
 							albumTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
@@ -77,10 +77,10 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				if (getSelectedRowCount() == 1) {
-					pcs.firePropertyChange(Events.PLAY_ALBUM, null,
+					pcs.firePropertyChange(LegacyEvents.PLAY_ALBUM, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				} else {
-					pcs.firePropertyChange(Events.PLAY_ALBUMS, null, getSelectedAlbums());
+					pcs.firePropertyChange(LegacyEvents.PLAY_ALBUMS, null, getSelectedAlbums());
 				}
 			}
 		});
@@ -143,10 +143,10 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CB_ALBUM_HIDE_UNKNOWN) {
+		if (evt.getPropertyName() == LegacyEvents.CB_ALBUM_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			albumTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.CB_ALBUM_HIDE_COMPLETE) {
+		} else if (evt.getPropertyName() == LegacyEvents.CB_ALBUM_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			albumTableModel.fireTableDataChanged();
 		}

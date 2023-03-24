@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.Events;
+import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -86,14 +86,14 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CONTROLLER_INITIALIZED) {
+		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
 			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == Events.PLAYLIST_SELECTED) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_SELECTED) {
 			setPlaylist((Playlist) evt.getNewValue());
-		} else if (evt.getPropertyName() == Events.PLAYLIST_CHANGED) {
+		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_CHANGED) {
 			if (playlist == (Playlist) evt.getNewValue())
 				fireTableDataChanged();
-		} else if (evt.getPropertyName() == Events.ARTIST_CHANGED) {
+		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_CHANGED) {
 			fireTableDataChanged();
 		}
 	}
