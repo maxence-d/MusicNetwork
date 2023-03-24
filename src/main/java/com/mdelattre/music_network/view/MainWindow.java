@@ -13,7 +13,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 
@@ -23,13 +23,13 @@ import madeutils.MadeUtils;
 
 public class MainWindow extends JFrame implements PropertyChangeListener {
 	MadeLogger logger = MadeUtils.getLogger();
-	private static Controller controller;
+	private static LegacyController controller;
 	protected NorthPanel northPanel;
 	protected CenterPanel centerPanel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private PlaylistViewer playlistViewer;
 
-	public MainWindow(Controller controller) {
+	public MainWindow(LegacyController controller) {
 		pcs.addPropertyChangeListener(this);
 		MainWindow.controller = controller;
 
@@ -111,7 +111,7 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 
 	}
 
-	public static Controller controller() {
+	public static LegacyController controller() {
 		return MainWindow.controller;
 	}
 

@@ -9,7 +9,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
@@ -22,7 +22,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	private List<TrackSimplified> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name", "Tag", "Album", "Artists" };
 	protected PropertyChangeSupport pcs = Pcs.pcs();
-	private Controller controller;
+	private LegacyController controller;
 
 	public SongsViewModel() {
 		super();

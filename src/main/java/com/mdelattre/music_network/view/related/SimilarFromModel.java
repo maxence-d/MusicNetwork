@@ -8,7 +8,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
@@ -20,7 +20,7 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 	private List<Artist> artists = new ArrayList<>();
 	private String[] columnNames = { "Name", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private Controller controller;
+	private LegacyController controller;
 
 	public SimilarFromModel() {
 		super();

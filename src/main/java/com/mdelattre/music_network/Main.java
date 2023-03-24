@@ -5,7 +5,7 @@ import java.awt.Color;
 import javax.swing.JFrame;
 
 import com.formdev.flatlaf.FlatDarkLaf;
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -26,7 +26,7 @@ public class Main {
 		Model model = null;
 		try {
 			model = new Model("MusicNetwork", false);
-			Controller controller = new Controller(model);
+			LegacyController controller = new LegacyController(model);
 			MainWindow view = new MainWindow(controller);
 			controller.init();
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

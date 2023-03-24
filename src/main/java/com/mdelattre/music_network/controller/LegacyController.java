@@ -48,7 +48,7 @@ import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
-public class Controller implements PropertyChangeListener {
+public class LegacyController implements PropertyChangeListener {
 
 	static MadeLogger logger = MadeUtils.getLogger();
 	private static LegacyModel legacyModel;
@@ -59,7 +59,7 @@ public class Controller implements PropertyChangeListener {
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private Model model;
 
-	public Controller(Model model) {
+	public LegacyController(Model model) {
 		this.model = model;
 		pcs.addPropertyChangeListener(this);
 	}

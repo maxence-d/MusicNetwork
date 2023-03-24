@@ -8,7 +8,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
@@ -20,7 +20,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 	private List<Playlist> playlists = new ArrayList<>();
 	private String[] columnNames = { "Id", "Owner", "Name", "Songs", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private Controller controller;
+	private LegacyController controller;
 
 	public PlaylistsViewModel() {
 		super();

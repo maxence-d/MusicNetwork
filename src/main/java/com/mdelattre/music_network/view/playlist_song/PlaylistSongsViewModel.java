@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.LegacyController;
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.view.MainWindow;
@@ -25,7 +25,7 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 	private List<PlaylistTrack> tracks = new ArrayList<>();
 	private String[] columnNames = { "Name", "Tag", "Artist", "Album" };
 	protected PropertyChangeSupport pcs = Pcs.pcs();
-	private Controller controller;
+	private LegacyController controller;
 	private Playlist playlist;
 
 	public PlaylistSongsViewModel() {
