@@ -1,3 +1,4 @@
+package com.mdelattre.music_network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
