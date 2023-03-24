@@ -20,6 +20,7 @@ import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
@@ -141,7 +142,8 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_UNKNOWN, null, cb.isSelected());
+				// pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_UNKNOWN, null,
+				// cb.isSelected());
 			}
 		});
 
@@ -162,7 +164,8 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
+				// pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null,
+				// cb.isSelected());
 			}
 		});
 
@@ -220,7 +223,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null, textField.getText());
+					pcs.firePropertyChange("", null, new ArtistInputEvent(textField.getText()));
 					textField.setText("");
 				}
 			}

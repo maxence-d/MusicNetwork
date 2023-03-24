@@ -2,8 +2,6 @@ package com.mdelattre.music_network.view;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -14,7 +12,6 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import com.mdelattre.music_network.controller.LegacyController;
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
 
 import madeutils.MadeGlobalExceptionHandler;
@@ -64,50 +61,6 @@ public class MainWindow extends JFrame implements PropertyChangeListener {
 		getContentPane().add(tabbedPane, BorderLayout.WEST);
 
 		Thread.setDefaultUncaughtExceptionHandler(new MadeGlobalExceptionHandler(logger));
-
-		this.addWindowListener(new WindowListener() {
-
-			@Override
-			public void windowOpened(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void windowIconified(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void windowDeiconified(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void windowDeactivated(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void windowClosing(WindowEvent e) {
-				pcs.firePropertyChange(LegacyEvents.APP_CLOSING, null, true);
-			}
-
-			@Override
-			public void windowClosed(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void windowActivated(WindowEvent e) {
-				// TODO Auto-generated method stub
-
-			}
-		});
 
 	}
 

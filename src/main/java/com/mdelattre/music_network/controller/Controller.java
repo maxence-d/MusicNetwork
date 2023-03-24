@@ -9,9 +9,8 @@ import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
-import com.mdelattre.music_network.controller.events.ArtistRefreshedEvent;
+import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
 import com.mdelattre.music_network.controller.events.Event;
-import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
 
 import madeutils.MadeLogger;
@@ -32,10 +31,17 @@ public class Controller implements PropertyChangeListener {
 	public void init() {
 		this.sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 				Security.ACCESS_TOKEN);
+		try {
+			pcs.firePropertyChange("", null, new ArtistsAddedEvent(model.getArtists()));
+		} catch (SQLException e) {
+			logger.exception(e);
+		}
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
+		if (!(evt.getNewValue() instanceof Event))
+			return;
 		Event e = (Event) evt.getNewValue();
 		if (evt.getNewValue() instanceof ArtistInputEvent) {
 			var event = e.as(ArtistInputEvent.class);
@@ -46,8 +52,9 @@ public class Controller implements PropertyChangeListener {
 	private void createAndLoadArtist(String userInput) {
 		String artistId = cleanArtistUserInput(userInput);
 		try {
-			Artist artist = model.getArtistDao().createIfNotExists(toArtist(sp.getArtist(artistId)));
-			pcs.firePropertyChange("", null, new ArtistRefreshedEvent(artist));
+			if (model.getArtist(artistId) == null) {
+				model.addArtist(toArtist(sp.getArtist(artistId)));
+			}
 		} catch (SQLException e) {
 			logger.exception(e);
 		}

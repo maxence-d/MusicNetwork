@@ -8,16 +8,16 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.mdelattre.music_network.controller.LegacyEvents;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.view.MainWindow;
-
-import se.michaelthelin.spotify.model_objects.specification.Artist;
+import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
+import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
+import com.mdelattre.music_network.controller.events.Event;
+import com.mdelattre.music_network.model.Artist;
 
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Artist> artists = new ArrayList<>();
-	private String[] columnNames = { "Artist" };
+	private String[] columnNames = { "Artist", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public ArtistsViewModel() {
@@ -53,7 +53,9 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 			return null;
 		switch (columnIndex) {
 		case 0:
-			return artists.get(rowIndex);
+			return artists.get(rowIndex).getName();
+		case 1:
+			return "0";
 		}
 		return null;
 	}
@@ -64,13 +66,15 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
-			this.artists = MainWindow.controller().getArtists();
-			fireTableDataChanged();
-		} else if (evt.getPropertyName() == LegacyEvents.NEW_ARTIST) {
-			Artist artist = (Artist) evt.getNewValue();
-			this.artists.add(artist);
+		if (!(evt.getNewValue() instanceof Event))
+			return;
+		Event e = (Event) evt.getNewValue();
+		if (evt.getNewValue() instanceof ArtistAddedEvent) {
+			artists.add(e.as(ArtistAddedEvent.class).artist);
 			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+		} else if (evt.getNewValue() instanceof ArtistsAddedEvent) {
+			artists.addAll(e.as(ArtistsAddedEvent.class).artists);
+			fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
 		}
 	}
 

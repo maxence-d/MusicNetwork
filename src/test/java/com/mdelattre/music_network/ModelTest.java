@@ -5,11 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import com.j256.ormlite.dao.Dao;
-import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
-import com.mdelattre.music_network.model.Playlist;
-import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -32,16 +29,10 @@ public class ModelTest {
 			}
 
 			// Test no reset table
-			m.getArtistDao().create(new Artist("test_id", "test_name"));
-			m.getAlbumDao().create(new Album("test_id", "test_name"));
-			m.getTrackDao().create(new Track("test_id", "test_name"));
-			m.getPlaylistDao().create(new Playlist("test_id", "test_name"));
+			m.addArtist(new Artist("test_id", "test_name"));
 
 			m = new Model("test_mn", false);
-			assertEquals(m.getArtistDao().countOf(), 1);
-			assertEquals(m.getArtistDao().countOf(), 1);
-			assertEquals(m.getTrackDao().countOf(), 1);
-			assertEquals(m.getPlaylistDao().countOf(), 1);
+			assertEquals(m.getArtist("test_id"), new Artist("test_id", "test_name"));
 
 			// Test reset table
 			m = new Model("test_mn", true);

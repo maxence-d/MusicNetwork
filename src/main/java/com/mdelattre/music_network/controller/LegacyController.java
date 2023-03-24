@@ -670,4 +670,13 @@ public class LegacyController implements PropertyChangeListener {
 		return legacyModel;
 	}
 
+	public Completion getCompletion(com.mdelattre.music_network.model.Artist artist) {
+		return new Completion(0, 0);
+	}
+
+	public boolean isFollowed(com.mdelattre.music_network.model.Artist artist) {
+		// TODO Auto-generated method stub
+		return false;
+	}
+
 }

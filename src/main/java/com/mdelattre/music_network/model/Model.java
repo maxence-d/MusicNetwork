@@ -1,6 +1,8 @@
 package com.mdelattre.music_network.model;
 
+import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -9,11 +11,14 @@ import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
+import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
 
 public class Model {
 
 	private Set<Dao<?, ?>> daos = new HashSet<Dao<?, ?>>();
 	private ConnectionSource connectionSource;
+	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public Model(String db, boolean reset) throws ClassNotFoundException, SQLException {
 		Class.forName("com.mysql.cj.jdbc.Driver");
@@ -49,24 +54,38 @@ public class Model {
 		connectionSource.close();
 	}
 
-	public Dao<Artist, String> getArtistDao() {
+	private Dao<Artist, String> getArtistDao() {
 		return DaoManager.lookupDao(connectionSource, Artist.class);
 	}
 
-	public Dao<Album, String> getAlbumDao() {
+	private Dao<Album, String> getAlbumDao() {
 		return DaoManager.lookupDao(connectionSource, Album.class);
 	}
 
-	public Dao<Track, String> getTrackDao() {
+	private Dao<Track, String> getTrackDao() {
 		return DaoManager.lookupDao(connectionSource, Track.class);
 	}
 
-	public Dao<Playlist, String> getPlaylistDao() {
+	private Dao<Playlist, String> getPlaylistDao() {
 		return DaoManager.lookupDao(connectionSource, Playlist.class);
 	}
 
 	public Set<Dao<?, ?>> getDaos() {
 		return daos;
+	}
+
+	public Artist addArtist(Artist artist) throws SQLException {
+		getArtistDao().create(artist);
+		pcs.firePropertyChange("", null, new ArtistAddedEvent(artist));
+		return artist;
+	}
+
+	public Artist getArtist(String artistId) throws SQLException {
+		return getArtistDao().queryForId(artistId);
+	}
+
+	public Collection<Artist> getArtists() throws SQLException {
+		return getArtistDao().queryForAll();
 	}
 
 }
