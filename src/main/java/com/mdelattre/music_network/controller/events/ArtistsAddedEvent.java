@@ -6,6 +6,12 @@ import java.util.List;
 
 import com.mdelattre.music_network.model.Artist;
 
+/**
+ * Multiple artists were added to the model
+ * 
+ * @author delat
+ *
+ */
 public class ArtistsAddedEvent extends Event {
 
 	public List<Artist> artists;

@@ -2,8 +2,8 @@ package com.mdelattre.music_network.model;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
-import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.j256.ormlite.dao.Dao;
@@ -12,6 +12,7 @@ import com.j256.ormlite.jdbc.JdbcConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
 
 public class Model {
@@ -26,11 +27,15 @@ public class Model {
 		connectionSource = new JdbcConnectionSource(databaseUrl);
 		registerDaos(connectionSource);
 		if (reset) {
-			for (Dao<?, ?> dao : daos) {
-				Class<?> clazz = dao.getDataClass();
-				TableUtils.dropTable(dao, true);
-				TableUtils.createTable(connectionSource, clazz);
-			}
+			drop();
+		}
+	}
+
+	public void drop() throws SQLException {
+		for (Dao<?, ?> dao : daos) {
+			Class<?> clazz = dao.getDataClass();
+			TableUtils.dropTable(dao, true);
+			TableUtils.createTable(connectionSource, clazz);
 		}
 	}
 
@@ -74,18 +79,44 @@ public class Model {
 		return daos;
 	}
 
+	public <D extends Dao<T, ?>, T> D getDao(Class<T> clazz) {
+		return DaoManager.lookupDao(connectionSource, clazz);
+	}
+
 	public Artist addArtist(Artist artist) throws SQLException {
 		getArtistDao().create(artist);
 		pcs.firePropertyChange("", null, new ArtistAddedEvent(artist));
 		return artist;
 	}
 
-	public Artist getArtist(String artistId) throws SQLException {
-		return getArtistDao().queryForId(artistId);
+	public Album addAlbum(Album album) throws SQLException {
+		getAlbumDao().create(album);
+		pcs.firePropertyChange("", null, new AlbumAddedEvent(album));
+		return album;
 	}
 
-	public Collection<Artist> getArtists() throws SQLException {
+	public Artist getArtist(String id) throws SQLException {
+		return getArtistDao().queryForId(id);
+	}
+
+	public List<Artist> getArtists() throws SQLException {
 		return getArtistDao().queryForAll();
+	}
+
+	public List<Album> getAlbums() throws SQLException {
+		return getAlbumDao().queryForAll();
+	}
+
+	public Album getAlbum(String id) throws SQLException {
+		return getAlbumDao().queryForId(id);
+	}
+
+	public void linkArtistAlbum(Artist artist, Album album) throws SQLException {
+		getDao(ArtistAlbum.class).create(new ArtistAlbum(artist, album));
+	}
+
+	public List<ArtistAlbum> getArtistAlbumss() throws SQLException {
+		return getDao(ArtistAlbum.class).queryForAll();
 	}
 
 }

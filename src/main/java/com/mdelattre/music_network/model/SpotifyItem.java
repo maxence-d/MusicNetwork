@@ -44,4 +44,9 @@ public abstract class SpotifyItem {
 		return Objects.equals(Id, other.Id);
 	}
 
+	@Override
+	public String toString() {
+		return "SpotifyItem [Id=" + Id + ", Name=" + Name + "]";
+	}
+
 }

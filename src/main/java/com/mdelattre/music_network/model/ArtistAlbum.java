@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.model;
 
+import java.util.Objects;
+
 import com.j256.ormlite.field.DatabaseField;
 
 public class ArtistAlbum {
@@ -26,4 +28,22 @@ public class ArtistAlbum {
 		this.artist = artist;
 		this.album = album;
 	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(album, artist);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ArtistAlbum other = (ArtistAlbum) obj;
+		return Objects.equals(album, other.album) && Objects.equals(artist, other.artist);
+	}
+
 }
