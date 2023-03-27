@@ -68,8 +68,17 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
-	private void refreshArtist(Artist artist) {
-		// createAndLoadAlbums(artist);
+	public void refreshArtist(Artist artist) {
+		try {
+			if (model.getArtist(artist.getId()) == null) {
+				logger.severe("refreshArtist called with artist not in model");
+				return;
+			}
+			createAndLoadAlbums(artist);
+
+		} catch (SQLException e) {
+			logger.exception(e);
+		}
 	}
 
 	public boolean createAndLoadArtist(String userInput) {
@@ -123,8 +132,11 @@ public class Controller implements PropertyChangeListener {
 				try {
 					if (model.getArtist(artistSimplified.getId()) == null)
 						createAndLoadArtist(artistSimplified.getId());
-					model.linkArtistAlbum(model.getArtist(artistSimplified.getId()),
-							model.getAlbum(albumSimplified.getId()));
+					if (model.getArtistAlbums(model.getArtist(artistSimplified.getId()),
+							model.getAlbum(albumSimplified.getId())) == null)
+						model.linkArtistAlbum(model.getArtist(artistSimplified.getId()),
+								model.getAlbum(albumSimplified.getId()));
+
 				} catch (SQLException e) {
 					logger.exception(e);
 				}

@@ -60,6 +60,7 @@ public class ControllerTest {
 		try {
 			Model m = new Model("test_mn", true);
 			Controller c = new Controller(m).setSp(sp);
+
 			// Getting albums without collab OK
 			c.createAndLoadArtist(ID_YAMATO);
 			c.createAndLoadAlbums(m.getArtist(ID_YAMATO));
@@ -78,10 +79,12 @@ public class ControllerTest {
 			assertTrue(mappings.contains(new ArtistAlbum(m.getArtist(ID_AKUGI), m.getAlbum(ID_COLLAB_ALBUM))));
 			assertTrue(mappings.contains(new ArtistAlbum(m.getArtist(ID_KOTETSU), m.getAlbum(ID_COLLAB_ALBUM))));
 
-			// Getting collab artist is OK
-			c.createAndLoadArtist(ID_KOTETSU);
-			c.createAndLoadAlbums(m.getArtist(ID_KOTETSU));
+			// Delete album to simulate new album
+			m.getAlbumDao().deleteById(ID_COLLAB_ALBUM);
+			c.refreshArtist(m.getArtist(ID_AKUGI));
 			assertEquals(5, m.getAlbums().size());
+			assertEquals(2, m.getArtists().size());
+			assertEquals(6, m.getArtistAlbumss().size());
 
 		} catch (ClassNotFoundException | SQLException e) {
 			logger.exception(e);

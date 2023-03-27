@@ -4,6 +4,7 @@ import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.j256.ormlite.dao.Dao;
@@ -63,16 +64,8 @@ public class Model {
 		return DaoManager.lookupDao(connectionSource, Artist.class);
 	}
 
-	private Dao<Album, String> getAlbumDao() {
+	public Dao<Album, String> getAlbumDao() {
 		return DaoManager.lookupDao(connectionSource, Album.class);
-	}
-
-	private Dao<Track, String> getTrackDao() {
-		return DaoManager.lookupDao(connectionSource, Track.class);
-	}
-
-	private Dao<Playlist, String> getPlaylistDao() {
-		return DaoManager.lookupDao(connectionSource, Playlist.class);
 	}
 
 	public Set<Dao<?, ?>> getDaos() {
@@ -117,6 +110,13 @@ public class Model {
 
 	public List<ArtistAlbum> getArtistAlbumss() throws SQLException {
 		return getDao(ArtistAlbum.class).queryForAll();
+	}
+
+	public ArtistAlbum getArtistAlbums(Artist artist, Album album) throws SQLException {
+		Map<String, Object> map = Map.of("artist_id", artist, "album_id", album);
+		List<ArtistAlbum> result = getDao(ArtistAlbum.class).queryForFieldValues(map);
+		assert (result.size() <= 1);
+		return result.size() == 0 ? null : result.get(0);
 	}
 
 }
