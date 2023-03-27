@@ -44,10 +44,10 @@ public class ControllerTest {
 			Model m = new Model("test_mn", true);
 			Controller c = new Controller(m).setSp(sp);
 			// Adding artist OK
-			assertTrue(c.createAndLoadArtist(ID_YAMATO));
+			assertTrue(c.createArtist(ID_YAMATO));
 			assertNotNull(m.getArtist(ID_YAMATO));
 			// Adding duplicate artist NOK
-			assertFalse(c.createAndLoadArtist(ID_YAMATO));
+			assertFalse(c.createArtist(ID_YAMATO));
 
 		} catch (ClassNotFoundException | SQLException e) {
 			logger.exception(e);
@@ -62,15 +62,15 @@ public class ControllerTest {
 			Controller c = new Controller(m).setSp(sp);
 
 			// Getting albums without collab OK
-			c.createAndLoadArtist(ID_YAMATO);
-			c.createAndLoadAlbums(m.getArtist(ID_YAMATO));
+			c.createArtist(ID_YAMATO);
+			c.loadAlbums(m.getArtist(ID_YAMATO));
 			assertEquals(7, m.getAlbums().size());
 			assertEquals(1, m.getArtists().size());
 
 			// Getting albums with collab OK
 			m.drop();
-			c.createAndLoadArtist(ID_AKUGI);
-			c.createAndLoadAlbums(m.getArtist(ID_AKUGI));
+			c.createArtist(ID_AKUGI);
+			c.loadAlbums(m.getArtist(ID_AKUGI));
 			assertEquals(5, m.getAlbums().size());
 			assertEquals(2, m.getArtists().size());
 			assertEquals(6, m.getArtistAlbumss().size());

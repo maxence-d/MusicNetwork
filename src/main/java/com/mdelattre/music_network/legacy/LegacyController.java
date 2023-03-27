@@ -47,7 +47,6 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
-import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
@@ -519,16 +518,7 @@ public class LegacyController implements PropertyChangeListener {
 		legacyModel.albumsByArtist.putIfAbsent(artist, new HashSet<Album>());
 		legacyModel.artistTracksByName.putIfAbsent(artist, new HashSet<String>());
 		// List all albumSimplified
-		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
-		Paging<AlbumSimplified> albumPaging = sp.getSimplifiedAlbums(artist.getId());
-		do {
-			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
-			if (albumPaging.getNext() == null) {
-				break;
-			} else {
-				albumPaging = sp.getSimplifiedAlbums(artist.getId(), albumPaging.getOffset() + albumPaging.getLimit());
-			}
-		} while (true);
+		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
 
 		// Get albums
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {

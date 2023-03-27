@@ -137,8 +137,17 @@ public class SpotifyService {
 		}
 	}
 
-	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId) {
-		return getSimplifiedAlbums(spId, 0);
+	public List<AlbumSimplified> getSimplifiedAlbums(String spId) {
+		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
+
+		// Collect all AlbumSimplified together
+		Paging<AlbumSimplified> albumPaging = getSimplifiedAlbums(spId, 0);
+		albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+		while (albumPaging.getNext() != null) {
+			albumPaging = getSimplifiedAlbums(spId, albumPaging.getOffset() + albumPaging.getLimit());
+			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+		}
+		return albumSimplifieds;
 	}
 
 	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId, int offset) {
