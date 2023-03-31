@@ -28,6 +28,7 @@ import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 public class ControllerTest {
 	static MadeLogger logger = MadeUtils.getLogger();
 	final String ID_AKUGI = "0fnsmXaEtgLxvE8j1Q5R5N";
+	final String ID_SITUASION = "3DZHdWJBEltyQSd8krWwze";
 	final String ID_YAMATO = "5MjfN3Alk04OeXBoIM2zk6";
 	final String ID_KOTETSU = "3HTQwkzODrrWN29Ocy66e2";
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
@@ -157,6 +158,39 @@ public class ControllerTest {
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getArtistTrackss().size());
 			assertFalse(m.getTrack("myTrack").isShallow());
+
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_loadAlbum() {
+		try {
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+			assertDoesNotThrow(() -> c.loadAlbum(mAls("")));
+			m.drop();
+
+			AlbumSimplified als = sp.getSimplifiedAlbums(ID_SITUASION).stream()
+					.filter(a -> a.getName().equals("amputasion")).toList().get(0);
+			// Album with 1 artist and 6 tracks
+			c.loadAlbum(als);
+			assertEquals(1, m.getArtists().size());
+			assertEquals(1, m.getAlbums().size());
+			assertEquals(6, m.getTracks().size());
+			assertEquals(6, m.getArtistTrackss().size());
+
+			m.drop();
+			// Album with 11 artists and 10 tracks
+			als = sp.getSimplifiedAlbums(ID_AKUGI).stream().filter(a -> a.getId().equals("2BTvsp97py2Vr8EgNV9CP6"))
+					.toList().get(0);
+			c.loadAlbum(als);
+			assertEquals(10, m.getTracks().size());
+			assertEquals(11, m.getArtists().size());
+			assertEquals(1, m.getArtistAlbumss().size());
+			assertEquals(21, m.getArtistTrackss().size());
 
 		} catch (Exception e) {
 			logger.exception(e);
