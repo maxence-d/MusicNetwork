@@ -15,4 +15,8 @@ public class Album extends SpotifyItem {
 		super(id, name);
 		// TODO Auto-generated constructor stub
 	}
+
+	public ForeignCollection<Track> getTracks() {
+		return tracks;
+	}
 }

@@ -1,8 +1,10 @@
 package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.Converters.getAlbumArtists;
+import static com.mdelattre.music_network.controller.Converters.getTrackArtists;
 import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
+import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Sanitizers.cleanArtistUserInput;
 
 import java.beans.PropertyChangeEvent;
@@ -17,10 +19,12 @@ import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller implements PropertyChangeListener {
 
@@ -58,7 +62,7 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
-	private void refreshArtists() {
+	public void refreshArtists() {
 		logger.fine("refreshArtists");
 		try {
 			model.getArtists().forEach(artist -> refreshArtist(artist));
@@ -68,6 +72,7 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	public void refreshArtist(Artist artist) {
+		logger.fine("refreshArtist: %s", artist);
 		try {
 			if (model.getArtist(artist.getId()) == null) {
 				logger.severe("refreshArtist called with artist not in model");
@@ -97,6 +102,7 @@ public class Controller implements PropertyChangeListener {
 	}
 
 	public void addAlbum(Album album, List<Artist> artists) {
+		logger.fine("addAlbum: %s", album);
 		try {
 			if (model.getAlbum(album.getId()) == null)
 				model.addAlbum(album);
@@ -111,14 +117,37 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
-	public void loadAlbums(Artist artist) {
-		logger.fine("createAndLoadAlbums: %s", artist);
-
-		// Convert to Album
-		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
-		albumSimplifieds
-				.forEach(albumSimplified -> addAlbum(toAlbum(albumSimplified), getAlbumArtists(albumSimplified)));
-
+	public void addTrack(Track track, List<Artist> artists) {
+		logger.fine("addTrack: %s", track);
+		try {
+			if (model.getTrack(track.getId()) == null)
+				model.addTrack(track);
+			for (Artist artist : artists) {
+				if (model.getArtist(artist.getId()) == null)
+					createArtist(artist.getId());
+				if (model.getArtistTracks(model.getArtist(artist.getId()), track) == null)
+					model.linkArtistTrack(model.getArtist(artist.getId()), track);
+				if (model.getArtistAlbums(model.getArtist(artist.getId()), track.getAlbum()) == null)
+					model.linkArtistAlbum(model.getArtist(artist.getId()), track.getAlbum());
+			}
+		} catch (SQLException e) {
+			logger.exception(e);
+		}
 	}
 
+	public void loadAlbums(Artist artist) {
+		logger.fine("createAndLoadAlbums: %s", artist);
+		List<AlbumSimplified> albums = sp.getSimplifiedAlbums(artist.getId());
+		albums.forEach(album -> addAlbum(toAlbum(album), getAlbumArtists(album)));
+	}
+
+	public void loadTracks(Album album) {
+		logger.fine("loadTracks: %s", album);
+		if ((album.getTracks() != null) && (album.getTracks().size() > 0)) {
+			logger.severe("loadTracks called on non-empty album");
+			return;
+		}
+		List<TrackSimplified> tracks = sp.getAlbumTracks(album.getId());
+		tracks.forEach(track -> addTrack(toTrack(track, album), getTrackArtists(track)));
+	}
 }

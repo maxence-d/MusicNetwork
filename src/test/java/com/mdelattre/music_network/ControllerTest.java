@@ -28,6 +28,7 @@ public class ControllerTest {
 	final String ID_YAMATO = "5MjfN3Alk04OeXBoIM2zk6";
 	final String ID_KOTETSU = "3HTQwkzODrrWN29Ocy66e2";
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
+	final String ID_ALBUM_MANY_ARTISTS = "2BTvsp97py2Vr8EgNV9CP6";
 
 	SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 			Security.ACCESS_TOKEN);
@@ -67,6 +68,11 @@ public class ControllerTest {
 			assertEquals(7, m.getAlbums().size());
 			assertEquals(1, m.getArtists().size());
 
+			// Reload album OK
+			c.loadAlbums(m.getArtist(ID_YAMATO));
+			assertEquals(7, m.getAlbums().size());
+			assertEquals(1, m.getArtists().size());
+
 			// Getting albums with collab OK
 			m.drop();
 			c.createArtist(ID_AKUGI);
@@ -86,6 +92,32 @@ public class ControllerTest {
 			assertEquals(2, m.getArtists().size());
 			assertEquals(6, m.getArtistAlbumss().size());
 
+		} catch (ClassNotFoundException | SQLException e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_loadTracks() {
+		try {
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			c.createArtist(ID_AKUGI);
+			c.loadAlbums(m.getArtist(ID_AKUGI));
+
+			// load OK
+			c.loadTracks(m.getAlbum(ID_ALBUM_MANY_ARTISTS));
+			assertEquals(10, m.getTracks().size());
+			assertEquals(11, m.getArtists().size());
+			assertEquals(16, m.getArtistAlbumss().size());
+
+			// reload OK
+			c.loadTracks(m.getAlbum(ID_ALBUM_MANY_ARTISTS));
+			assertEquals(10, m.getTracks().size());
+			assertEquals(11, m.getArtists().size());
+			assertEquals(16, m.getArtistAlbumss().size());
 		} catch (ClassNotFoundException | SQLException e) {
 			logger.exception(e);
 			assert (false);

@@ -247,16 +247,39 @@ public class SpotifyService {
 		}
 	}
 
-	public Paging<TrackSimplified> getAlbumTracks(Album album) {
+	public List<TrackSimplified> getAlbumTracks(String albumId) {
 		try {
-			var request = spotifyApi.getAlbumsTracks(album.getId()).build();
-			return request.execute();
+			List<TrackSimplified> trackSimplified = new ArrayList<TrackSimplified>();
+
+			Paging<TrackSimplified> trackPaging = getAlbumTracks(albumId, 0);
+			trackSimplified.addAll(Arrays.asList(trackPaging.getItems()));
+			while (trackPaging.getNext() != null) {
+				trackPaging = getAlbumTracks(albumId, trackPaging.getOffset() + trackPaging.getLimit());
+				trackSimplified.addAll(Arrays.asList(trackPaging.getItems()));
+			}
+			return trackSimplified;
+
 		} catch (Exception e) {
-			logger.severe("SpotifyService: error at getTracks with parameter %s", album.getId());
+			logger.severe("SpotifyService: error at getTracks with parameter %s", albumId);
 			logger.exception(e);
 			return null;
 		} catch (AssertionError e) {
-			logger.severe("SpotifyService: error at getTracks with parameter %s", album.getId());
+			logger.severe("SpotifyService: error at getTracks with parameter %s", albumId);
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	public Paging<TrackSimplified> getAlbumTracks(String albumId, int offset) {
+		try {
+			var request = spotifyApi.getAlbumsTracks(albumId).limit(50).offset(offset).build();
+			return request.execute();
+		} catch (Exception e) {
+			logger.severe("SpotifyService: error at getAlbumTracks with parameter %s", albumId);
+			logger.exception(e);
+			return null;
+		} catch (AssertionError e) {
+			logger.severe("SpotifyService: error at getAlbumTracks with parameter %s", albumId);
 			logger.exception(e);
 			return null;
 		}

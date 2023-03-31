@@ -15,6 +15,7 @@ import com.j256.ormlite.table.TableUtils;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
+import com.mdelattre.music_network.controller.events.TrackAddedEvent;
 
 public class Model {
 
@@ -68,6 +69,10 @@ public class Model {
 		return DaoManager.lookupDao(connectionSource, Album.class);
 	}
 
+	public Dao<Track, String> getTrackDao() {
+		return DaoManager.lookupDao(connectionSource, Track.class);
+	}
+
 	public Set<Dao<?, ?>> getDaos() {
 		return daos;
 	}
@@ -115,6 +120,35 @@ public class Model {
 	public ArtistAlbum getArtistAlbums(Artist artist, Album album) throws SQLException {
 		Map<String, Object> map = Map.of("artist_id", artist, "album_id", album);
 		List<ArtistAlbum> result = getDao(ArtistAlbum.class).queryForFieldValues(map);
+		assert (result.size() <= 1);
+		return result.size() == 0 ? null : result.get(0);
+	}
+
+	public Track addTrack(Track track) throws SQLException {
+		getTrackDao().create(track);
+		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
+		return track;
+	}
+
+	public List<Track> getTracks() throws SQLException {
+		return getTrackDao().queryForAll();
+	}
+
+	public Track getTrack(String id) throws SQLException {
+		return getTrackDao().queryForId(id);
+	}
+
+	public void linkArtistTrack(Artist artist, Track track) throws SQLException {
+		getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
+	}
+
+	public List<ArtistTrack> getArtistTrackss() throws SQLException {
+		return getDao(ArtistTrack.class).queryForAll();
+	}
+
+	public ArtistTrack getArtistTracks(Artist artist, Track track) throws SQLException {
+		Map<String, Object> map = Map.of("artist_id", artist, "track_id", track);
+		List<ArtistTrack> result = getDao(ArtistTrack.class).queryForFieldValues(map);
 		assert (result.size() <= 1);
 		return result.size() == 0 ? null : result.get(0);
 	}
