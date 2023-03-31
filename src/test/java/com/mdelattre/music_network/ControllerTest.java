@@ -181,6 +181,7 @@ public class ControllerTest {
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(6, m.getTracks().size());
 			assertEquals(6, m.getArtistTrackss().size());
+			assertFalse(m.getAlbum(als.getId()).isShallow());
 
 			m.drop();
 			// Album with 11 artists and 10 tracks
@@ -191,6 +192,7 @@ public class ControllerTest {
 			assertEquals(11, m.getArtists().size());
 			assertEquals(1, m.getArtistAlbumss().size());
 			assertEquals(21, m.getArtistTrackss().size());
+			assertFalse(m.getAlbum(als.getId()).isShallow());
 
 		} catch (Exception e) {
 			logger.exception(e);
