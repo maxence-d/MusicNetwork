@@ -14,6 +14,7 @@ import com.mdelattre.music_network.controller.SpotifyService;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
@@ -34,7 +35,9 @@ public class ControllerTest {
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
 	final String ID_TRACK = "5XhxMq0dQNenKr6eDU79Ka";
 	final String ID_ALBUM = "72RDPs84Uf87a92q7GzhmT"; // Surges
-	final String NAME_ALBUM = "Surges"; // Surges
+	final String NAME_ALBUM = "amputasion";
+	final String ID_PLAYLIST = "37SfGS8tKEprnm06U5vIAb";
+	final String NAME_PLAYLIST = "amputasion";
 
 	SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 			Security.ACCESS_TOKEN);
@@ -122,7 +125,7 @@ public class ControllerTest {
 	}
 
 	@Test
-	public void test_createTrack_FromTrackSimplified() {
+	public void test_CreateTrack() {
 		try {
 			Model m = new Model("test_mn", true);
 			Controller c = new Controller(m).setSp(sp);
@@ -133,6 +136,28 @@ public class ControllerTest {
 			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
 			assertTrue(m.getTrack(ID_TRACK).isShallow());
 			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
+
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_CreatePlaylist() {
+		try {
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			assertNull(c.createPlaylist(
+					new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder().build()));
+
+			var playlist = new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder()
+					.setId(ID_PLAYLIST).setName(NAME_PLAYLIST).build();
+
+			assertEquals(new Playlist(ID_PLAYLIST, NAME_PLAYLIST), c.createPlaylist(playlist));
+			assertTrue(m.getPlaylist(ID_PLAYLIST).isShallow());
+			assertEquals(new Playlist(ID_PLAYLIST, NAME_PLAYLIST), c.createPlaylist(playlist));
 
 		} catch (Exception e) {
 			logger.exception(e);

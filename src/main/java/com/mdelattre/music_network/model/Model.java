@@ -16,6 +16,8 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
+import com.mdelattre.music_network.controller.events.PlaylistAddedEvent;
+import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
 import com.mdelattre.music_network.controller.events.TrackAddedEvent;
 import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
 
@@ -71,10 +73,6 @@ public class Model {
 		return DaoManager.lookupDao(connectionSource, Album.class);
 	}
 
-	public Dao<Track, String> getTrackDao() {
-		return DaoManager.lookupDao(connectionSource, Track.class);
-	}
-
 	public Set<Dao<?, ?>> getDaos() {
 		return daos;
 	}
@@ -126,20 +124,6 @@ public class Model {
 		return result.size() == 0 ? null : result.get(0);
 	}
 
-	public Track addTrack(Track track) throws SQLException {
-		getTrackDao().create(track);
-		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
-		return track;
-	}
-
-	public List<Track> getTracks() throws SQLException {
-		return getTrackDao().queryForAll();
-	}
-
-	public Track getTrack(String id) throws SQLException {
-		return getTrackDao().queryForId(id);
-	}
-
 	public void linkArtistTrack(Artist artist, Track track) throws SQLException {
 		getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
 	}
@@ -155,16 +139,58 @@ public class Model {
 		return result.size() == 0 ? null : result.get(0);
 	}
 
+	public Album patchAlbum(Album album) throws SQLException {
+		getAlbumDao().update(album);
+		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
+		return album;
+	}
+
+	public Dao<Track, String> getTrackDao() {
+		return DaoManager.lookupDao(connectionSource, Track.class);
+	}
+
+	public Track getTrack(String id) throws SQLException {
+		return getTrackDao().queryForId(id);
+	}
+
+	public List<Track> getTracks() throws SQLException {
+		return getTrackDao().queryForAll();
+	}
+
+	public Track addTrack(Track track) throws SQLException {
+		getTrackDao().create(track);
+		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
+		return track;
+	}
+
 	public Track patchTrack(Track track) throws SQLException {
 		getTrackDao().update(track);
 		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
 		return track;
 	}
 
-	public Album patchAlbum(Album album) throws SQLException {
-		getAlbumDao().update(album);
-		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
-		return album;
+	public Dao<Playlist, String> getPlaylistDao() {
+		return DaoManager.lookupDao(connectionSource, Playlist.class);
+	}
+
+	public Playlist getPlaylist(String id) throws SQLException {
+		return getPlaylistDao().queryForId(id);
+	}
+
+	public List<Playlist> getPlaylists() throws SQLException {
+		return getPlaylistDao().queryForAll();
+	}
+
+	public Playlist addPlaylist(Playlist playlist) throws SQLException {
+		getPlaylistDao().create(playlist);
+		pcs.firePropertyChange("", null, new PlaylistAddedEvent(playlist));
+		return playlist;
+	}
+
+	public Playlist patchPlaylist(Playlist playlist) throws SQLException {
+		getPlaylistDao().update(playlist);
+		pcs.firePropertyChange("", null, new PlaylistPatchedEvent(playlist));
+		return playlist;
 	}
 
 }

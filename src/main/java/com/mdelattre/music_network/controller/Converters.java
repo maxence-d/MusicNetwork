@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
@@ -32,6 +33,10 @@ public class Converters {
 
 	public static Track toTrack(TrackSimplified spTrack) {
 		return new Track(spTrack.getId(), spTrack.getName());
+	}
+
+	public static Playlist toPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist) {
+		return new Playlist(spPlaylist.getId(), spPlaylist.getName());
 	}
 
 	public static Track toTrack(PlaylistTrack track, Album album) {

@@ -2,6 +2,7 @@ package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
+import static com.mdelattre.music_network.controller.Converters.toPlaylist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Sanitizers.cleanArtistUserInput;
 
@@ -16,6 +17,7 @@ import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
@@ -195,4 +197,37 @@ public class Controller implements PropertyChangeListener {
 			logger.exception(e);
 		}
 	}
+
+	/**
+	 * Create an empty Playlist, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Playlist createPlaylist(String spId) {
+		try {
+			return createPlaylist(sp.getPlaylist(spId));
+		} catch (Exception e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	/**
+	 * Create an empty Playlist, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Playlist createPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist playlistSimplified) {
+		logger.fine("createPlaylist: %s", playlistSimplified);
+		try {
+			Playlist playlist = model.getPlaylist(playlistSimplified.getId());
+			return (playlist != null) ? playlist : model.addPlaylist(toPlaylist(playlistSimplified));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
 }
