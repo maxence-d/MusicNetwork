@@ -40,8 +40,8 @@ public class Converters {
 		return new Track(spTrack.getId(), spTrack.getName());
 	}
 
-	public static List<Artist> getAlbumArtists(AlbumSimplified spAlbum) {
-		return Arrays.stream(spAlbum.getArtists()).map(spArtist -> toArtist(spArtist)).toList();
+	public static List<ArtistSimplified> getAlbumArtists(AlbumSimplified spAlbum) {
+		return Arrays.asList(spAlbum.getArtists());
 	}
 
 	public static List<ArtistSimplified> getTrackArtists(TrackSimplified spTrack) {

@@ -14,6 +14,7 @@ import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
+import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
 import com.mdelattre.music_network.controller.events.TrackAddedEvent;
 import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
@@ -131,12 +132,6 @@ public class Model {
 		return track;
 	}
 
-	public Track patchTrack(Track track) throws SQLException {
-		getTrackDao().update(track);
-		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
-		return track;
-	}
-
 	public List<Track> getTracks() throws SQLException {
 		return getTrackDao().queryForAll();
 	}
@@ -158,6 +153,18 @@ public class Model {
 		List<ArtistTrack> result = getDao(ArtistTrack.class).queryForFieldValues(map);
 		assert (result.size() <= 1);
 		return result.size() == 0 ? null : result.get(0);
+	}
+
+	public Track patchTrack(Track track) throws SQLException {
+		getTrackDao().update(track);
+		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
+		return track;
+	}
+
+	public Album patchAlbum(Album album) throws SQLException {
+		getAlbumDao().update(album);
+		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
+		return album;
 	}
 
 }

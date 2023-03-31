@@ -178,4 +178,21 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
+	public void loadAlbum(AlbumSimplified albumSimplified) {
+		logger.fine("loadAlbum: %s", albumSimplified);
+		try {
+			Album album = createAlbum(albumSimplified);
+			for (ArtistSimplified artist : Converters.getAlbumArtists(albumSimplified)) {
+				if (model.getArtistAlbums(createArtist(artist), album) == null)
+					model.linkArtistAlbum(createArtist(artist), album);
+			}
+			for (TrackSimplified track : sp.getAlbumTracks(albumSimplified.getId())) {
+				loadTrack(track);
+			}
+			album.setShallow(false);
+			model.patchAlbum(album);
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+	}
 }
