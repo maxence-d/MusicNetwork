@@ -1,7 +1,5 @@
 package com.mdelattre.music_network.controller;
 
-import static com.mdelattre.music_network.controller.Converters.getAlbumArtists;
-import static com.mdelattre.music_network.controller.Converters.getTrackArtists;
 import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
@@ -11,7 +9,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
-import java.util.List;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
@@ -24,6 +21,7 @@ import com.mdelattre.music_network.model.Track;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller implements PropertyChangeListener {
@@ -58,96 +56,126 @@ public class Controller implements PropertyChangeListener {
 		// ArtistInputEvent
 		if (evt.getNewValue() instanceof ArtistInputEvent) {
 			var event = e.as(ArtistInputEvent.class);
-			createArtist(event.userInput);
+			createArtist(cleanArtistUserInput(event.userInput));
 		}
 	}
 
-	public void refreshArtists() {
-		logger.fine("refreshArtists");
+	/**
+	 * Create an empty Artist, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Artist createArtist(String spId) {
 		try {
-			model.getArtists().forEach(artist -> refreshArtist(artist));
-		} catch (SQLException e) {
+			return createArtist(sp.getArtist(spId));
+		} catch (Exception e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	/**
+	 * Create an empty Artist, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Artist createArtist(ArtistSimplified artistSimplified) {
+		logger.fine("createArtist: %s", artistSimplified);
+		try {
+			Artist artist = model.getArtist(artistSimplified.getId());
+			return (artist != null) ? artist : model.addArtist(toArtist(artistSimplified));
+		} catch (Exception e) {
 			logger.exception(e);
 		}
+		return null;
 	}
 
-	public void refreshArtist(Artist artist) {
-		logger.fine("refreshArtist: %s", artist);
+	public Artist createArtist(se.michaelthelin.spotify.model_objects.specification.Artist spArtist) {
+		logger.fine("createArtist: %s", spArtist);
 		try {
-			if (model.getArtist(artist.getId()) == null) {
-				logger.severe("refreshArtist called with artist not in model");
-				return;
+			Artist artist = model.getArtist(spArtist.getId());
+			return (artist != null) ? artist : model.addArtist(Converters.toArtist(spArtist));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
+	/**
+	 * Create an empty Album, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Album createAlbum(String spId) {
+		try {
+			return createAlbum(sp.getAlbum(spId));
+		} catch (Exception e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	/**
+	 * Create an empty Album, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 */
+	public Album createAlbum(AlbumSimplified albumSimplified) {
+		logger.fine("createAlbum: %s", albumSimplified);
+		try {
+			Album album = model.getAlbum(albumSimplified.getId());
+			return (album != null) ? album : model.addAlbum(toAlbum(albumSimplified));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
+	public Album createAlbum(se.michaelthelin.spotify.model_objects.specification.Album spAlbum) {
+		logger.fine("createAlbum: %s", spAlbum);
+		try {
+			Album album = model.getAlbum(spAlbum.getId());
+			return (album != null) ? album : model.addAlbum(Converters.toAlbum(spAlbum));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
+	/**
+	 * Create a Track from a TrackSimplified, or return if existing.
+	 * 
+	 * @param trackSimplified
+	 * @return
+	 */
+	public Track createTrack(TrackSimplified trackSimplified) {
+		logger.fine("createTrack: %s", trackSimplified.getId());
+		try {
+			Track track = model.getTrack(trackSimplified.getId());
+			return (track != null) ? track : model.addTrack(toTrack(trackSimplified));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
+	public void loadTrack(TrackSimplified trackSimplified) {
+		logger.fine("loadTrack: %s", trackSimplified);
+		try {
+			Track track = createTrack(trackSimplified);
+			for (ArtistSimplified artist : Converters.getTrackArtists(trackSimplified)) {
+				if (model.getArtistTracks(createArtist(artist), track) == null)
+					model.linkArtistTrack(createArtist(artist), track);
 			}
-			loadAlbums(artist);
-
-		} catch (SQLException e) {
+			track.setShallow(false);
+			model.patchTrack(track);
+		} catch (Exception e) {
 			logger.exception(e);
 		}
 	}
 
-	public boolean createArtist(String userInput) {
-		logger.fine("createArtist: %s", userInput);
-		String artistId = cleanArtistUserInput(userInput);
-		try {
-			if (model.getArtist(artistId) == null) {
-				model.addArtist(toArtist(sp.getArtist(artistId)));
-				return true;
-			} else {
-				logger.info("Artist %s already in model", artistId);
-			}
-		} catch (SQLException e) {
-			logger.exception(e);
-		}
-		return false;
-	}
-
-	public void addAlbum(Album album, List<Artist> artists) {
-		logger.fine("addAlbum: %s", album);
-		try {
-			if (model.getAlbum(album.getId()) == null)
-				model.addAlbum(album);
-			for (Artist artist : artists) {
-				if (model.getArtist(artist.getId()) == null)
-					createArtist(artist.getId());
-				if (model.getArtistAlbums(model.getArtist(artist.getId()), album) == null)
-					model.linkArtistAlbum(model.getArtist(artist.getId()), album);
-			}
-		} catch (SQLException e) {
-			logger.exception(e);
-		}
-	}
-
-	public void addTrack(Track track, List<Artist> artists) {
-		logger.fine("addTrack: %s", track);
-		try {
-			if (model.getTrack(track.getId()) == null)
-				model.addTrack(track);
-			for (Artist artist : artists) {
-				if (model.getArtist(artist.getId()) == null)
-					createArtist(artist.getId());
-				if (model.getArtistTracks(model.getArtist(artist.getId()), track) == null)
-					model.linkArtistTrack(model.getArtist(artist.getId()), track);
-				if (model.getArtistAlbums(model.getArtist(artist.getId()), track.getAlbum()) == null)
-					model.linkArtistAlbum(model.getArtist(artist.getId()), track.getAlbum());
-			}
-		} catch (SQLException e) {
-			logger.exception(e);
-		}
-	}
-
-	public void loadAlbums(Artist artist) {
-		logger.fine("createAndLoadAlbums: %s", artist);
-		List<AlbumSimplified> albums = sp.getSimplifiedAlbums(artist.getId());
-		albums.forEach(album -> addAlbum(toAlbum(album), getAlbumArtists(album)));
-	}
-
-	public void loadTracks(Album album) {
-		logger.fine("loadTracks: %s", album);
-		if ((album.getTracks() != null) && (album.getTracks().size() > 0)) {
-			logger.severe("loadTracks called on non-empty album");
-			return;
-		}
-		List<TrackSimplified> tracks = sp.getAlbumTracks(album.getId());
-		tracks.forEach(track -> addTrack(toTrack(track, album), getTrackArtists(track)));
-	}
 }

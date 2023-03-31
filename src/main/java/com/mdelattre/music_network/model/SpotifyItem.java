@@ -9,6 +9,8 @@ public abstract class SpotifyItem {
 	private String Id;
 	@DatabaseField()
 	private String Name;
+	@DatabaseField()
+	private boolean Shallow;
 
 	public SpotifyItem() {
 	}
@@ -17,6 +19,7 @@ public abstract class SpotifyItem {
 		super();
 		Id = id;
 		Name = name;
+		Shallow = true;
 	}
 
 	public String getId() {
@@ -47,6 +50,14 @@ public abstract class SpotifyItem {
 	@Override
 	public String toString() {
 		return "SpotifyItem [Id=" + Id + ", Name=" + Name + "]";
+	}
+
+	public boolean isShallow() {
+		return Shallow;
+	}
+
+	public void setShallow(boolean shallow) {
+		Shallow = shallow;
 	}
 
 }

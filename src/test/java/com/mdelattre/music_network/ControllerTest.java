@@ -1,23 +1,26 @@
 package com.mdelattre.music_network;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.SQLException;
-import java.util.List;
-
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Security;
 import com.mdelattre.music_network.controller.SpotifyService;
-import com.mdelattre.music_network.model.ArtistAlbum;
+import com.mdelattre.music_network.model.Album;
+import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 /**
  * Unit test for simple App.
@@ -28,99 +31,137 @@ public class ControllerTest {
 	final String ID_YAMATO = "5MjfN3Alk04OeXBoIM2zk6";
 	final String ID_KOTETSU = "3HTQwkzODrrWN29Ocy66e2";
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
-	final String ID_ALBUM_MANY_ARTISTS = "2BTvsp97py2Vr8EgNV9CP6";
+	final String ID_TRACK = "5XhxMq0dQNenKr6eDU79Ka";
+	final String ID_ALBUM = "72RDPs84Uf87a92q7GzhmT"; // Surges
+	final String NAME_ALBUM = "Surges"; // Surges
 
 	SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 			Security.ACCESS_TOKEN);
 
-	/**
-	 * to test - updating artist e.g. new album - adding artist with multiple pages
-	 * album - ) - adding an artist after an artist sharing the album has been added
-	 * prior
-	 */
+	private se.michaelthelin.spotify.model_objects.specification.Artist mA(String s) {
+		return new se.michaelthelin.spotify.model_objects.specification.Artist.Builder().setId(s).setName(s).build();
+	}
 
-	@Test
-	public void test_createAndLoadArtist() {
-		try {
-			Model m = new Model("test_mn", true);
-			Controller c = new Controller(m).setSp(sp);
-			// Adding artist OK
-			assertTrue(c.createArtist(ID_YAMATO));
-			assertNotNull(m.getArtist(ID_YAMATO));
-			// Adding duplicate artist NOK
-			assertFalse(c.createArtist(ID_YAMATO));
+	private ArtistSimplified mAS(String s) {
+		return new ArtistSimplified.Builder().setId(s).setName(s).build();
+	}
 
-		} catch (ClassNotFoundException | SQLException e) {
-			logger.exception(e);
-			assert (false);
-		}
+	private se.michaelthelin.spotify.model_objects.specification.Album mAl(String s) {
+		return new se.michaelthelin.spotify.model_objects.specification.Album.Builder().setId(s).setName(s).build();
+	}
+
+	private AlbumSimplified mAls(String s) {
+		return new AlbumSimplified.Builder().setId(s).setName(s).build();
+	}
+
+	private TrackSimplified mTS(String s) {
+		return new TrackSimplified.Builder().setId(s).setName(s).build();
+	}
+
+	private TrackSimplified mTS(String s, ArtistSimplified... mAS) {
+		return new TrackSimplified.Builder().setId(s).setName(s).setArtists(mAS).build();
 	}
 
 	@Test
-	public void test_createAndLoadAlbums() {
+	public void test_createArtist() {
 		try {
 			Model m = new Model("test_mn", true);
 			Controller c = new Controller(m).setSp(sp);
 
-			// Getting albums without collab OK
-			c.createArtist(ID_YAMATO);
-			c.loadAlbums(m.getArtist(ID_YAMATO));
-			assertEquals(7, m.getAlbums().size());
-			assertEquals(1, m.getArtists().size());
-
-			// Reload album OK
-			c.loadAlbums(m.getArtist(ID_YAMATO));
-			assertEquals(7, m.getAlbums().size());
-			assertEquals(1, m.getArtists().size());
-
-			// Getting albums with collab OK
+			assertNull(c.createArtist("banana"));
+			// ID
 			m.drop();
-			c.createArtist(ID_AKUGI);
-			c.loadAlbums(m.getArtist(ID_AKUGI));
-			assertEquals(5, m.getAlbums().size());
-			assertEquals(2, m.getArtists().size());
-			assertEquals(6, m.getArtistAlbumss().size());
-			List<ArtistAlbum> mappings = m.getDao(ArtistAlbum.class).queryForEq("album_id", ID_COLLAB_ALBUM);
-			assertEquals(2, mappings.size());
-			assertTrue(mappings.contains(new ArtistAlbum(m.getArtist(ID_AKUGI), m.getAlbum(ID_COLLAB_ALBUM))));
-			assertTrue(mappings.contains(new ArtistAlbum(m.getArtist(ID_KOTETSU), m.getAlbum(ID_COLLAB_ALBUM))));
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(ID_AKUGI));
+			assertTrue(m.getArtist(ID_AKUGI).isShallow());
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(ID_AKUGI));
+			// mAS
+			m.drop();
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(mAS(ID_AKUGI)));
+			assertTrue(m.getArtist(ID_AKUGI).isShallow());
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(mAS(ID_AKUGI)));
+			// mA
+			m.drop();
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(mA(ID_AKUGI)));
+			assertTrue(m.getArtist(ID_AKUGI).isShallow());
+			assertEquals(new Artist(ID_AKUGI, "akugi"), c.createArtist(mA(ID_AKUGI)));
 
-			// Delete album to simulate new album
-			m.getAlbumDao().deleteById(ID_COLLAB_ALBUM);
-			c.refreshArtist(m.getArtist(ID_AKUGI));
-			assertEquals(5, m.getAlbums().size());
-			assertEquals(2, m.getArtists().size());
-			assertEquals(6, m.getArtistAlbumss().size());
-
-		} catch (ClassNotFoundException | SQLException e) {
+		} catch (Exception e) {
 			logger.exception(e);
 			assert (false);
 		}
 	}
 
 	@Test
-	public void test_loadTracks() {
+	public void test_createAlbum() {
 		try {
 			Model m = new Model("test_mn", true);
 			Controller c = new Controller(m).setSp(sp);
 
-			c.createArtist(ID_AKUGI);
-			c.loadAlbums(m.getArtist(ID_AKUGI));
+			assertNull(c.createAlbum("banana"));
+			// ID
+			m.drop();
+			assertEquals(new Album(ID_ALBUM, NAME_ALBUM), c.createAlbum(ID_ALBUM));
+			assertTrue(m.getAlbum(ID_ALBUM).isShallow());
+			assertEquals(new Album(ID_ALBUM, NAME_ALBUM), c.createAlbum(ID_ALBUM));
+			// mAS
+			m.drop();
+			assertEquals(new Album("myAlbum", "myAlbum"), c.createAlbum(mAls("myAlbum")));
+			assertTrue(m.getAlbum("myAlbum").isShallow());
+			assertEquals(new Album("myAlbum", "myAlbum"), c.createAlbum(mAls("myAlbum")));
+			// mA
+			m.drop();
+			assertEquals(new Album("myAlbum", "myAlbum"), c.createAlbum(mAl("myAlbum")));
+			assertTrue(m.getAlbum("myAlbum").isShallow());
+			assertEquals(new Album("myAlbum", "myAlbum"), c.createAlbum(mAl("myAlbum")));
 
-			// load OK
-			c.loadTracks(m.getAlbum(ID_ALBUM_MANY_ARTISTS));
-			assertEquals(10, m.getTracks().size());
-			assertEquals(11, m.getArtists().size());
-			assertEquals(16, m.getArtistAlbumss().size());
-
-			// reload OK
-			c.loadTracks(m.getAlbum(ID_ALBUM_MANY_ARTISTS));
-			assertEquals(10, m.getTracks().size());
-			assertEquals(11, m.getArtists().size());
-			assertEquals(16, m.getArtistAlbumss().size());
-		} catch (ClassNotFoundException | SQLException e) {
+		} catch (Exception e) {
 			logger.exception(e);
 			assert (false);
 		}
 	}
+
+	@Test
+	public void test_createTrack_FromTrackSimplified() {
+		try {
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			assertNull(c.createTrack(new TrackSimplified.Builder().build()));
+
+			TrackSimplified trackSimplified = new TrackSimplified.Builder().setId(ID_TRACK).setName("Surges").build();
+			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
+			assertTrue(m.getTrack(ID_TRACK).isShallow());
+			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
+
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_loadTrack() {
+		try {
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			assertDoesNotThrow(() -> c.createTrack(mTS("")));
+
+			TrackSimplified trackSimplified = mTS("myTrack", mAS("myArtist"));
+			c.loadTrack(trackSimplified);
+			assertEquals(1, m.getArtists().size());
+			assertEquals(1, m.getArtistTrackss().size());
+			assertFalse(m.getTrack("myTrack").isShallow());
+			// Verify loading duplicate has no effect
+			c.loadTrack(trackSimplified);
+			assertEquals(1, m.getArtists().size());
+			assertEquals(1, m.getArtistTrackss().size());
+			assertFalse(m.getTrack("myTrack").isShallow());
+
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
 }

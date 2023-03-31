@@ -8,6 +8,8 @@ import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Track;
 
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
+import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Converters {
@@ -20,19 +22,30 @@ public class Converters {
 		return new Artist(spArtist.getId(), spArtist.getName());
 	}
 
+	public static Album toAlbum(se.michaelthelin.spotify.model_objects.specification.Album spAlbum) {
+		return new Album(spAlbum.getId(), spAlbum.getName());
+	}
+
 	public static Album toAlbum(AlbumSimplified spAlbum) {
 		return new Album(spAlbum.getId(), spAlbum.getName());
 	}
 
-	public static Track toTrack(TrackSimplified spTrack, Album album) {
-		return new Track(spTrack.getId(), spTrack.getName(), album);
+	public static Track toTrack(TrackSimplified spTrack) {
+		return new Track(spTrack.getId(), spTrack.getName());
+	}
+
+	public static Track toTrack(PlaylistTrack track, Album album) {
+		se.michaelthelin.spotify.model_objects.specification.Track spTrack = (se.michaelthelin.spotify.model_objects.specification.Track) track
+				.getTrack();
+		return new Track(spTrack.getId(), spTrack.getName());
 	}
 
 	public static List<Artist> getAlbumArtists(AlbumSimplified spAlbum) {
 		return Arrays.stream(spAlbum.getArtists()).map(spArtist -> toArtist(spArtist)).toList();
 	}
 
-	public static List<Artist> getTrackArtists(TrackSimplified spTrack) {
-		return Arrays.stream(spTrack.getArtists()).map(spArtist -> toArtist(spArtist)).toList();
+	public static List<ArtistSimplified> getTrackArtists(TrackSimplified spTrack) {
+		return Arrays.asList(spTrack.getArtists());
 	}
+
 }

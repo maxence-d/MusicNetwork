@@ -16,6 +16,7 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
 import com.mdelattre.music_network.controller.events.TrackAddedEvent;
+import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
 
 public class Model {
 
@@ -127,6 +128,12 @@ public class Model {
 	public Track addTrack(Track track) throws SQLException {
 		getTrackDao().create(track);
 		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
+		return track;
+	}
+
+	public Track patchTrack(Track track) throws SQLException {
+		getTrackDao().update(track);
+		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
 		return track;
 	}
 
