@@ -65,6 +65,18 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
+	public void refreshFollowed() {
+		try {
+			for (se.michaelthelin.spotify.model_objects.specification.Artist spArtist : sp.getFollowed()) {
+				Artist artist = createArtist(spArtist);
+				artist.setFollowed(true);
+				model.patchArtist(artist);
+			}
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+	}
+
 	/**
 	 * Create an empty Artist, or return it if existing.
 	 * 
