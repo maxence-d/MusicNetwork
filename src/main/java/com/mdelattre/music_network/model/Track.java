@@ -29,4 +29,8 @@ public class Track extends SpotifyItem {
 		return this;
 	}
 
+	public Tags getTag() {
+		return tag;
+	}
+
 }

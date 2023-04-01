@@ -26,4 +26,12 @@ public class ArtistTrack {
 		this.artist = artist;
 		this.track = track;
 	}
+
+	public Artist getArtist() {
+		return artist;
+	}
+
+	public Track getTrack() {
+		return track;
+	}
 }

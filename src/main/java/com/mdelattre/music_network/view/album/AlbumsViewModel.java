@@ -77,7 +77,10 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		try {
 			if (!(evt.getNewValue() instanceof Event)) {
 				if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
-					if (artist != evt.getNewValue()) {
+					if (evt.getNewValue() == null) {
+						artist = null;
+						albums.clear();
+					} else if (artist != evt.getNewValue()) {
 						artist = (Artist) evt.getNewValue();
 						albums.clear();
 						model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
