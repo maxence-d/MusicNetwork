@@ -10,6 +10,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
+import java.util.List;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
@@ -165,6 +166,28 @@ public class Controller implements PropertyChangeListener {
 		return null;
 	}
 
+	/**
+	 * Create a Track from a Track, or return if existing.
+	 * 
+	 * @param spTrack
+	 * @return
+	 */
+	public Track createTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
+		logger.fine("createTrack: %s", spTrack.getId());
+		try {
+			Track track = model.getTrack(spTrack.getId());
+			return (track != null) ? track : model.addTrack(toTrack(spTrack));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		return null;
+	}
+
+	/**
+	 * Add a SpTrack to the model, and link it to its artists
+	 * 
+	 * @param trackSimplified
+	 */
 	public void loadTrack(TrackSimplified trackSimplified) {
 		logger.fine("loadTrack: %s", trackSimplified);
 		try {
@@ -173,6 +196,27 @@ public class Controller implements PropertyChangeListener {
 				if (model.getArtistTracks(createArtist(artist), track) == null)
 					model.linkArtistTrack(createArtist(artist), track);
 			}
+			model.patchTrack(track);
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+	}
+
+	/**
+	 * Add a SpTrack to the model, and link it to its artists and album
+	 * 
+	 * @param spTrack
+	 */
+	public void loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
+		logger.fine("loadTrack: %s", spTrack);
+		try {
+			Track track = createTrack(spTrack);
+			for (ArtistSimplified artist : spTrack.getArtists()) {
+				if (model.getArtistTracks(createArtist(artist), track) == null)
+					model.linkArtistTrack(createArtist(artist), track);
+			}
+			Album album = createAlbum(spTrack.getAlbum());
+			track.setAlbum(album);
 			track.setShallow(false);
 			model.patchTrack(track);
 		} catch (Exception e) {
@@ -180,6 +224,12 @@ public class Controller implements PropertyChangeListener {
 		}
 	}
 
+	/**
+	 * Add a SpAlbum to the model, and link it to its artists. Iterates each track
+	 * and call loadTrack on each track.
+	 * 
+	 * @param albumSimplified
+	 */
 	public void loadAlbum(AlbumSimplified albumSimplified) {
 		logger.fine("loadAlbum: %s", albumSimplified);
 		try {
@@ -228,6 +278,34 @@ public class Controller implements PropertyChangeListener {
 			logger.exception(e);
 		}
 		return null;
+	}
+
+	/**
+	 * Add a Playlist to the model, and link it to its artists. Iterates each track
+	 * and call loadTrack on each track.
+	 * 
+	 * @param spPlaylist
+	 */
+	public void loadPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist) {
+		logger.fine("loadPlaylist: %s", spPlaylist);
+		try {
+			Playlist playlist = createPlaylist(spPlaylist);
+			List<se.michaelthelin.spotify.model_objects.specification.Track> tracks = sp
+					.getPlaylistItems(playlist.getId()).stream()
+					.map(track -> (se.michaelthelin.spotify.model_objects.specification.Track) track.getTrack())
+					.toList();
+
+			for (var track : tracks) {
+				loadTrack(track);
+				if (model.getPlaylistTracks(createPlaylist(spPlaylist), createTrack(track)) == null)
+					model.linkPlaylistTrack(createPlaylist(spPlaylist), createTrack(track));
+			}
+
+			playlist.setShallow(false);
+			model.patchPlaylist(playlist);
+		} catch (Exception e) {
+			logger.exception(e);
+		}
 	}
 
 }

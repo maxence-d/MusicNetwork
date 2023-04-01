@@ -5,7 +5,7 @@ import com.j256.ormlite.field.ForeignCollectionField;
 
 public class Album extends SpotifyItem {
 
-	@ForeignCollectionField
+	@ForeignCollectionField(eager = true)
 	ForeignCollection<Track> tracks;
 
 	public Album() {

@@ -33,8 +33,9 @@ public class ControllerTest {
 	final String ID_YAMATO = "5MjfN3Alk04OeXBoIM2zk6";
 	final String ID_KOTETSU = "3HTQwkzODrrWN29Ocy66e2";
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
-	final String ID_TRACK = "5XhxMq0dQNenKr6eDU79Ka";
-	final String ID_ALBUM = "72RDPs84Uf87a92q7GzhmT"; // Surges
+	final String ID_TRACK_1 = "38Apl80ZQXAC6h7KEbiAfL"; // THIEW, 1 artist
+	final String ID_TRACK_2 = "4CIso7kDVkOdYe9amDcjtZ"; // Tondo, 2 artists
+	final String ID_ALBUM = "0dU7IVb7rWEtuAGk0vRFAw"; // amputasion
 	final String NAME_ALBUM = "amputasion";
 	final String ID_PLAYLIST = "37SfGS8tKEprnm06U5vIAb";
 	final String NAME_PLAYLIST = "amputasion";
@@ -48,6 +49,10 @@ public class ControllerTest {
 
 	private ArtistSimplified mAS(String s) {
 		return new ArtistSimplified.Builder().setId(s).setName(s).build();
+	}
+
+	private se.michaelthelin.spotify.model_objects.specification.Playlist mP(String s) {
+		return new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder().setId(s).setName(s).build();
 	}
 
 	private se.michaelthelin.spotify.model_objects.specification.Album mAl(String s) {
@@ -132,10 +137,10 @@ public class ControllerTest {
 
 			assertNull(c.createTrack(new TrackSimplified.Builder().build()));
 
-			TrackSimplified trackSimplified = new TrackSimplified.Builder().setId(ID_TRACK).setName("Surges").build();
-			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
-			assertTrue(m.getTrack(ID_TRACK).isShallow());
-			assertEquals(new Track(ID_TRACK, "Surges"), c.createTrack(trackSimplified));
+			TrackSimplified trackSimplified = new TrackSimplified.Builder().setId(ID_TRACK_1).setName("Surges").build();
+			assertEquals(new Track(ID_TRACK_1, "Surges"), c.createTrack(trackSimplified));
+			assertTrue(m.getTrack(ID_TRACK_1).isShallow());
+			assertEquals(new Track(ID_TRACK_1, "Surges"), c.createTrack(trackSimplified));
 
 		} catch (Exception e) {
 			logger.exception(e);
@@ -152,9 +157,10 @@ public class ControllerTest {
 			assertNull(c.createPlaylist(
 					new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder().build()));
 
+			assertEquals(new Playlist(ID_PLAYLIST, NAME_PLAYLIST), c.createPlaylist(ID_PLAYLIST));
+
 			var playlist = new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder()
 					.setId(ID_PLAYLIST).setName(NAME_PLAYLIST).build();
-
 			assertEquals(new Playlist(ID_PLAYLIST, NAME_PLAYLIST), c.createPlaylist(playlist));
 			assertTrue(m.getPlaylist(ID_PLAYLIST).isShallow());
 			assertEquals(new Playlist(ID_PLAYLIST, NAME_PLAYLIST), c.createPlaylist(playlist));
@@ -172,17 +178,32 @@ public class ControllerTest {
 			Controller c = new Controller(m).setSp(sp);
 
 			assertDoesNotThrow(() -> c.createTrack(mTS("")));
+			m.drop();
 
-			TrackSimplified trackSimplified = mTS("myTrack", mAS("myArtist"));
+			// Load from TrackSimplified
+			TrackSimplified trackSimplified = sp.getAlbumTracks(ID_ALBUM).get(0);
 			c.loadTrack(trackSimplified);
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getArtistTrackss().size());
-			assertFalse(m.getTrack("myTrack").isShallow());
-			// Verify loading duplicate has no effect
-			c.loadTrack(trackSimplified);
+			assertEquals(0, m.getAlbums().size());
+			assertTrue(m.getTrack(trackSimplified.getId()).isShallow());
+
+			// Refresh via actual Track
+			c.loadTrack(sp.getTrack(trackSimplified.getId()));
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getArtistTrackss().size());
-			assertFalse(m.getTrack("myTrack").isShallow());
+			assertEquals(1, m.getAlbums().size());
+			assertEquals(1, m.getAlbums().get(0).getTracks().size()); // Album should have 1 track
+			assertFalse(m.getTrack(trackSimplified.getId()).isShallow());
+
+			// Direct load from Track
+			m.drop();
+			c.loadTrack(sp.getTrack(ID_TRACK_2));
+			assertEquals(2, m.getArtists().size());
+			assertEquals(2, m.getArtistTrackss().size());
+			assertEquals(1, m.getAlbums().size());
+			assertEquals(1, m.getAlbums().get(0).getTracks().size()); // Album should have 1 track
+			assertFalse(m.getTrack(ID_TRACK_2).isShallow());
 
 		} catch (Exception e) {
 			logger.exception(e);
@@ -218,6 +239,26 @@ public class ControllerTest {
 			assertEquals(1, m.getArtistAlbumss().size());
 			assertEquals(21, m.getArtistTrackss().size());
 			assertFalse(m.getAlbum(als.getId()).isShallow());
+
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_loadPlaylist() {
+		try {
+
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist = sp.getPlaylist(ID_PLAYLIST);
+			c.loadPlaylist(spPlaylist);
+			assertEquals(1, m.getArtists().size());
+			assertEquals(1, m.getPlaylists().size());
+			assertEquals(6, m.getPlaylistTrackss().size());
+			assertEquals(6, m.getArtistTrackss().size());
 
 		} catch (Exception e) {
 			logger.exception(e);

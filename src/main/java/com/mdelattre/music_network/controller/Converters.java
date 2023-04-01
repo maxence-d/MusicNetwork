@@ -35,6 +35,10 @@ public class Converters {
 		return new Track(spTrack.getId(), spTrack.getName());
 	}
 
+	public static Track toTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
+		return new Track(spTrack.getId(), spTrack.getName());
+	}
+
 	public static Playlist toPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist) {
 		return new Playlist(spPlaylist.getId(), spPlaylist.getName());
 	}

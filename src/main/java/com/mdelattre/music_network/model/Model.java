@@ -84,13 +84,13 @@ public class Model {
 	public Artist addArtist(Artist artist) throws SQLException {
 		getArtistDao().create(artist);
 		pcs.firePropertyChange("", null, new ArtistAddedEvent(artist));
-		return artist;
+		return getArtist(artist.getId());
 	}
 
 	public Album addAlbum(Album album) throws SQLException {
 		getAlbumDao().create(album);
 		pcs.firePropertyChange("", null, new AlbumAddedEvent(album));
-		return album;
+		return getAlbum(album.getId());
 	}
 
 	public Artist getArtist(String id) throws SQLException {
@@ -139,6 +139,21 @@ public class Model {
 		return result.size() == 0 ? null : result.get(0);
 	}
 
+	public void linkPlaylistTrack(Playlist playlist, Track track) throws SQLException {
+		getDao(PlaylistTrack.class).create(new PlaylistTrack(playlist, track));
+	}
+
+	public List<PlaylistTrack> getPlaylistTrackss() throws SQLException {
+		return getDao(PlaylistTrack.class).queryForAll();
+	}
+
+	public PlaylistTrack getPlaylistTracks(Playlist playlist, Track track) throws SQLException {
+		Map<String, Object> map = Map.of("playlist_id", playlist, "track_id", track);
+		List<PlaylistTrack> result = getDao(PlaylistTrack.class).queryForFieldValues(map);
+		assert (result.size() <= 1);
+		return result.size() == 0 ? null : result.get(0);
+	}
+
 	public Album patchAlbum(Album album) throws SQLException {
 		getAlbumDao().update(album);
 		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
@@ -160,7 +175,7 @@ public class Model {
 	public Track addTrack(Track track) throws SQLException {
 		getTrackDao().create(track);
 		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
-		return track;
+		return getTrack(track.getId());
 	}
 
 	public Track patchTrack(Track track) throws SQLException {
@@ -184,7 +199,7 @@ public class Model {
 	public Playlist addPlaylist(Playlist playlist) throws SQLException {
 		getPlaylistDao().create(playlist);
 		pcs.firePropertyChange("", null, new PlaylistAddedEvent(playlist));
-		return playlist;
+		return getPlaylist(playlist.getId());
 	}
 
 	public Playlist patchPlaylist(Playlist playlist) throws SQLException {

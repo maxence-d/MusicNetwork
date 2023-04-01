@@ -150,6 +150,10 @@ public class SpotifyService {
 		return tracks;
 	}
 
+	public Track getTrack(String spId) throws ParseException, SpotifyWebApiException, IOException {
+		return spotifyApi.getTrack(spId).build().execute();
+	}
+
 	public Playlist getPlaylist(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getPlaylist(spId).build();
 		return request.execute();
