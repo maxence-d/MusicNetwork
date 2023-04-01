@@ -83,7 +83,7 @@ public class NorthPanel extends JPanel {
 			}
 		});
 
-		JCheckBox cbHideUnknown = new JCheckBox("Hide Unknown");
+		JCheckBox cbHideUnknown = new JCheckBox("Hide Placeholders");
 		GridBagConstraints gbc_cbHideUnknown = new GridBagConstraints();
 		gbc_cbHideUnknown.insets = new Insets(0, 0, 5, 5);
 		gbc_cbHideUnknown.gridx = 2;

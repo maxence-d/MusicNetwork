@@ -143,10 +143,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (artist.getCompletion() == 0)
-					return false;
-				else
-					return true;
+				return !artist.isShallow();
 			}
 		};
 
