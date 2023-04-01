@@ -158,7 +158,7 @@ public class Model {
 	public Album patchAlbum(Album album) throws SQLException {
 		getAlbumDao().update(album);
 		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
-		return album;
+		return getAlbumDao().queryForId(album.getId());
 	}
 
 	public Dao<Track, String> getTrackDao() {
@@ -182,7 +182,7 @@ public class Model {
 	public Track patchTrack(Track track) throws SQLException {
 		getTrackDao().update(track);
 		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
-		return track;
+		return getTrackDao().queryForId(track.getId());
 	}
 
 	public Dao<Playlist, String> getPlaylistDao() {
@@ -206,13 +206,17 @@ public class Model {
 	public Playlist patchPlaylist(Playlist playlist) throws SQLException {
 		getPlaylistDao().update(playlist);
 		pcs.firePropertyChange("", null, new PlaylistPatchedEvent(playlist));
-		return playlist;
+		return getPlaylistDao().queryForId(playlist.getId());
 	}
 
 	public Artist patchArtist(Artist artist) throws SQLException {
 		getArtistDao().update(artist);
 		pcs.firePropertyChange("", null, new ArtistPatchedEvent(artist));
-		return artist;
+		return getArtistDao().queryForId(artist.getId());
+	}
+
+	public List<ArtistAlbum> getAlbumsForArtist(Artist artist) throws SQLException {
+		return getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId());
 	}
 
 }

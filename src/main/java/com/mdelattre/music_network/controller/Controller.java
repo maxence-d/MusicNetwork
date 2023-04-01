@@ -189,8 +189,9 @@ public class Controller implements PropertyChangeListener {
 	 * Add a SpTrack to the model, and link it to its artists
 	 * 
 	 * @param trackSimplified
+	 * @return
 	 */
-	public void loadTrack(TrackSimplified trackSimplified) {
+	public Track loadTrack(TrackSimplified trackSimplified) {
 		logger.fine("loadTrack: %s", trackSimplified);
 		try {
 			Track track = createTrack(trackSimplified);
@@ -198,10 +199,13 @@ public class Controller implements PropertyChangeListener {
 				if (model.getArtistTracks(createArtist(artist), track) == null)
 					model.linkArtistTrack(createArtist(artist), track);
 			}
-			model.patchTrack(track);
+			track = model.patchTrack(track);
+			return track;
 		} catch (Exception e) {
 			logger.exception(e);
+			return null;
 		}
+
 	}
 
 	/**
@@ -240,11 +244,22 @@ public class Controller implements PropertyChangeListener {
 				if (model.getArtistAlbums(createArtist(artist), album) == null)
 					model.linkArtistAlbum(createArtist(artist), album);
 			}
-			for (TrackSimplified track : sp.getAlbumTracks(albumSimplified.getId())) {
-				loadTrack(track);
+			for (TrackSimplified spTrack : sp.getAlbumTracks(albumSimplified.getId())) {
+				Track track = loadTrack(spTrack);
+				if (track != null) {
+					track.setAlbum(album);
+					model.patchTrack(track);
+					// Make sure to credit uncredited artists
+					for (ArtistSimplified spArtist : spTrack.getArtists()) {
+						if (model.getArtistAlbums(createArtist(spArtist), album) == null)
+							model.linkArtistAlbum(createArtist(spArtist), album);
+						if (model.getArtistTracks(createArtist(spArtist), track) == null)
+							model.linkArtistTrack(createArtist(spArtist), track);
+					}
+				}
 			}
 			album.setShallow(false);
-			model.patchAlbum(album);
+			album = model.patchAlbum(album);
 			return album;
 		} catch (Exception e) {
 			logger.exception(e);
@@ -273,7 +288,7 @@ public class Controller implements PropertyChangeListener {
 			}
 
 			artist.setShallow(false);
-			model.patchArtist(artist);
+			artist = model.patchArtist(artist);
 		} catch (Exception e) {
 			logger.exception(e);
 		}

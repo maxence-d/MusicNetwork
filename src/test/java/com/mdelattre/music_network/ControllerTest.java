@@ -227,19 +227,29 @@ public class ControllerTest {
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(6, m.getTracks().size());
+			assertEquals(m.getAlbum(ID_ALBUM), m.getTracks().get(0).getAlbum()); // check mapping to album
 			assertEquals(6, m.getArtistTrackss().size());
 			assertFalse(m.getAlbum(als.getId()).isShallow());
 
-			m.drop();
 			// Album with 11 artists and 10 tracks
+			m.drop();
 			als = sp.getSimplifiedAlbums(ID_AKUGI).stream().filter(a -> a.getId().equals("2BTvsp97py2Vr8EgNV9CP6"))
 					.toList().get(0);
 			c.loadAlbum(als);
 			assertEquals(10, m.getTracks().size());
 			assertEquals(11, m.getArtists().size());
-			assertEquals(1, m.getArtistAlbumss().size());
+			assertEquals(11, m.getArtistAlbumss().size());
 			assertEquals(21, m.getArtistTrackss().size());
 			assertFalse(m.getAlbum(als.getId()).isShallow());
+
+			// test uncredited artist in album
+			m.drop();
+			c.loadAlbum(sp.getSimplifiedAlbums("1LrLutXxJnTNYVekd2C5ag").get(7));
+			assertEquals(1, m.getTracks().size());
+			assertEquals(2, m.getArtists().size());
+			assertEquals(2, m.getArtistAlbumss().size());
+			assertEquals(2, m.getArtistTrackss().size());
+			assertFalse(m.getAlbum("0cJu7i9DiEOCyyyaO74C3K").isShallow());
 
 		} catch (Exception e) {
 			logger.exception(e);
@@ -288,7 +298,7 @@ public class ControllerTest {
 			c.loadArtist(artist);
 			assertEquals(16, m.getArtists().size());
 			assertEquals(6, m.getAlbums().size());
-			assertEquals(7, m.getArtistAlbumss().size());
+			assertEquals(24, m.getArtistAlbumss().size());
 			assertEquals(41, m.getArtistTrackss().size());
 			assertEquals(22, m.getTracks().size());
 			assertEquals(0, m.getPlaylists().size());

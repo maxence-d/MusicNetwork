@@ -20,6 +20,7 @@ import javax.swing.table.TableRowSorter;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Album;
+import com.mdelattre.music_network.view.GuiEvents;
 
 public class AlbumTable extends JTable implements PropertyChangeListener {
 
@@ -42,13 +43,13 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRowCount() == -1) {
-					pcs.firePropertyChange(LegacyEvents.ALBUM_SELECTED, null, null);
+					pcs.firePropertyChange(GuiEvents.ALBUM_SELECTED, null, null);
 				} else if (getSelectedRowCount() == 1) {
-					pcs.firePropertyChange(LegacyEvents.ALBUM_SELECTED, null,
+					pcs.firePropertyChange(GuiEvents.ALBUM_SELECTED, null,
 							albumTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				} else {
 					ArrayList<Album> albums = getSelectedAlbums();
-					pcs.firePropertyChange(LegacyEvents.ALBUMS_SELECTED, null, albums);
+					pcs.firePropertyChange(GuiEvents.ALBUMS_SELECTED, null, albums);
 				}
 			}
 		});
@@ -139,10 +140,10 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CB_ALBUM_HIDE_UNKNOWN) {
+		if (evt.getPropertyName() == GuiEvents.CB_ALBUM_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			albumTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == LegacyEvents.CB_ALBUM_HIDE_COMPLETE) {
+		} else if (evt.getPropertyName() == GuiEvents.CB_ALBUM_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			albumTableModel.fireTableDataChanged();
 		}

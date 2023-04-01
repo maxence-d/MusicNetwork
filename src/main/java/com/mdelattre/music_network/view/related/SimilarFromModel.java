@@ -65,7 +65,8 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
-			this.artists = new ArrayList<Artist>(controller.getSimilarFrom((Artist) evt.getNewValue()));
+			// this.artists = new ArrayList<Artist>(controller.getSimilarFrom((Artist)
+			// evt.getNewValue()));
 			fireTableDataChanged();
 		}
 	}

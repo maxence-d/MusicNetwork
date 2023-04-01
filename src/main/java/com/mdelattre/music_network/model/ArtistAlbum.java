@@ -14,10 +14,10 @@ public class ArtistAlbum {
 	@DatabaseField(generatedId = true)
 	int id;
 
-	@DatabaseField(foreign = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true)
 	Artist artist;
 
-	@DatabaseField(foreign = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true)
 	Album album;
 
 	ArtistAlbum() {
@@ -44,6 +44,14 @@ public class ArtistAlbum {
 			return false;
 		ArtistAlbum other = (ArtistAlbum) obj;
 		return Objects.equals(album, other.album) && Objects.equals(artist, other.artist);
+	}
+
+	public Artist getArtist() {
+		return artist;
+	}
+
+	public Album getAlbum() {
+		return album;
 	}
 
 }

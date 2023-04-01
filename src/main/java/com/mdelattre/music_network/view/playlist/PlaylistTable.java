@@ -45,7 +45,6 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			public int compare(String o1, String o2) {
 				return Integer.compare(Integer.parseInt(StringUtils.chop(o1)), Integer.parseInt(StringUtils.chop(o2)));
 			}
-
 		});
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);

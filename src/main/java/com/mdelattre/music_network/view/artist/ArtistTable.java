@@ -21,6 +21,7 @@ import javax.swing.table.TableRowSorter;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.view.GuiEvents;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -45,12 +46,12 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				if (e.getValueIsAdjusting())
 					return;
 				if (getSelectedRow() == -1) {
-					pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, null);
+					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, null);
 					return;
 				}
 
 				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
-				pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
+				pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, artist);
 			}
 		});
 		setModel(artistTableModel);
@@ -174,13 +175,13 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 
-		if (evt.getPropertyName() == LegacyEvents.CB_ARTIST_HIDE_UNKNOWN) {
+		if (evt.getPropertyName() == GuiEvents.CB_ARTIST_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == LegacyEvents.CB_ARTIST_HIDE_COMPLETE) {
+		} else if (evt.getPropertyName() == GuiEvents.CB_ARTIST_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == LegacyEvents.CB_FOLLOWED_ONLY) {
+		} else if (evt.getPropertyName() == GuiEvents.CB_FOLLOWED_ONLY) {
 			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
 		} else if (evt.getPropertyName() == LegacyEvents.SELECT_ARTIST) {

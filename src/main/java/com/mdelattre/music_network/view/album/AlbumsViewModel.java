@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.view.album;
 
+import static com.mdelattre.music_network.Main.model;
+
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -12,15 +14,18 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
 import com.mdelattre.music_network.controller.events.Event;
-import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.model.Album;
+import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.view.GuiEvents;
+
+import madeutils.MadeException;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
+	private Artist artist;
 	private List<Album> albums = new ArrayList<>();
 	private String[] columnNames = { "Name", "Tracks" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private LegacyController controller;
 
 	public AlbumsViewModel() {
 		super();
@@ -55,7 +60,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return null;
 		switch (columnIndex) {
 		case 0:
-			return albums.get(rowIndex);
+			return albums.get(rowIndex).getName();
 		case 1:
 			return albums.get(rowIndex).getTracks().size();
 		}
@@ -69,18 +74,30 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
+		try {
+			if (!(evt.getNewValue() instanceof Event)) {
+				if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
+					if (artist != evt.getNewValue()) {
+						artist = (Artist) evt.getNewValue();
+						albums.clear();
+						model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
+						fireTableDataChanged();
+					}
+				}
+			} else {
+				Event e = (Event) evt.getNewValue();
 
-		if (!(evt.getNewValue() instanceof Event))
-			return;
-		Event e = (Event) evt.getNewValue();
-
-		if (evt.getNewValue() instanceof AlbumAddedEvent) {
-			// albums.add(e.as(AlbumAddedEvent.class).album);
-			// fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-		} else if (evt.getNewValue() instanceof AlbumPatchedEvent) {
-			int index = albums.indexOf(e.as(AlbumAddedEvent.class).album);
-			if (index != -1)
-				fireTableRowsUpdated(index, index);
+				if (evt.getNewValue() instanceof AlbumAddedEvent) {
+					// albums.add(e.as(AlbumAddedEvent.class).album);
+					// fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+				} else if (evt.getNewValue() instanceof AlbumPatchedEvent) {
+					int index = albums.indexOf(e.as(AlbumPatchedEvent.class).album);
+					if (index != -1)
+						fireTableRowsUpdated(index, index);
+				}
+			}
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 
 	}

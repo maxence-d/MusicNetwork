@@ -20,6 +20,8 @@ import madeutils.MadeUtils;
 public class Main {
 	static MadeLogger logger = MadeUtils.getLogger();
 
+	static Model model = null;
+
 	public static void main(String[] args) {
 
 		FlatDarkLaf.setSystemColorGetter(name -> {
@@ -28,7 +30,6 @@ public class Main {
 		FlatDarkLaf.setup();
 		FlatDarkLaf.updateUI();
 
-		Model model = null;
 		try {
 			model = new Model("MusicNetwork", true);
 			Controller controller = new Controller(model);
@@ -40,6 +41,9 @@ public class Main {
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange("", null, new ArtistInputEvent(
 					"https://open.spotify.com/artist/6zRQFFhjTlS6lVM8pGT2uC?si=vCgKwEgWQ_GtMTYgiNXSzQ"));
+			pcs.firePropertyChange("", null, new ArtistInputEvent(
+					"https://open.spotify.com/artist/6oZfAOrVYegzxjJaaQ0LpA?si=61UcKqPYR4eJYLgSrcHzVQ"));
+			pcs.firePropertyChange("", null, new ArtistInputEvent("1LrLutXxJnTNYVekd2C5ag"));
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 			view.setSize(800, 600);
 			view.pack();
@@ -54,6 +58,10 @@ public class Main {
 			logger.exception(e);
 		}
 
+	}
+
+	public static Model model() {
+		return model;
 	}
 
 }
