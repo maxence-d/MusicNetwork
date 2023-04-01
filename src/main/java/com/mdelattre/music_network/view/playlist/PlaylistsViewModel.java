@@ -11,7 +11,6 @@ import javax.swing.table.AbstractTableModel;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 
@@ -76,12 +75,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
-			controller = MainWindow.controller();
-			this.playlists = MainWindow.controller().getPlaylists();
-			if (getRowCount() > 0)
-				fireTableRowsInserted(0, getRowCount() - 1);
-		} else if (evt.getPropertyName() == LegacyEvents.NEW_PLAYLIST) {
+		if (evt.getPropertyName() == LegacyEvents.NEW_PLAYLIST) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			this.playlists.add(playlist);
 			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);

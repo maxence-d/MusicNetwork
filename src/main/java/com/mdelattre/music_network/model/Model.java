@@ -16,6 +16,7 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
 import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
 import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
+import com.mdelattre.music_network.controller.events.ArtistPatchedEvent;
 import com.mdelattre.music_network.controller.events.PlaylistAddedEvent;
 import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
 import com.mdelattre.music_network.controller.events.TrackAddedEvent;
@@ -206,6 +207,12 @@ public class Model {
 		getPlaylistDao().update(playlist);
 		pcs.firePropertyChange("", null, new PlaylistPatchedEvent(playlist));
 		return playlist;
+	}
+
+	public Artist patchArtist(Artist artist) throws SQLException {
+		getArtistDao().update(artist);
+		pcs.firePropertyChange("", null, new ArtistPatchedEvent(artist));
+		return artist;
 	}
 
 }

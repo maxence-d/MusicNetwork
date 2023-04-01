@@ -19,9 +19,7 @@ import javax.swing.table.TableRowSorter;
 
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
-
-import se.michaelthelin.spotify.model_objects.specification.Album;
+import com.mdelattre.music_network.model.Album;
 
 public class AlbumTable extends JTable implements PropertyChangeListener {
 
@@ -100,7 +98,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Album album = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getCompletion(album).completed)
+				if (album.getCompletion() == 100)
 					return false;
 				else
 					return true;
@@ -114,7 +112,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Album album = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getCompletion(album).total == 0)
+				if (album.getCompletion() == 0)
 					return false;
 				else
 					return true;

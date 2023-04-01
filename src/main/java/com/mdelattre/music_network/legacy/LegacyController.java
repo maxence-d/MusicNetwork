@@ -78,8 +78,7 @@ public class LegacyController implements PropertyChangeListener {
 		loadModel();
 		CompletionUtils.setModel(legacyModel);
 		TagUtils.setModel(legacyModel);
-		legacyModel.followed = new HashSet<>(sp.getFollowed());
-		pcs.firePropertyChange(LegacyEvents.CONTROLLER_INITIALIZED, false, this);
+		// legacyModel.followed = new HashSet<>(sp.getFollowed());
 
 	}
 

@@ -21,7 +21,6 @@ import javax.swing.table.TableRowSorter;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
-import com.mdelattre.music_network.view.MainWindow;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -129,7 +128,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getCompletion(artist).completed)
+				if (artist.getCompletion() == 100)
 					return false;
 				else
 					return true;
@@ -143,7 +142,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getCompletion(artist).total == 0)
+				if (artist.getCompletion() == 0)
 					return false;
 				else
 					return true;
@@ -157,7 +156,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				return MainWindow.controller().isFollowed(artist);
+				return artist.isFollowed();
 			}
 		};
 		List<RowFilter<ArtistsViewModel, Integer>> filters = new ArrayList<>();

@@ -30,6 +30,7 @@ public class ControllerTest {
 	static MadeLogger logger = MadeUtils.getLogger();
 	final String ID_AKUGI = "0fnsmXaEtgLxvE8j1Q5R5N";
 	final String ID_SITUASION = "3DZHdWJBEltyQSd8krWwze";
+	final String ID_FINGERRUNS = "6zRQFFhjTlS6lVM8pGT2uC";
 	final String ID_YAMATO = "5MjfN3Alk04OeXBoIM2zk6";
 	final String ID_KOTETSU = "3HTQwkzODrrWN29Ocy66e2";
 	final String ID_COLLAB_ALBUM = "6I3nkypiRiWGhmkb6YWHW5";
@@ -260,6 +261,38 @@ public class ControllerTest {
 			assertEquals(6, m.getPlaylistTrackss().size());
 			assertEquals(6, m.getArtistTrackss().size());
 
+		} catch (Exception e) {
+			logger.exception(e);
+			assert (false);
+		}
+	}
+
+	@Test
+	public void test_loadArtist() {
+		try {
+
+			Model m = new Model("test_mn", true);
+			Controller c = new Controller(m).setSp(sp);
+
+			Artist artist = c.createArtist(ID_FINGERRUNS);
+			c.loadArtist(artist);
+			assertEquals(1, m.getArtists().size());
+			assertEquals(1, m.getAlbums().size());
+			assertEquals(3, m.getTracks().size());
+			assertEquals(1, m.getArtistAlbumss().size());
+			assertEquals(3, m.getArtistTrackss().size());
+			assertEquals(0, m.getPlaylists().size());
+			assertEquals(0, m.getPlaylistTrackss().size());
+
+			artist = c.createArtist(ID_AKUGI);
+			c.loadArtist(artist);
+			assertEquals(16, m.getArtists().size());
+			assertEquals(6, m.getAlbums().size());
+			assertEquals(7, m.getArtistAlbumss().size());
+			assertEquals(41, m.getArtistTrackss().size());
+			assertEquals(22, m.getTracks().size());
+			assertEquals(0, m.getPlaylists().size());
+			assertEquals(0, m.getPlaylistTrackss().size());
 		} catch (Exception e) {
 			logger.exception(e);
 			assert (false);

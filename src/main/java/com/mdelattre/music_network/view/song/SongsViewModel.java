@@ -12,7 +12,6 @@ import javax.swing.table.AbstractTableModel;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -75,9 +74,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
-			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == LegacyEvents.ALBUM_SELECTED) {
+		if (evt.getPropertyName() == LegacyEvents.ALBUM_SELECTED) {
 			setAlbumSongs((Album) evt.getNewValue());
 		} else if (evt.getPropertyName() == LegacyEvents.ALBUMS_SELECTED) {
 			this.tracks.clear();

@@ -11,7 +11,6 @@ import javax.swing.table.AbstractTableModel;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
 
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 
@@ -65,9 +64,7 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
-			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
+		if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
 			this.artists = new ArrayList<Artist>(controller.getSimilarFrom((Artist) evt.getNewValue()));
 			fireTableDataChanged();
 		}

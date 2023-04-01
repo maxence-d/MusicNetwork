@@ -59,7 +59,9 @@ public class Controller implements PropertyChangeListener {
 		// ArtistInputEvent
 		if (evt.getNewValue() instanceof ArtistInputEvent) {
 			var event = e.as(ArtistInputEvent.class);
-			createArtist(cleanArtistUserInput(event.userInput));
+			Artist artist = createArtist(cleanArtistUserInput(event.userInput));
+			if (artist != null)
+				loadArtist(artist);
 		}
 	}
 
@@ -230,7 +232,7 @@ public class Controller implements PropertyChangeListener {
 	 * 
 	 * @param albumSimplified
 	 */
-	public void loadAlbum(AlbumSimplified albumSimplified) {
+	public Album loadAlbum(AlbumSimplified albumSimplified) {
 		logger.fine("loadAlbum: %s", albumSimplified);
 		try {
 			Album album = createAlbum(albumSimplified);
@@ -243,6 +245,35 @@ public class Controller implements PropertyChangeListener {
 			}
 			album.setShallow(false);
 			model.patchAlbum(album);
+			return album;
+		} catch (Exception e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
+	/**
+	 * Add a Artist to the model, and fully load it.
+	 * 
+	 * @param spArtist
+	 */
+	public void loadArtist(Artist artist) {
+		logger.fine("loadArtist: %s", artist);
+		try {
+			List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
+
+			for (AlbumSimplified albumSimplified : albumSimplifieds) {
+				Album album = loadAlbum(albumSimplified);
+				if (model.getArtistAlbums(artist, album) == null)
+					model.linkArtistAlbum(artist, album);
+				for (Track track : album.getTracks()) {
+					if (model.getArtistTracks(artist, track) == null)
+						model.linkArtistTrack(artist, track);
+				}
+			}
+
+			artist.setShallow(false);
+			model.patchArtist(artist);
 		} catch (Exception e) {
 			logger.exception(e);
 		}

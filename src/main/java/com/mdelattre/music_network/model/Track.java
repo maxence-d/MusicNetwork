@@ -1,11 +1,15 @@
 package com.mdelattre.music_network.model;
 
 import com.j256.ormlite.field.DatabaseField;
+import com.mdelattre.music_network.controller.Tags;
 
 public class Track extends SpotifyItem {
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = true)
 	Album album;
+
+	@DatabaseField(canBeNull = false)
+	Tags tag;
 
 	public Track() {
 
@@ -13,6 +17,7 @@ public class Track extends SpotifyItem {
 
 	public Track(String id, String name) {
 		super(id, name);
+		tag = Tags.NEW;
 	}
 
 	public Album getAlbum() {

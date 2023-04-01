@@ -1,11 +1,16 @@
 package com.mdelattre.music_network;
 
 import java.awt.Color;
+import java.beans.PropertyChangeSupport;
 
 import javax.swing.JFrame;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.Security;
+import com.mdelattre.music_network.controller.SpotifyService;
+import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -25,9 +30,16 @@ public class Main {
 
 		Model model = null;
 		try {
-			model = new Model("MusicNetwork", false);
+			model = new Model("MusicNetwork", true);
 			Controller controller = new Controller(model);
+			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
+					Security.ACCESS_TOKEN);
+			controller.setSp(sp);
 			MainWindow view = new MainWindow(null);
+
+			PropertyChangeSupport pcs = Pcs.pcs();
+			pcs.firePropertyChange("", null, new ArtistInputEvent(
+					"https://open.spotify.com/artist/6zRQFFhjTlS6lVM8pGT2uC?si=vCgKwEgWQ_GtMTYgiNXSzQ"));
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 			view.setSize(800, 600);
 			view.pack();

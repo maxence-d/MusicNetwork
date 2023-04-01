@@ -9,13 +9,11 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
+import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
+import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.legacy.LegacyController;
-import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
-
-import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
+import com.mdelattre.music_network.model.Album;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
@@ -44,8 +42,8 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 	}
 
 	public Class<? extends Object> getColumnClass(int c) {
-		var value =  getValueAt(0, c);
-		if (value != null) 
+		var value = getValueAt(0, c);
+		if (value != null)
 			return value.getClass();
 		else
 			return Class.class;
@@ -53,15 +51,15 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
-		if (rowIndex >= albums.size()) 
-			return null ;
+		if (rowIndex >= albums.size())
+			return null;
 		switch (columnIndex) {
 		case 0:
 			return albums.get(rowIndex);
 		case 1:
-			return albums.get(rowIndex).getTracks().getItems().length;
+			return albums.get(rowIndex).getTracks().size();
 		}
-			
+
 		return null;
 	}
 
@@ -71,17 +69,20 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CONTROLLER_INITIALIZED) {
-			controller = MainWindow.controller();
-		} else if (evt.getPropertyName() == LegacyEvents.TRACK_CHANGED) {
-			TrackSimplified track = (TrackSimplified) evt.getNewValue();
-			int row = albums.indexOf(controller.getAlbumForTrack(track));
-			fireTableRowsUpdated(row, row);
-		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
-			Artist artist = (Artist) evt.getNewValue();
-			albums = new ArrayList<Album>(controller.getAlbumsForArtist(artist));
-			fireTableDataChanged();
+
+		if (!(evt.getNewValue() instanceof Event))
+			return;
+		Event e = (Event) evt.getNewValue();
+
+		if (evt.getNewValue() instanceof AlbumAddedEvent) {
+			// albums.add(e.as(AlbumAddedEvent.class).album);
+			// fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+		} else if (evt.getNewValue() instanceof AlbumPatchedEvent) {
+			int index = albums.indexOf(e.as(AlbumAddedEvent.class).album);
+			if (index != -1)
+				fireTableRowsUpdated(index, index);
 		}
+
 	}
 
 	public void clear() {
