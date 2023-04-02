@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.view.playlist;
 
+import static com.mdelattre.music_network.Main.model;
+
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -9,17 +11,19 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.legacy.LegacyController;
-import com.mdelattre.music_network.legacy.LegacyEvents;
+import com.mdelattre.music_network.controller.events.Event;
+import com.mdelattre.music_network.controller.events.PlaylistAddedEvent;
+import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
+import com.mdelattre.music_network.controller.events.PlaylistsAddedEvent;
+import com.mdelattre.music_network.model.Playlist;
 
-import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import madeutils.MadeException;
 
 public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Playlist> playlists = new ArrayList<>();
 	private String[] columnNames = { "Id", "Owner", "Name", "Songs", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private LegacyController controller;
 
 	public PlaylistsViewModel() {
 		super();
@@ -28,7 +32,6 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return playlists.size();
 	}
 
@@ -58,13 +61,13 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		case 0:
 			return playlist.getId();
 		case 1:
-			return playlist.getOwner().getDisplayName();
+			return playlist.getOwner();
 		case 2:
 			return playlist.getName();
 		case 3:
-			return controller.getPlaylistTracks(playlist).size();
+			return model().getTracksForPlaylist(playlist).size();
 		case 4:
-			return controller.getCompletion(playlist).toString();
+			return 0;
 		}
 		return null;
 	}
@@ -75,19 +78,25 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.NEW_PLAYLIST) {
-			Playlist playlist = (Playlist) evt.getNewValue();
-			this.playlists.add(playlist);
-			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-		} else if (evt.getPropertyName() == LegacyEvents.UPDATED_PLAYLIST) {
-			Playlist playlist = (Playlist) evt.getNewValue();
-			var rowIndex = playlists.indexOf(playlist);
-			fireTableRowsUpdated(rowIndex, rowIndex);
-		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_CHANGED) {
-			Playlist playlist = (Playlist) evt.getNewValue();
-			var rowIndex = playlists.indexOf(playlist);
-			fireTableRowsUpdated(rowIndex, rowIndex);
-			fireTableDataChanged();
+		try {
+			if (!(evt.getNewValue() instanceof Event)) {
+			} else {
+				Event e = (Event) evt.getNewValue();
+				if (evt.getNewValue() instanceof PlaylistAddedEvent) {
+					playlists.add(e.as(PlaylistAddedEvent.class).playlist);
+					fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+				} else if (evt.getNewValue() instanceof PlaylistsAddedEvent) {
+					playlists.addAll(e.as(PlaylistsAddedEvent.class).playlists);
+					if (getRowCount() > 0)
+						fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
+				} else if (evt.getNewValue() instanceof PlaylistPatchedEvent) {
+					int index = playlists.indexOf(e.as(PlaylistPatchedEvent.class).playlist);
+					if (index != -1)
+						fireTableRowsUpdated(index, index);
+				}
+			}
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 

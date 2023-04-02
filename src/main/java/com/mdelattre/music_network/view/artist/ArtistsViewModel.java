@@ -76,7 +76,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
 		} else if (evt.getNewValue() instanceof ArtistsAddedEvent) {
 			artists.addAll(e.as(ArtistsAddedEvent.class).artists);
-			fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
+			if (getRowCount() > 0)
+				fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
 		}
 	}
 

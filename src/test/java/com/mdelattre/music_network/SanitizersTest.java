@@ -18,11 +18,11 @@ public class SanitizersTest {
 	@Test
 	public void test_cleanArtistUserInput() {
 		assertEquals(
-				Sanitizers.cleanArtistUserInput(
+				Sanitizers.cleanUserInput(
 						"https://open.spotify.com/artist/7rNZaXvNg2hfUGxQqd0nPe?si=p7EfTgC8SsuSqLD0dc7eIQ"),
 				"7rNZaXvNg2hfUGxQqd0nPe");
-		assertEquals(Sanitizers.cleanArtistUserInput("24YRwiUM8Lj1bamuYNbeEr"), "24YRwiUM8Lj1bamuYNbeEr");
-		assertEquals(Sanitizers.cleanArtistUserInput("https://open.spotify.com/artist/6mEQK9m2krja6X1cfsAjfl"),
+		assertEquals(Sanitizers.cleanUserInput("24YRwiUM8Lj1bamuYNbeEr"), "24YRwiUM8Lj1bamuYNbeEr");
+		assertEquals(Sanitizers.cleanUserInput("https://open.spotify.com/artist/6mEQK9m2krja6X1cfsAjfl"),
 				"6mEQK9m2krja6X1cfsAjfl");
 	}
 

@@ -10,7 +10,7 @@ import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.Security;
 import com.mdelattre.music_network.controller.SpotifyService;
-import com.mdelattre.music_network.controller.events.ArtistInputEvent;
+import com.mdelattre.music_network.controller.events.PlaylistInputEvent;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -31,7 +31,8 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
-			model = new Model("MusicNetwork", false);
+			model = new Model("MusicNetwork", true);
+			// model = new Model("MusicNetwork", false);
 			MainWindow view = new MainWindow(null);
 			Controller controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
@@ -39,14 +40,9 @@ public class Main {
 			controller.setSp(sp);
 
 			PropertyChangeSupport pcs = Pcs.pcs();
-			pcs.firePropertyChange("", null,
-					new ArtistInputEvent("https://open.spotify.com/artist/1hc79eeqMB6cx3cypuiR6J"));
+			pcs.firePropertyChange("", null, new PlaylistInputEvent(
+					"https://open.spotify.com/playlist/37i9dQZF1E4uNYLW3wU0SY?si=61dd646ca0244384"));
 
-			if (false) {
-				pcs.firePropertyChange("", null, new ArtistInputEvent(
-						"https://open.spotify.com/artist/6oZfAOrVYegzxjJaaQ0LpA?si=61UcKqPYR4eJYLgSrcHzVQ"));
-				pcs.firePropertyChange("", null, new ArtistInputEvent("1LrLutXxJnTNYVekd2C5ag"));
-			}
 			// controller.refreshFollowed();
 
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

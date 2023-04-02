@@ -2,6 +2,7 @@ package com.mdelattre.music_network.model;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,11 @@ import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
 import com.mdelattre.music_network.controller.events.TrackAddedEvent;
 import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
 
+import madeutils.MadeLogger;
+import madeutils.MadeUtils;
+
 public class Model {
+	static MadeLogger logger = MadeUtils.getLogger();
 
 	private Set<Dao<?, ?>> daos = new HashSet<Dao<?, ?>>();
 	private ConnectionSource connectionSource;
@@ -226,6 +231,20 @@ public class Model {
 	public List<ArtistTrack> getArtistsForTrack(Track track) throws SQLException {
 		return getDao(ArtistTrack.class).queryForEq("track_id", track.getId());
 
+	}
+
+	public List<Artist> getArtistsForAlbum(Album album) throws SQLException {
+		return getDao(ArtistAlbum.class).queryForEq("album_id", album.getId()).stream().map(aa -> aa.artist).toList();
+	}
+
+	public List<Track> getTracksForPlaylist(Playlist playlist) {
+		try {
+			return getDao(PlaylistTrack.class).queryForEq("playlist_id", playlist.getId()).stream().map(aa -> aa.track)
+					.toList();
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<Track>();
+		}
 	}
 
 }

@@ -1,5 +1,8 @@
 package com.mdelattre.music_network.view.playlist;
 
+import static com.mdelattre.music_network.Main.model;
+import static com.mdelattre.music_network.controller.CompletionUtils.getCompletion;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
@@ -23,9 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-import com.mdelattre.music_network.view.MainWindow;
-
-import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import com.mdelattre.music_network.model.Playlist;
 
 public class PlaylistTable extends JTable implements PropertyChangeListener {
 
@@ -154,7 +155,8 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Playlist playlist = entry.getModel().getAt(entry.getIdentifier());
-				if (MainWindow.controller().getCompletion(playlist).completed)
+				long completion = getCompletion(model().getTracksForPlaylist(playlist));
+				if (completion == 100)
 					return false;
 				else
 					return true;

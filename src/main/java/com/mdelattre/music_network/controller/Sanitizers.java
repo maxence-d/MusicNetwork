@@ -2,7 +2,7 @@ package com.mdelattre.music_network.controller;
 
 public class Sanitizers {
 
-	public static String cleanArtistUserInput(String input) {
+	public static String cleanUserInput(String input) {
 		if (input.contains("https://open.spotify.com")) {
 			if (input.indexOf("?") >= 0)
 				input = input.substring(input.lastIndexOf("/") + 1, input.indexOf("?"));

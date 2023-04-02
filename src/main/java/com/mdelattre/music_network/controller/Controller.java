@@ -4,18 +4,23 @@ import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toPlaylist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
-import static com.mdelattre.music_network.controller.Sanitizers.cleanArtistUserInput;
+import static com.mdelattre.music_network.controller.Sanitizers.cleanUserInput;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
+
+import org.apache.hc.core5.http.ParseException;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.controller.events.ArtistLoadEvent;
 import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
 import com.mdelattre.music_network.controller.events.Event;
+import com.mdelattre.music_network.controller.events.PlaylistInputEvent;
+import com.mdelattre.music_network.controller.events.PlaylistsAddedEvent;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
@@ -24,6 +29,7 @@ import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -41,6 +47,7 @@ public class Controller implements PropertyChangeListener {
 		// Sync GUI with the model
 		try {
 			pcs.firePropertyChange("", null, new ArtistsAddedEvent(model.getArtists()));
+			pcs.firePropertyChange("", null, new PlaylistsAddedEvent(model.getPlaylists()));
 		} catch (SQLException e) {
 			logger.exception(e);
 		}
@@ -60,9 +67,16 @@ public class Controller implements PropertyChangeListener {
 		// ArtistInputEvent
 		if (evt.getNewValue() instanceof ArtistInputEvent) {
 			var event = e.as(ArtistInputEvent.class);
-			Artist artist = createArtist(cleanArtistUserInput(event.userInput));
+			Artist artist = createArtist(cleanUserInput(event.userInput));
 			if (artist != null)
 				loadArtist(artist);
+		} else if (evt.getNewValue() instanceof PlaylistInputEvent) {
+			var event = e.as(PlaylistInputEvent.class);
+			try {
+				loadPlaylist(sp.getPlaylist(cleanUserInput(event.userInput)));
+			} catch (ParseException | SpotifyWebApiException | IOException e1) {
+				logger.exception(e1);
+			}
 		} else if (evt.getNewValue() instanceof ArtistLoadEvent) {
 			var event = e.as(ArtistLoadEvent.class);
 			loadArtist(event.artist);
@@ -363,6 +377,7 @@ public class Controller implements PropertyChangeListener {
 					model.linkPlaylistTrack(createPlaylist(spPlaylist), createTrack(track));
 			}
 
+			playlist.setOwner(spPlaylist.getOwner().getDisplayName());
 			playlist.setShallow(false);
 			model.patchPlaylist(playlist);
 		} catch (Exception e) {
