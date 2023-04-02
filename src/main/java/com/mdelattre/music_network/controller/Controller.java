@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.mdelattre.music_network.controller.events.ArtistInputEvent;
+import com.mdelattre.music_network.controller.events.ArtistLoadEvent;
 import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
 import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.model.Album;
@@ -62,6 +63,9 @@ public class Controller implements PropertyChangeListener {
 			Artist artist = createArtist(cleanArtistUserInput(event.userInput));
 			if (artist != null)
 				loadArtist(artist);
+		} else if (evt.getNewValue() instanceof ArtistLoadEvent) {
+			var event = e.as(ArtistLoadEvent.class);
+			loadArtist(event.artist);
 		}
 	}
 

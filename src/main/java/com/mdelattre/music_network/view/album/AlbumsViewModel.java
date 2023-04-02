@@ -91,8 +91,8 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 				Event e = (Event) evt.getNewValue();
 
 				if (evt.getNewValue() instanceof AlbumAddedEvent) {
-					// albums.add(e.as(AlbumAddedEvent.class).album);
-					// fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+					albums.add(e.as(AlbumAddedEvent.class).album);
+					fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
 				} else if (evt.getNewValue() instanceof AlbumPatchedEvent) {
 					int index = albums.indexOf(e.as(AlbumPatchedEvent.class).album);
 					if (index != -1)

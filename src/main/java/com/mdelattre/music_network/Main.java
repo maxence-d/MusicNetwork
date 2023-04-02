@@ -31,22 +31,24 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
-			model = new Model("MusicNetwork", true);
+			model = new Model("MusicNetwork", false);
+			MainWindow view = new MainWindow(null);
 			Controller controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 					Security.ACCESS_TOKEN);
 			controller.setSp(sp);
-			MainWindow view = new MainWindow(null);
 
 			PropertyChangeSupport pcs = Pcs.pcs();
+			pcs.firePropertyChange("", null,
+					new ArtistInputEvent("https://open.spotify.com/artist/1hc79eeqMB6cx3cypuiR6J"));
+
 			if (false) {
-				pcs.firePropertyChange("", null, new ArtistInputEvent(
-						"https://open.spotify.com/artist/6zRQFFhjTlS6lVM8pGT2uC?si=vCgKwEgWQ_GtMTYgiNXSzQ"));
 				pcs.firePropertyChange("", null, new ArtistInputEvent(
 						"https://open.spotify.com/artist/6oZfAOrVYegzxjJaaQ0LpA?si=61UcKqPYR4eJYLgSrcHzVQ"));
 				pcs.firePropertyChange("", null, new ArtistInputEvent("1LrLutXxJnTNYVekd2C5ag"));
 			}
-			controller.refreshFollowed();
+			// controller.refreshFollowed();
+
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 			view.setSize(800, 600);
 			view.pack();

@@ -19,6 +19,7 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
 
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.ArtistLoadEvent;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.view.GuiEvents;
@@ -66,8 +67,8 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(LegacyEvents.ARTIST_ID_ENTERED, null,
-							artistTableModel.getAt(convertRowIndexToModel(row)).getId());
+					pcs.firePropertyChange("", null,
+							new ArtistLoadEvent(artistTableModel.getAt(convertRowIndexToModel(row))));
 				}
 			}
 		});
