@@ -84,14 +84,16 @@ public class Model {
 
 	public Artist addArtist(Artist artist) throws SQLException {
 		getArtistDao().create(artist);
+		artist = getArtist(artist.getId());
 		pcs.firePropertyChange("", null, new ArtistAddedEvent(artist));
-		return getArtist(artist.getId());
+		return artist;
 	}
 
 	public Album addAlbum(Album album) throws SQLException {
 		getAlbumDao().create(album);
+		album = getAlbum(album.getId());
 		pcs.firePropertyChange("", null, new AlbumAddedEvent(album));
-		return getAlbum(album.getId());
+		return album;
 	}
 
 	public Artist getArtist(String id) throws SQLException {
@@ -175,8 +177,9 @@ public class Model {
 
 	public Track addTrack(Track track) throws SQLException {
 		getTrackDao().create(track);
+		track = getTrack(track.getId());
 		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
-		return getTrack(track.getId());
+		return track;
 	}
 
 	public Track patchTrack(Track track) throws SQLException {
@@ -199,8 +202,9 @@ public class Model {
 
 	public Playlist addPlaylist(Playlist playlist) throws SQLException {
 		getPlaylistDao().create(playlist);
+		playlist = getPlaylist(playlist.getId());
 		pcs.firePropertyChange("", null, new PlaylistAddedEvent(playlist));
-		return getPlaylist(playlist.getId());
+		return playlist;
 	}
 
 	public Playlist patchPlaylist(Playlist playlist) throws SQLException {
