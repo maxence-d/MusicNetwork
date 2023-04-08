@@ -1,30 +1,25 @@
 package com.mdelattre.music_network.view.playlist_song;
 
+import static com.mdelattre.music_network.Main.model;
+
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-
-import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.Playlist;
-import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
+import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.model.Track;
 
 public class PlaylistSongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private List<PlaylistTrack> tracks = new ArrayList<>();
+	private List<Track> tracks = new ArrayList<>();
 	private String[] columnNames = { "Name", "Tag", "Artist", "Album" };
 	protected PropertyChangeSupport pcs = Pcs.pcs();
-	private LegacyController controller;
 	private Playlist playlist;
 
 	public PlaylistSongsViewModel() {
@@ -34,7 +29,6 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return tracks.size();
 	}
 
@@ -57,29 +51,23 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
-		PlaylistTrack track = tracks.get(rowIndex);
+		Track track = tracks.get(rowIndex);
 		switch (columnIndex) {
 		case 0:
-			return track.getTrack().getName();
+			return track.getName();
 		case 1:
-			return controller.getTagForTrack(controller.getTrack(track.getTrack().getId()));
+			return track.getTag();
 		case 2:
-			TrackSimplified trackSimplified = controller.getTrack(track.getTrack().getId());
-			if (trackSimplified != null) {
-				List<String> names = Arrays.asList(trackSimplified.getArtists()).stream()
-						.map(artist -> artist.getName()).collect(Collectors.toList());
-				return String.join(", ", names);
-			} else {
-				return "Track unknown";
-			}
+			List<String> artists = model().getArtistsForTrack(track).stream().map(aa -> aa.getArtist().getName())
+					.toList();
+			return String.join(", ", artists);
 		case 3:
-			Album album = controller.getAlbumForTrack(track.getTrack().getId());
-			return album == null ? "N/A" : album.getName();
+			return track.getAlbum() == null ? "N/A" : track.getAlbum().getName();
 		}
 		return null;
 	}
 
-	public PlaylistTrack getAt(int row) {
+	public Track getAt(int row) {
 		return tracks.get(row);
 	}
 
@@ -98,7 +86,7 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 	private void setPlaylist(Playlist playlist) {
 		this.tracks.clear();
 		if (playlist != null) {
-			this.tracks.addAll(controller.getPlaylistTracks(playlist));
+			this.tracks.addAll(model().getTracksForPlaylist(playlist));
 		}
 		this.playlist = playlist;
 		fireTableDataChanged();
@@ -106,11 +94,6 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	public Playlist getPlaylist() {
 		return playlist;
-	}
-
-	public void rotateTag(int row, boolean b) {
-		controller.rotateTag(controller.getTrack(tracks.get(row).getTrack().getId()), b);
-		fireTableRowsUpdated(row, row);
 	}
 
 }

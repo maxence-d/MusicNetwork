@@ -10,7 +10,6 @@ import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.Security;
 import com.mdelattre.music_network.controller.SpotifyService;
-import com.mdelattre.music_network.controller.events.PlaylistInputEvent;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
 
@@ -40,8 +39,8 @@ public class Main {
 			controller.setSp(sp);
 
 			PropertyChangeSupport pcs = Pcs.pcs();
-			pcs.firePropertyChange("", null, new PlaylistInputEvent(
-					"https://open.spotify.com/playlist/37i9dQZF1E4uNYLW3wU0SY?si=61dd646ca0244384"));
+			// pcs.firePropertyChange("", null, new PlaylistInputEvent(
+			// "https://open.spotify.com/playlist/37i9dQZF1E4uNYLW3wU0SY?si=61dd646ca0244384"));
 
 			// controller.refreshFollowed();
 

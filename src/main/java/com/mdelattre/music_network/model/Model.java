@@ -228,9 +228,13 @@ public class Model {
 		return getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId());
 	}
 
-	public List<ArtistTrack> getArtistsForTrack(Track track) throws SQLException {
-		return getDao(ArtistTrack.class).queryForEq("track_id", track.getId());
-
+	public List<ArtistTrack> getArtistsForTrack(Track track) {
+		try {
+			return getDao(ArtistTrack.class).queryForEq("track_id", track.getId());
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<ArtistTrack>();
+		}
 	}
 
 	public List<Artist> getArtistsForAlbum(Album album) throws SQLException {

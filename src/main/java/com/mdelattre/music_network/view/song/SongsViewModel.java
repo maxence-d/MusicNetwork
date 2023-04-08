@@ -5,7 +5,6 @@ import static com.mdelattre.music_network.Main.model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,15 +66,9 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			return track.getAlbum().getName();
 		case 4:
 			List<String> artists;
-			try {
-				artists = model().getArtistsForTrack(track).stream().map(at -> at.getArtist().getName()).toList();
-				var label = String.join(", ", artists);
-				return label;
-			} catch (SQLException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-			return "";
+			artists = model().getArtistsForTrack(track).stream().map(at -> at.getArtist().getName()).toList();
+			var label = String.join(", ", artists);
+			return label;
 		}
 		return null;
 	}

@@ -19,6 +19,7 @@ import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.controller.events.ArtistLoadEvent;
 import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
 import com.mdelattre.music_network.controller.events.Event;
+import com.mdelattre.music_network.controller.events.MarkTracksCompleted;
 import com.mdelattre.music_network.controller.events.PlaylistInputEvent;
 import com.mdelattre.music_network.controller.events.PlaylistsAddedEvent;
 import com.mdelattre.music_network.model.Album;
@@ -80,7 +81,22 @@ public class Controller implements PropertyChangeListener {
 		} else if (evt.getNewValue() instanceof ArtistLoadEvent) {
 			var event = e.as(ArtistLoadEvent.class);
 			loadArtist(event.artist);
+		} else if (evt.getNewValue() instanceof MarkTracksCompleted) {
+			var event = e.as(MarkTracksCompleted.class);
+			markTracksCompleted(event.tracks);
 		}
+	}
+
+	public void markTracksCompleted(List<Track> tracks) {
+		tracks.forEach(track -> {
+			track.setTag(Tags.KNOW);
+			try {
+				model.patchTrack(track);
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		});
 	}
 
 	public void refreshFollowed() {

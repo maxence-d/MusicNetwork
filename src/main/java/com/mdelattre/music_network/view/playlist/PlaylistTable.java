@@ -14,7 +14,6 @@ import java.util.List;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
-import javax.swing.JSeparator;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
@@ -25,6 +24,7 @@ import javax.swing.table.TableRowSorter;
 import org.apache.commons.lang3.StringUtils;
 
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.controller.events.MarkTracksCompleted;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
 
@@ -67,18 +67,6 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem getTracks = new JMenuItem("Get tracks");
-		getTracks.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(LegacyEvents.GET_PLAYLIST_TRACKS, null,
-							playlistTableModel.getAt(convertRowIndexToModel(row)));
-				}
-			}
-		});
-		popupMenu.add(getTracks);
-
 		JMenuItem importMenu = new JMenuItem("Import playlist to user (with filter)");
 		importMenu.addActionListener(new ActionListener() {
 			@Override
@@ -113,28 +101,14 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(refreshPlaylist);
 
-		JMenuItem mergePlaylists = new JMenuItem("Merge & Create");
-		mergePlaylists.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				ArrayList<Playlist> playlists = new ArrayList<Playlist>();
-				for (var row : getSelectedRows()) {
-					playlists.add(playlistTableModel.getAt(convertRowIndexToModel(row)));
-				}
-				pcs.firePropertyChange(LegacyEvents.MERGE_PLAYLISTS, null, playlists);
-			}
-		});
-		popupMenu.add(mergePlaylists);
-		popupMenu.add(new JSeparator());
-
 		JMenuItem completeMenu = new JMenuItem("Mark as completed");
 		completeMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					pcs.firePropertyChange(LegacyEvents.PLAYLIST_COMPLETED, null,
-							playlistTableModel.getAt(convertRowIndexToModel(row)));
+					Playlist playlist = playlistTableModel.getAt(convertRowIndexToModel(row));
+					pcs.firePropertyChange("", null, new MarkTracksCompleted(model().getTracksForPlaylist(playlist)));
 				}
 			}
 		});

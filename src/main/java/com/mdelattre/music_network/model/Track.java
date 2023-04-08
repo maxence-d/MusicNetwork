@@ -33,4 +33,8 @@ public class Track extends SpotifyItem {
 		return tag;
 	}
 
+	public void setTag(Tags tag) {
+		this.tag = tag;
+	}
+
 }
