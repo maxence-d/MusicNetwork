@@ -4,14 +4,13 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
-import com.mdelattre.music_network.controller.events.ArtistsAddedEvent;
-import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.model.Artist;
 
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
@@ -66,16 +65,11 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		return artists.get(row);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (!(evt.getNewValue() instanceof Event))
-			return;
-		Event e = (Event) evt.getNewValue();
-		if (evt.getNewValue() instanceof ArtistAddedEvent) {
-			artists.add(e.as(ArtistAddedEvent.class).artist);
-			fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-		} else if (evt.getNewValue() instanceof ArtistsAddedEvent) {
-			artists.addAll(e.as(ArtistsAddedEvent.class).artists);
+		if (evt.getPropertyName() == Event.ArtistsAdded) {
+			artists.addAll((Collection<? extends Artist>) evt.getNewValue());
 			if (getRowCount() > 0)
 				fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
 		}

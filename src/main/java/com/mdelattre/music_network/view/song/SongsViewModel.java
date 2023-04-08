@@ -11,15 +11,11 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.Event;
-import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
 import com.mdelattre.music_network.legacy.LegacyController;
-import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeException;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SongsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
@@ -81,30 +77,6 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		try {
-			if (!(evt.getNewValue() instanceof Event)) {
-				if (evt.getPropertyName() == LegacyEvents.ALBUM_SELECTED) {
-					clear();
-					addAlbum((Album) evt.getNewValue());
-				} else if (evt.getPropertyName() == LegacyEvents.ALBUMS_SELECTED) {
-					clear();
-					((ArrayList<Album>) evt.getNewValue()).stream().forEach(album -> addAlbum(album));
-				} else if (evt.getPropertyName() == LegacyEvents.TRACKLIST_SET) {
-					clear();
-					List<TrackSimplified> tracks = (List<TrackSimplified>) evt.getNewValue();
-					// this.tracks.addAll(tracks);
-					fireTableDataChanged();
-				} else if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
-					this.tracks.clear();
-					fireTableDataChanged();
-				}
-			} else {
-				Event e = (Event) evt.getNewValue();
-				if (evt.getNewValue() instanceof TrackPatchedEvent) {
-					int index = tracks.indexOf(e.as(TrackPatchedEvent.class).track);
-					if (index != -1)
-						fireTableRowsUpdated(index, index);
-				}
-			}
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

@@ -11,10 +11,6 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.Event;
-import com.mdelattre.music_network.controller.events.PlaylistAddedEvent;
-import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
-import com.mdelattre.music_network.controller.events.PlaylistsAddedEvent;
 import com.mdelattre.music_network.model.Playlist;
 
 import madeutils.MadeException;
@@ -79,22 +75,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		try {
-			if (!(evt.getNewValue() instanceof Event)) {
-			} else {
-				Event e = (Event) evt.getNewValue();
-				if (evt.getNewValue() instanceof PlaylistAddedEvent) {
-					playlists.add(e.as(PlaylistAddedEvent.class).playlist);
-					fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-				} else if (evt.getNewValue() instanceof PlaylistsAddedEvent) {
-					playlists.addAll(e.as(PlaylistsAddedEvent.class).playlists);
-					if (getRowCount() > 0)
-						fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
-				} else if (evt.getNewValue() instanceof PlaylistPatchedEvent) {
-					int index = playlists.indexOf(e.as(PlaylistPatchedEvent.class).playlist);
-					if (index != -1)
-						fireTableRowsUpdated(index, index);
-				}
-			}
+
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

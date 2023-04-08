@@ -10,15 +10,11 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
-import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
-import com.mdelattre.music_network.controller.events.Event;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.view.GuiEvents;
-
-import madeutils.MadeException;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
@@ -74,35 +70,27 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		try {
-			if (!(evt.getNewValue() instanceof Event)) {
-				if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
-					if (evt.getNewValue() == null) {
-						artist = null;
-						albums.clear();
-					} else if (artist != evt.getNewValue()) {
-						artist = (Artist) evt.getNewValue();
-						albums.clear();
-						model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
-						fireTableDataChanged();
-					}
-				}
-			} else {
-				Event e = (Event) evt.getNewValue();
-				if (evt.getNewValue() instanceof AlbumAddedEvent) {
-					Album album = e.as(AlbumAddedEvent.class).album;
-					if (model().getArtistsForAlbum(album).contains(artist)) {
-						albums.add(album);
-						fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-					}
-				} else if (evt.getNewValue() instanceof AlbumPatchedEvent) {
-					int index = albums.indexOf(e.as(AlbumPatchedEvent.class).album);
-					if (index != -1)
-						fireTableRowsUpdated(index, index);
-				}
+		if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
+			if (evt.getNewValue() == null) {
+				artist = null;
+				albums.clear();
+			} else if (artist != evt.getNewValue()) {
+				artist = (Artist) evt.getNewValue();
+				albums.clear();
+				model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
+				fireTableDataChanged();
 			}
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
+		} else if (evt.getPropertyName() == Event.AlbumAdded) {
+			Album album = (Album) evt.getNewValue();
+			if (model().getArtistsForAlbum(album).contains(artist)) {
+				albums.add(album);
+				fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+			}
+		} else if (evt.getPropertyName() == Event.AlbumPatched) {
+			Album album = (Album) evt.getNewValue();
+			int index = albums.indexOf(album);
+			if (index != -1)
+				fireTableRowsUpdated(index, index);
 		}
 
 	}

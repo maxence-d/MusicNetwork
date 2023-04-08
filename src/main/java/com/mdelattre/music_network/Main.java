@@ -20,6 +20,7 @@ public class Main {
 	static MadeLogger logger = MadeUtils.getLogger();
 
 	static Model model = null;
+	static Controller controller = null;
 
 	public static void main(String[] args) {
 
@@ -33,7 +34,7 @@ public class Main {
 			model = new Model("MusicNetwork", true);
 			// model = new Model("MusicNetwork", false);
 			MainWindow view = new MainWindow(null);
-			Controller controller = new Controller(model);
+			controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 					Security.ACCESS_TOKEN);
 			controller.setSp(sp);
@@ -62,6 +63,10 @@ public class Main {
 
 	public static Model model() {
 		return model;
+	}
+
+	public static Controller controller() {
+		return controller;
 	}
 
 }

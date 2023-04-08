@@ -185,14 +185,14 @@ public class ControllerTest {
 			TrackSimplified trackSimplified = sp.getAlbumTracks(ID_ALBUM).get(0);
 			c.loadTrack(trackSimplified);
 			assertEquals(1, m.getArtists().size());
-			assertEquals(1, m.getArtistTrackss().size());
+			assertEquals(1, m.getArtistTracks().size());
 			assertEquals(0, m.getAlbums().size());
 			assertTrue(m.getTrack(trackSimplified.getId()).isShallow());
 
 			// Refresh via actual Track
 			c.loadTrack(sp.getTrack(trackSimplified.getId()));
 			assertEquals(1, m.getArtists().size());
-			assertEquals(1, m.getArtistTrackss().size());
+			assertEquals(1, m.getArtistTracks().size());
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(1, m.getAlbums().get(0).getTracks().size()); // Album should have 1 track
 			assertFalse(m.getTrack(trackSimplified.getId()).isShallow());
@@ -201,7 +201,7 @@ public class ControllerTest {
 			m.drop();
 			c.loadTrack(sp.getTrack(ID_TRACK_2));
 			assertEquals(2, m.getArtists().size());
-			assertEquals(2, m.getArtistTrackss().size());
+			assertEquals(2, m.getArtistTracks().size());
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(1, m.getAlbums().get(0).getTracks().size()); // Album should have 1 track
 			assertFalse(m.getTrack(ID_TRACK_2).isShallow());
@@ -228,7 +228,7 @@ public class ControllerTest {
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(6, m.getTracks().size());
 			assertEquals(m.getAlbum(ID_ALBUM), m.getTracks().get(0).getAlbum()); // check mapping to album
-			assertEquals(6, m.getArtistTrackss().size());
+			assertEquals(6, m.getArtistTracks().size());
 			assertFalse(m.getAlbum(als.getId()).isShallow());
 
 			// Album with 11 artists and 10 tracks
@@ -238,8 +238,8 @@ public class ControllerTest {
 			c.loadAlbum(als);
 			assertEquals(10, m.getTracks().size());
 			assertEquals(11, m.getArtists().size());
-			assertEquals(11, m.getArtistAlbumss().size());
-			assertEquals(21, m.getArtistTrackss().size());
+			assertEquals(11, m.getArtistAlbums().size());
+			assertEquals(21, m.getArtistTracks().size());
 			assertFalse(m.getAlbum(als.getId()).isShallow());
 
 			// test uncredited artist in album
@@ -247,8 +247,8 @@ public class ControllerTest {
 			c.loadAlbum(sp.getSimplifiedAlbums("1LrLutXxJnTNYVekd2C5ag").get(7));
 			assertEquals(1, m.getTracks().size());
 			assertEquals(2, m.getArtists().size());
-			assertEquals(2, m.getArtistAlbumss().size());
-			assertEquals(2, m.getArtistTrackss().size());
+			assertEquals(2, m.getArtistAlbums().size());
+			assertEquals(2, m.getArtistTracks().size());
 			assertFalse(m.getAlbum("0cJu7i9DiEOCyyyaO74C3K").isShallow());
 
 		} catch (Exception e) {
@@ -268,8 +268,8 @@ public class ControllerTest {
 			c.loadPlaylist(spPlaylist);
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getPlaylists().size());
-			assertEquals(6, m.getPlaylistTrackss().size());
-			assertEquals(6, m.getArtistTrackss().size());
+			assertEquals(6, m.getPlaylistTracks().size());
+			assertEquals(6, m.getArtistTracks().size());
 
 		} catch (Exception e) {
 			logger.exception(e);
@@ -289,20 +289,20 @@ public class ControllerTest {
 			assertEquals(1, m.getArtists().size());
 			assertEquals(1, m.getAlbums().size());
 			assertEquals(3, m.getTracks().size());
-			assertEquals(1, m.getArtistAlbumss().size());
-			assertEquals(3, m.getArtistTrackss().size());
+			assertEquals(1, m.getArtistAlbums().size());
+			assertEquals(3, m.getArtistTracks().size());
 			assertEquals(0, m.getPlaylists().size());
-			assertEquals(0, m.getPlaylistTrackss().size());
+			assertEquals(0, m.getPlaylistTracks().size());
 
 			artist = c.createArtist(ID_AKUGI);
 			c.loadArtist(artist);
 			assertEquals(16, m.getArtists().size());
 			assertEquals(6, m.getAlbums().size());
-			assertEquals(24, m.getArtistAlbumss().size());
-			assertEquals(41, m.getArtistTrackss().size());
+			assertEquals(24, m.getArtistAlbums().size());
+			assertEquals(41, m.getArtistTracks().size());
 			assertEquals(22, m.getTracks().size());
 			assertEquals(0, m.getPlaylists().size());
-			assertEquals(0, m.getPlaylistTrackss().size());
+			assertEquals(0, m.getPlaylistTracks().size());
 		} catch (Exception e) {
 			logger.exception(e);
 			assert (false);

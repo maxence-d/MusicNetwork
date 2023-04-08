@@ -2,7 +2,6 @@ package com.mdelattre.music_network.model;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -13,16 +12,10 @@ import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.AlbumAddedEvent;
-import com.mdelattre.music_network.controller.events.AlbumPatchedEvent;
-import com.mdelattre.music_network.controller.events.ArtistAddedEvent;
-import com.mdelattre.music_network.controller.events.ArtistPatchedEvent;
-import com.mdelattre.music_network.controller.events.PlaylistAddedEvent;
-import com.mdelattre.music_network.controller.events.PlaylistPatchedEvent;
-import com.mdelattre.music_network.controller.events.TrackAddedEvent;
-import com.mdelattre.music_network.controller.events.TrackPatchedEvent;
 
+import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
@@ -43,12 +36,20 @@ public class Model {
 		}
 	}
 
-	public void drop() throws SQLException {
-		for (Dao<?, ?> dao : daos) {
-			Class<?> clazz = dao.getDataClass();
-			TableUtils.dropTable(dao, true);
-			TableUtils.createTable(connectionSource, clazz);
+	public void drop() {
+		try {
+			for (Dao<?, ?> dao : daos) {
+				Class<?> clazz = dao.getDataClass();
+				TableUtils.dropTable(dao, true);
+				TableUtils.createTable(connectionSource, clazz);
+			}
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
+	}
+
+	public Set<Dao<?, ?>> getDaos() {
+		return daos;
 	}
 
 	/**
@@ -57,197 +58,240 @@ public class Model {
 	 * @param connectionSource
 	 * @throws SQLException
 	 */
-	private void registerDaos(ConnectionSource connectionSource) throws SQLException {
-		daos.add(DaoManager.createDao(connectionSource, Artist.class));
-		daos.add(DaoManager.createDao(connectionSource, Album.class));
-		daos.add(DaoManager.createDao(connectionSource, Track.class));
-		daos.add(DaoManager.createDao(connectionSource, Playlist.class));
-		daos.add(DaoManager.createDao(connectionSource, ArtistAlbum.class));
-		daos.add(DaoManager.createDao(connectionSource, ArtistTrack.class));
-		daos.add(DaoManager.createDao(connectionSource, PlaylistTrack.class));
+	private void registerDaos(ConnectionSource connectionSource) {
+		try {
+			daos.add(DaoManager.createDao(connectionSource, Artist.class));
+			daos.add(DaoManager.createDao(connectionSource, Album.class));
+			daos.add(DaoManager.createDao(connectionSource, Track.class));
+			daos.add(DaoManager.createDao(connectionSource, Playlist.class));
+			daos.add(DaoManager.createDao(connectionSource, ArtistAlbum.class));
+			daos.add(DaoManager.createDao(connectionSource, ArtistTrack.class));
+			daos.add(DaoManager.createDao(connectionSource, PlaylistTrack.class));
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
 	}
 
 	public void close() throws Exception {
 		connectionSource.close();
 	}
 
-	private Dao<Artist, String> getArtistDao() {
-		return DaoManager.lookupDao(connectionSource, Artist.class);
-	}
-
-	public Dao<Album, String> getAlbumDao() {
-		return DaoManager.lookupDao(connectionSource, Album.class);
-	}
-
-	public Set<Dao<?, ?>> getDaos() {
-		return daos;
-	}
-
-	public <D extends Dao<T, ?>, T> D getDao(Class<T> clazz) {
+	public <D extends Dao<T, String>, T> D getDao(Class<T> clazz) {
 		return DaoManager.lookupDao(connectionSource, clazz);
 	}
 
-	public Artist addArtist(Artist artist) throws SQLException {
-		getArtistDao().create(artist);
-		artist = getArtist(artist.getId());
-		pcs.firePropertyChange("", null, new ArtistAddedEvent(artist));
-		return artist;
-	}
-
-	public Album addAlbum(Album album) throws SQLException {
-		getAlbumDao().create(album);
-		album = getAlbum(album.getId());
-		pcs.firePropertyChange("", null, new AlbumAddedEvent(album));
-		return album;
-	}
-
-	public Artist getArtist(String id) throws SQLException {
-		return getArtistDao().queryForId(id);
-	}
-
-	public List<Artist> getArtists() throws SQLException {
-		return getArtistDao().queryForAll();
-	}
-
-	public List<Album> getAlbums() throws SQLException {
-		return getAlbumDao().queryForAll();
-	}
-
-	public Album getAlbum(String id) throws SQLException {
-		return getAlbumDao().queryForId(id);
-	}
-
-	public void linkArtistAlbum(Artist artist, Album album) throws SQLException {
-		getDao(ArtistAlbum.class).create(new ArtistAlbum(artist, album));
-	}
-
-	public List<ArtistAlbum> getArtistAlbumss() throws SQLException {
-		return getDao(ArtistAlbum.class).queryForAll();
-	}
-
-	public ArtistAlbum getArtistAlbums(Artist artist, Album album) throws SQLException {
-		Map<String, Object> map = Map.of("artist_id", artist, "album_id", album);
-		List<ArtistAlbum> result = getDao(ArtistAlbum.class).queryForFieldValues(map);
-		assert (result.size() <= 1);
-		return result.size() == 0 ? null : result.get(0);
-	}
-
-	public void linkArtistTrack(Artist artist, Track track) throws SQLException {
-		getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
-	}
-
-	public List<ArtistTrack> getArtistTrackss() throws SQLException {
-		return getDao(ArtistTrack.class).queryForAll();
-	}
-
-	public ArtistTrack getArtistTracks(Artist artist, Track track) throws SQLException {
-		Map<String, Object> map = Map.of("artist_id", artist, "track_id", track);
-		List<ArtistTrack> result = getDao(ArtistTrack.class).queryForFieldValues(map);
-		assert (result.size() <= 1);
-		return result.size() == 0 ? null : result.get(0);
-	}
-
-	public void linkPlaylistTrack(Playlist playlist, Track track) throws SQLException {
-		getDao(PlaylistTrack.class).create(new PlaylistTrack(playlist, track));
-	}
-
-	public List<PlaylistTrack> getPlaylistTrackss() throws SQLException {
-		return getDao(PlaylistTrack.class).queryForAll();
-	}
-
-	public PlaylistTrack getPlaylistTracks(Playlist playlist, Track track) throws SQLException {
-		Map<String, Object> map = Map.of("playlist_id", playlist, "track_id", track);
-		List<PlaylistTrack> result = getDao(PlaylistTrack.class).queryForFieldValues(map);
-		assert (result.size() <= 1);
-		return result.size() == 0 ? null : result.get(0);
-	}
-
-	public Album patchAlbum(Album album) throws SQLException {
-		getAlbumDao().update(album);
-		pcs.firePropertyChange("", null, new AlbumPatchedEvent(album));
-		return getAlbumDao().queryForId(album.getId());
-	}
-
-	public Dao<Track, String> getTrackDao() {
-		return DaoManager.lookupDao(connectionSource, Track.class);
-	}
-
-	public Track getTrack(String id) throws SQLException {
-		return getTrackDao().queryForId(id);
-	}
-
-	public List<Track> getTracks() throws SQLException {
-		return getTrackDao().queryForAll();
-	}
-
-	public Track addTrack(Track track) throws SQLException {
-		getTrackDao().create(track);
-		track = getTrack(track.getId());
-		pcs.firePropertyChange("", null, new TrackAddedEvent(track));
-		return track;
-	}
-
-	public Track patchTrack(Track track) throws SQLException {
-		getTrackDao().update(track);
-		pcs.firePropertyChange("", null, new TrackPatchedEvent(track));
-		return getTrackDao().queryForId(track.getId());
-	}
-
-	public Dao<Playlist, String> getPlaylistDao() {
-		return DaoManager.lookupDao(connectionSource, Playlist.class);
-	}
-
-	public Playlist getPlaylist(String id) throws SQLException {
-		return getPlaylistDao().queryForId(id);
-	}
-
-	public List<Playlist> getPlaylists() throws SQLException {
-		return getPlaylistDao().queryForAll();
-	}
-
-	public Playlist addPlaylist(Playlist playlist) throws SQLException {
-		getPlaylistDao().create(playlist);
-		playlist = getPlaylist(playlist.getId());
-		pcs.firePropertyChange("", null, new PlaylistAddedEvent(playlist));
-		return playlist;
-	}
-
-	public Playlist patchPlaylist(Playlist playlist) throws SQLException {
-		getPlaylistDao().update(playlist);
-		pcs.firePropertyChange("", null, new PlaylistPatchedEvent(playlist));
-		return getPlaylistDao().queryForId(playlist.getId());
-	}
-
-	public Artist patchArtist(Artist artist) throws SQLException {
-		getArtistDao().update(artist);
-		pcs.firePropertyChange("", null, new ArtistPatchedEvent(artist));
-		return getArtistDao().queryForId(artist.getId());
-	}
-
-	public List<ArtistAlbum> getAlbumsForArtist(Artist artist) throws SQLException {
-		return getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId());
-	}
-
-	public List<ArtistTrack> getArtistsForTrack(Track track) {
+	// Artist --------------------
+	public Artist getArtist(String id) {
 		try {
-			return getDao(ArtistTrack.class).queryForEq("track_id", track.getId());
-		} catch (SQLException e) {
-			logger.exception(e);
-			return new ArrayList<ArtistTrack>();
+			return getDao(Artist.class).queryForId(id);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 
-	public List<Artist> getArtistsForAlbum(Album album) throws SQLException {
-		return getDao(ArtistAlbum.class).queryForEq("album_id", album.getId()).stream().map(aa -> aa.artist).toList();
+	public List<Artist> getArtists() {
+		try {
+			return getDao(Artist.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
 	}
 
-	public List<Track> getTracksForPlaylist(Playlist playlist) {
+	public Artist addArtist(Artist artist) {
 		try {
-			return getDao(PlaylistTrack.class).queryForEq("playlist_id", playlist.getId()).stream().map(aa -> aa.track)
-					.toList();
-		} catch (SQLException e) {
-			logger.exception(e);
-			return new ArrayList<Track>();
+			getDao(Artist.class).create(artist);
+			artist = getArtist(artist.getId());
+			pcs.firePropertyChange(Event.ArtistsAdded, null, List.of(artist));
+			return artist;
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Artist patchArtist(Artist artist) {
+		try {
+			getDao(Artist.class).update(artist);
+			pcs.firePropertyChange(Event.ArtistsPatched, null, List.of(artist));
+			return getDao(Artist.class).queryForId(artist.getId());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// Album --------------------
+	public Album getAlbum(String id) {
+		try {
+			return getDao(Album.class).queryForId(id);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<Album> getAlbums() {
+		try {
+			return getDao(Album.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Album addAlbum(Album Album) {
+		try {
+			getDao(Album.class).create(Album);
+			Album = getAlbum(Album.getId());
+			pcs.firePropertyChange(Event.AlbumsAdded, null, List.of(Album));
+			return Album;
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Album patchAlbum(Album Album) {
+		try {
+			getDao(Album.class).update(Album);
+			pcs.firePropertyChange(Event.AlbumsPatched, null, List.of(Album));
+			return getDao(Album.class).queryForId(Album.getId());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// Track --------------------
+	public Track getTrack(String id) {
+		try {
+			return getDao(Track.class).queryForId(id);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<Track> getTracks() {
+		try {
+			return getDao(Track.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Track addTrack(Track Track) {
+		try {
+			getDao(Track.class).create(Track);
+			Track = getTrack(Track.getId());
+			pcs.firePropertyChange(Event.TracksAdded, null, List.of(Track));
+			return Track;
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Track patchTrack(Track Track) {
+		try {
+			getDao(Track.class).update(Track);
+			pcs.firePropertyChange(Event.TracksPatched, null, List.of(Track));
+			return getDao(Track.class).queryForId(Track.getId());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// Playlist --------------------
+	public Playlist getPlaylist(String id) {
+		try {
+			return getDao(Playlist.class).queryForId(id);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<Playlist> getPlaylists() {
+		try {
+			return getDao(Playlist.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Playlist addPlaylist(Playlist Playlist) {
+		try {
+			getDao(Playlist.class).create(Playlist);
+			Playlist = getPlaylist(Playlist.getId());
+			pcs.firePropertyChange(Event.PlaylistsAdded, null, List.of(Playlist));
+			return Playlist;
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public Playlist patchPlaylist(Playlist Playlist) {
+		try {
+			getDao(Playlist.class).update(Playlist);
+			pcs.firePropertyChange(Event.PlaylistsPatched, null, List.of(Playlist));
+			return getDao(Playlist.class).queryForId(Playlist.getId());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// ArtistTrack
+	public List<ArtistTrack> getArtistTracks() {
+		try {
+			return getDao(ArtistTrack.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public ArtistTrack linkArtistTrack(Artist artist, Track track) {
+		try {
+			Map<String, Object> map = Map.of("artist_id", artist, "track_id", track);
+			List<ArtistTrack> result = getDao(ArtistTrack.class).queryForFieldValues(map);
+			if (result.size() == 0)
+				getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
+			return getDao(ArtistTrack.class).queryForFieldValues(map).get(0);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// ArtistAlbum
+	public List<ArtistAlbum> getArtistAlbums() {
+		try {
+			return getDao(ArtistAlbum.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public ArtistAlbum linkArtistAlbum(Artist artist, Album album) {
+		try {
+			Map<String, Object> map = Map.of("artist_id", artist, "album_id", album);
+			List<ArtistAlbum> result = getDao(ArtistAlbum.class).queryForFieldValues(map);
+			if (result.size() == 0)
+				getDao(ArtistAlbum.class).create(new ArtistAlbum(artist, album));
+			return getDao(ArtistAlbum.class).queryForFieldValues(map).get(0);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// PlaylistTrack
+	public List<PlaylistTrack> getPlaylistTracks() {
+		try {
+			return getDao(PlaylistTrack.class).queryForAll();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public PlaylistTrack linkPlaylistTrack(Playlist playlist, Track track) {
+		try {
+			Map<String, Object> map = Map.of("playlist_id", playlist, "track_id", track);
+			List<PlaylistTrack> result = getDao(PlaylistTrack.class).queryForFieldValues(map);
+			if (result.size() == 0)
+				getDao(PlaylistTrack.class).create(new PlaylistTrack(playlist, track));
+			return getDao(PlaylistTrack.class).queryForFieldValues(map).get(0);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 

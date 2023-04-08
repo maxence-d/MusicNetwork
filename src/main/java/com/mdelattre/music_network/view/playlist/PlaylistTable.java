@@ -1,5 +1,6 @@
 package com.mdelattre.music_network.view.playlist;
 
+import static com.mdelattre.music_network.Main.controller;
 import static com.mdelattre.music_network.Main.model;
 import static com.mdelattre.music_network.controller.CompletionUtils.getCompletion;
 
@@ -24,7 +25,6 @@ import javax.swing.table.TableRowSorter;
 import org.apache.commons.lang3.StringUtils;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.MarkTracksCompleted;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
 
@@ -108,7 +108,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
 					Playlist playlist = playlistTableModel.getAt(convertRowIndexToModel(row));
-					pcs.firePropertyChange("", null, new MarkTracksCompleted(model().getTracksForPlaylist(playlist)));
+					controller().markTracksCompleted(model().getTracksForPlaylist(playlist));
 				}
 			}
 		});

@@ -18,8 +18,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.events.ArtistInputEvent;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 
 public class NorthPanel extends JPanel {
@@ -223,7 +223,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					pcs.firePropertyChange("", null, new ArtistInputEvent(textField.getText()));
+					Main.controller().inputArtist(textField.getText());
 					textField.setText("");
 				}
 			}
