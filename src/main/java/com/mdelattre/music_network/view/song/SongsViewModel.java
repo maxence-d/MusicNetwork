@@ -14,6 +14,7 @@ import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Track;
+import com.mdelattre.music_network.view.GuiEvents;
 
 import madeutils.MadeException;
 
@@ -77,6 +78,16 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		try {
+			if (evt.getPropertyName() == GuiEvents.ALBUM_SELECTED) {
+				if (evt.getNewValue() == null) {
+					clear();
+				} else {
+					Album album = (Album) evt.getNewValue();
+					clear();
+					tracks.addAll(album.getTracks());
+					fireTableDataChanged();
+				}
+			}
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

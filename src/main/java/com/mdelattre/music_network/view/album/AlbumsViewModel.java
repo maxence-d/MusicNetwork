@@ -68,6 +68,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		return albums.get(row);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
@@ -80,17 +81,21 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 				model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
 				fireTableDataChanged();
 			}
-		} else if (evt.getPropertyName() == Event.AlbumAdded) {
-			Album album = (Album) evt.getNewValue();
-			if (model().getArtistsForAlbum(album).contains(artist)) {
-				albums.add(album);
-				fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-			}
-		} else if (evt.getPropertyName() == Event.AlbumPatched) {
-			Album album = (Album) evt.getNewValue();
-			int index = albums.indexOf(album);
-			if (index != -1)
-				fireTableRowsUpdated(index, index);
+		} else if (evt.getPropertyName() == Event.AlbumsAdded) {
+			List<Album> albums = (List<Album>) evt.getNewValue();
+			albums.forEach(album -> {
+				if (model().getArtistsForAlbum(album).contains(artist)) {
+					this.albums.add(album);
+					fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
+				}
+			});
+		} else if (evt.getPropertyName() == Event.AlbumsPatched) {
+			List<Album> albums = (List<Album>) evt.getNewValue();
+			albums.forEach(album -> {
+				int index = this.albums.indexOf(album);
+				if (index != -1)
+					fireTableRowsUpdated(index, index);
+			});
 		}
 
 	}

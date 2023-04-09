@@ -54,7 +54,8 @@ public class Controller {
 	}
 
 	public void inputArtist(String text) {
-		createArtist(Sanitizers.cleanUserInput(text));
+		Artist artist = createArtist(Sanitizers.cleanUserInput(text));
+		loadArtist(artist);
 	}
 
 	/**

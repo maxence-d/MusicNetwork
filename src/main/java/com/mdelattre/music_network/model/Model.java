@@ -2,6 +2,7 @@ package com.mdelattre.music_network.model;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -146,11 +147,11 @@ public class Model {
 		}
 	}
 
-	public Album patchAlbum(Album Album) {
+	public Album patchAlbum(Album album) {
 		try {
-			getDao(Album.class).update(Album);
-			pcs.firePropertyChange(Event.AlbumsPatched, null, List.of(Album));
-			return getDao(Album.class).queryForId(Album.getId());
+			getDao(Album.class).update(album);
+			pcs.firePropertyChange(Event.AlbumsPatched, null, List.of(album));
+			return getDao(Album.class).queryForId(album.getId());
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
@@ -292,6 +293,44 @@ public class Model {
 			return getDao(PlaylistTrack.class).queryForFieldValues(map).get(0);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
+		}
+	}
+
+	// Utilities
+
+	public List<ArtistAlbum> getAlbumsForArtist(Artist artist) {
+		try {
+			return getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<Artist> getArtistsForAlbum(Album album) {
+		try {
+			return getDao(ArtistAlbum.class).queryForEq("album_id", album.getId()).stream().map(aa -> aa.artist)
+					.toList();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<ArtistTrack> getArtistsForTrack(Track track) {
+		try {
+			return getDao(ArtistTrack.class).queryForEq("track_id", track.getId());
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<ArtistTrack>();
+		}
+	}
+
+	public List<Track> getTracksForPlaylist(Playlist playlist) {
+		try {
+			return getDao(PlaylistTrack.class).queryForEq("playlist_id", playlist.getId()).stream().map(aa -> aa.track)
+					.toList();
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<Track>();
 		}
 	}
 

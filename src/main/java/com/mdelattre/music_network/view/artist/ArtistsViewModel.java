@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.view.artist;
 
+import static com.mdelattre.music_network.Main.model;
+
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -72,6 +74,9 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 			artists.addAll((Collection<? extends Artist>) evt.getNewValue());
 			if (getRowCount() > 0)
 				fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
+		} else if (evt.getPropertyName() == Event.BackendReady) {
+			artists.addAll(model().getArtists());
+			fireTableDataChanged();
 		}
 	}
 

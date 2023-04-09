@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.Security;
 import com.mdelattre.music_network.controller.SpotifyService;
@@ -31,8 +32,8 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
-			model = new Model("MusicNetwork", true);
-			// model = new Model("MusicNetwork", false);
+			// model = new Model("MusicNetwork", true);
+			model = new Model("MusicNetwork", false);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
@@ -40,6 +41,7 @@ public class Main {
 			controller.setSp(sp);
 
 			PropertyChangeSupport pcs = Pcs.pcs();
+			pcs.firePropertyChange(Event.BackendReady, false, true);
 			// pcs.firePropertyChange("", null, new PlaylistInputEvent(
 			// "https://open.spotify.com/playlist/37i9dQZF1E4uNYLW3wU0SY?si=61dd646ca0244384"));
 

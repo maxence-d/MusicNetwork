@@ -1,6 +1,8 @@
 package com.mdelattre.music_network.controller;
 
 public class Event {
+	public static String BackendReady = "BackendReady";
+
 	public static String ArtistsAdded = "ArtistsAdded";
 	public static String ArtistsPatched = "ArtistsPatched";
 	public static String AlbumsAdded = "AlbumsAdded";
