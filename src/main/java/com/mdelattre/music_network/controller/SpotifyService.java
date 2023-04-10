@@ -237,7 +237,7 @@ public class SpotifyService {
 		return Arrays.asList(request.execute());
 	}
 
-	public Playlist createPlaylist(String name, List<TrackSimplified> tracks)
+	public Playlist createPlaylist(String name, List<com.mdelattre.music_network.model.Track> tracks)
 			throws ParseException, SpotifyWebApiException, IOException {
 		var user = spotifyApi.getCurrentUsersProfile().build().execute();
 		var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();

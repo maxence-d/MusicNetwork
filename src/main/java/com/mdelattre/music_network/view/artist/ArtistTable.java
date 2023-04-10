@@ -89,8 +89,8 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(LegacyEvents.CREATE_ARTIST_PLAYLIST, null,
-						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				Main.controller().createPlaylistForArtist(
+						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), false);
 			}
 		});
 		popupMenu.add(createPlaylist);
@@ -99,8 +99,8 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		createPlaylistFiltered.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(LegacyEvents.CREATE_ARTIST_PLAYLIST_FILTERED, null,
-						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				Main.controller().createPlaylistForArtist(
+						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), true);
 			}
 		});
 		popupMenu.add(createPlaylistFiltered);

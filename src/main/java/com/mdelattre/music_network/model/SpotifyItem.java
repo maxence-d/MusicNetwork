@@ -11,15 +11,18 @@ public abstract class SpotifyItem {
 	private String Name;
 	@DatabaseField()
 	private boolean Shallow;
+	@DatabaseField(canBeNull = false)
+	String Uri;
 
 	public SpotifyItem() {
 	}
 
-	public SpotifyItem(String id, String name) {
+	public SpotifyItem(String id, String name, String uri) {
 		super();
 		Id = id;
 		Name = name;
 		Shallow = true;
+		Uri = uri;
 	}
 
 	public String getId() {
@@ -58,6 +61,14 @@ public abstract class SpotifyItem {
 
 	public void setShallow(boolean shallow) {
 		Shallow = shallow;
+	}
+
+	public String getUri() {
+		return Uri;
+	}
+
+	public void setUri(String uri) {
+		this.Uri = uri;
 	}
 
 }

@@ -15,8 +15,8 @@ public class Track extends SpotifyItem {
 
 	}
 
-	public Track(String id, String name) {
-		super(id, name);
+	public Track(String id, String name, String uri) {
+		super(id, name, uri);
 		tag = Tags.NEW;
 	}
 

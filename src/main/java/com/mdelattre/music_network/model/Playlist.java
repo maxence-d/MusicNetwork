@@ -10,8 +10,8 @@ public class Playlist extends SpotifyItem {
 	public Playlist() {
 	}
 
-	public Playlist(String id, String name) {
-		super(id, name);
+	public Playlist(String id, String name, String uri) {
+		super(id, name, uri);
 	}
 
 	public void setOwner(String displayName) {

@@ -285,7 +285,6 @@ public class Controller {
 					model.linkArtistTrack(artist, track);
 				}
 			}
-
 			artist.setShallow(false);
 			artist = model.patchArtist(artist);
 		} catch (Exception e) {
@@ -350,6 +349,40 @@ public class Controller {
 			model.patchPlaylist(playlist);
 		} catch (Exception e) {
 			logger.exception(e);
+		}
+	}
+
+	public void updateCompletion(Artist artist) {
+		int total = 0, know = 0;
+		if (artist.isShallow()) {
+			artist.setCompletion(0);
+		} else {
+			for (Track track : model.getTracksForArtist(artist)) {
+				total++;
+				know = (track.getTag() != Tags.NEW) ? know + 1 : know;
+			}
+			artist.setCompletion(100 * know / total);
+		}
+		model.patchArtist(artist);
+	}
+
+	public void createPlaylistForArtist(Artist artist, boolean filter) {
+		if (!artist.isShallow()) {
+
+			try {
+				List<Track> tracks = model.getTracksForArtist(artist);
+				var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
+				if (playlist != null)
+					tracks.stream().forEach(track -> {
+						track.setTag(Tags.KNOW);
+						model.patchTrack(track);
+					});
+				updateCompletion(artist);
+			} catch (Exception e) {
+				logger.exception(e);
+			}
+		} else {
+			logger.severe("Can't create playlist for shallow artist, please load first");
 		}
 	}
 

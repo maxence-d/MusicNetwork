@@ -74,6 +74,15 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 			artists.addAll((Collection<? extends Artist>) evt.getNewValue());
 			if (getRowCount() > 0)
 				fireTableRowsInserted(getRowCount() - artists.size(), getRowCount() - 1);
+		} else if (evt.getPropertyName() == Event.ArtistsPatched) {
+			List<Artist> patched = (List<Artist>) evt.getNewValue();
+			patched.forEach(artist -> {
+				int index = this.artists.indexOf(artist);
+				if (index != -1) {
+					artists.set(index, artist);
+					fireTableRowsUpdated(index, index);
+				}
+			});
 		} else if (evt.getPropertyName() == Event.BackendReady) {
 			artists.addAll(model().getArtists());
 			fireTableDataChanged();

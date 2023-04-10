@@ -334,4 +334,13 @@ public class Model {
 		}
 	}
 
+	public List<Track> getTracksForArtist(Artist artist) {
+		try {
+			return getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream().map(aa -> aa.track)
+					.toList();
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<Track>();
+		}
+	}
 }

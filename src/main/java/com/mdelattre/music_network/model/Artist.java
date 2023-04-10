@@ -13,8 +13,8 @@ public class Artist extends SpotifyItem {
 	public Artist() {
 	}
 
-	public Artist(String id, String name) {
-		super(id, name);
+	public Artist(String id, String name, String uri) {
+		super(id, name, uri);
 		completion = 0;
 	}
 

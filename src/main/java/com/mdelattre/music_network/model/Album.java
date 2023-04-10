@@ -17,8 +17,8 @@ public class Album extends SpotifyItem {
 	public Album() {
 	}
 
-	public Album(String id, String name) {
-		super(id, name);
+	public Album(String id, String name, String uri) {
+		super(id, name, uri);
 		completion = 0;
 	}
 
