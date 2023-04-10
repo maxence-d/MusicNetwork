@@ -11,7 +11,6 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Track;
 import com.mdelattre.music_network.view.GuiEvents;
@@ -23,7 +22,6 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	private List<Track> tracks = new ArrayList<>();
 	private String[] columnNames = { "Id", "Name", "Tag", "Album", "Artists" };
 	protected PropertyChangeSupport pcs = Pcs.pcs();
-	private LegacyController controller;
 
 	public SongsViewModel() {
 		super();
@@ -32,7 +30,6 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 
 	@Override
 	public int getRowCount() {
-		// TODO Auto-generated method stub
 		return tracks.size();
 	}
 

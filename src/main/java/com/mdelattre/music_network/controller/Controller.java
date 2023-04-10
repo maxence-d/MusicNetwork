@@ -5,7 +5,10 @@ import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toPlaylist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
 
+import java.io.IOException;
 import java.util.List;
+
+import org.apache.hc.core5.http.ParseException;
 
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
@@ -15,6 +18,7 @@ import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -56,6 +60,15 @@ public class Controller {
 	public void inputArtist(String text) {
 		Artist artist = createArtist(Sanitizers.cleanUserInput(text));
 		loadArtist(artist);
+	}
+
+	public void inputPlaylist(String text) {
+		try {
+			loadPlaylist(sp.getPlaylist(Sanitizers.cleanUserInput(text)));
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	/**

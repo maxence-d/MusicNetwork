@@ -6,14 +6,15 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.model.Playlist;
-
-import madeutils.MadeException;
+import com.mdelattre.music_network.view.GuiEvents;
 
 public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
@@ -72,13 +73,31 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		return playlists.get(row);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		try {
-
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
+		if (evt.getPropertyName() == GuiEvents.PLAYLISTS_SELECTED) {
+			if (evt.getNewValue() == null) {
+				clear();
+			} else {
+				List<Playlist> playlists = (List<Playlist>) evt.getNewValue();
+				clear();
+				this.playlists.addAll(playlists);
+				fireTableDataChanged();
+			}
+		} else if (evt.getPropertyName() == Event.PlaylistsAdded) {
+			playlists.addAll((Collection<? extends Playlist>) evt.getNewValue());
+			if (getRowCount() > 0)
+				fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
+		} else if (evt.getPropertyName() == Event.BackendReady) {
+			playlists.addAll(model().getPlaylists());
+			fireTableDataChanged();
 		}
+	}
+
+	private void clear() {
+		playlists.clear();
+		fireTableDataChanged();
 	}
 
 }

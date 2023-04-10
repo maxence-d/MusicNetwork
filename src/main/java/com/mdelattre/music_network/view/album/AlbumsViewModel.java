@@ -75,20 +75,12 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			if (evt.getNewValue() == null) {
 				artist = null;
 				albums.clear();
-			} else if (artist != evt.getNewValue()) {
+			} else {
 				artist = (Artist) evt.getNewValue();
 				albums.clear();
 				model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
 				fireTableDataChanged();
 			}
-		} else if (evt.getPropertyName() == Event.AlbumsAdded) {
-			List<Album> albums = (List<Album>) evt.getNewValue();
-			albums.forEach(album -> {
-				if (model().getArtistsForAlbum(album).contains(artist)) {
-					this.albums.add(album);
-					fireTableRowsInserted(getRowCount() - 1, getRowCount() - 1);
-				}
-			});
 		} else if (evt.getPropertyName() == Event.AlbumsPatched) {
 			List<Album> albums = (List<Album>) evt.getNewValue();
 			albums.forEach(album -> {

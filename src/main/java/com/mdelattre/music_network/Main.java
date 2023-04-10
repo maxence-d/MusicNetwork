@@ -32,8 +32,8 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
+			model = new Model("MusicNetwork", true);
 			// model = new Model("MusicNetwork", true);
-			model = new Model("MusicNetwork", false);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
@@ -42,9 +42,7 @@ public class Main {
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
-			// pcs.firePropertyChange("", null, new PlaylistInputEvent(
-			// "https://open.spotify.com/playlist/37i9dQZF1E4uNYLW3wU0SY?si=61dd646ca0244384"));
-
+			controller.inputPlaylist("37i9dQZF1E4uNYLW3wU0SY");
 			// controller.refreshFollowed();
 
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

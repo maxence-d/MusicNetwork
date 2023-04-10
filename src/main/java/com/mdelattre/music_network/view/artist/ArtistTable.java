@@ -68,6 +68,8 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
 					Main.controller().inputArtist(artistTableModel.getAt(convertRowIndexToModel(row)).getId());
+					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
+							artistTableModel.getAt(convertRowIndexToModel(row)));
 				}
 			}
 		});
