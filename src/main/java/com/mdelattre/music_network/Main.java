@@ -32,7 +32,7 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
-			model = new Model("MusicNetwork", false);
+			model = new Model("MN_JPN", false);
 			// model = new Model("MusicNetwork", true);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
@@ -67,6 +67,10 @@ public class Main {
 
 	public static Controller controller() {
 		return controller;
+	}
+
+	public static void setModel(Model model) {
+		Main.model = model;
 	}
 
 }

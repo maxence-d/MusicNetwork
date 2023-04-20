@@ -99,6 +99,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 				}
 			});
 		} else if (evt.getPropertyName() == Event.BackendReady) {
+			artists.clear();
 			artists.addAll(model().getArtists());
 			fireTableDataChanged();
 		}

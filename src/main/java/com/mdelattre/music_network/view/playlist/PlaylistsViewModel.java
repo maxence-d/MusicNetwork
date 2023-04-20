@@ -102,6 +102,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 			if (getRowCount() > 0)
 				fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
 		} else if (evt.getPropertyName() == Event.BackendReady) {
+			clear();
 			playlists.addAll(model().getPlaylists());
 			fireTableDataChanged();
 		} else if (evt.getPropertyName() == GuiEvents.PLAYLIST_CHANGED) {

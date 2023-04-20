@@ -7,10 +7,12 @@ import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 import org.apache.hc.core5.http.ParseException;
 
+import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
@@ -391,6 +393,18 @@ public class Controller {
 			pcs().firePropertyChange(GuiEvents.PLAYLIST_CHANGED, null, playlist);
 		} catch (Exception e) {
 			logger.exception(e);
+		}
+	}
+
+	public void refresh(String value) {
+		String db = (value == "JPN") ? "MN_JPN" : "MN_WES";
+		try {
+			model = new Model(db, false);
+			Main.setModel(model);
+			pcs().firePropertyChange(Event.BackendReady, false, true);
+		} catch (ClassNotFoundException | SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
 	}
 
