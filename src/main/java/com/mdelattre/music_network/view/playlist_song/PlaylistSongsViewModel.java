@@ -10,6 +10,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
@@ -71,6 +72,7 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 		return tracks.get(row);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.PLAYLIST_SELECTED) {
@@ -80,6 +82,14 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 				fireTableDataChanged();
 		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_CHANGED) {
 			fireTableDataChanged();
+		} else if (evt.getPropertyName() == Event.TracksPatched) {
+			List<Track> evttracks = (List<Track>) evt.getNewValue();
+			evttracks.forEach(track -> {
+				if (tracks.contains(track)) {
+					tracks.set(tracks.indexOf(track), track);
+					fireTableRowsUpdated(tracks.indexOf(track), tracks.indexOf(track));
+				}
+			});
 		}
 	}
 
