@@ -84,6 +84,8 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 					tracks.addAll(album.getTracks());
 					fireTableDataChanged();
 				}
+			} else if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
+				clear();
 			}
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());

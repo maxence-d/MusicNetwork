@@ -24,6 +24,7 @@ import javax.swing.table.TableRowSorter;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
@@ -67,17 +68,25 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem importMenu = new JMenuItem("Import playlist to user (with filter)");
-		importMenu.addActionListener(new ActionListener() {
+		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed");
+		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(LegacyEvents.IMPORT_PLAYLIST, null,
-							playlistTableModel.getAt(convertRowIndexToModel(row)));
-				}
+				Main.controller().createPlaylistForPlaylist(
+						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), false);
 			}
 		});
-		popupMenu.add(importMenu);
+		popupMenu.add(createPlaylist);
+
+		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
+		createPlaylistFiltered.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Main.controller().createPlaylistForPlaylist(
+						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), true);
+			}
+		});
+		popupMenu.add(createPlaylistFiltered);
 
 		JMenuItem cleanPlaylist = new JMenuItem("Clean playlist");
 		cleanPlaylist.addActionListener(new ActionListener() {

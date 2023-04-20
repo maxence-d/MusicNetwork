@@ -4,6 +4,7 @@ import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toPlaylist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
+import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
 import java.util.List;
@@ -15,6 +16,7 @@ import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
+import com.mdelattre.music_network.view.GuiEvents;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -352,37 +354,43 @@ public class Controller {
 		}
 	}
 
-	public void updateCompletion(Artist artist) {
-		int total = 0, know = 0;
-		if (artist.isShallow()) {
-			artist.setCompletion(0);
-		} else {
-			for (Track track : model.getTracksForArtist(artist)) {
-				total++;
-				know = (track.getTag() != Tags.NEW) ? know + 1 : know;
-			}
-			artist.setCompletion(100 * know / total);
-		}
-		model.patchArtist(artist);
-	}
-
 	public void createPlaylistForArtist(Artist artist, boolean filter) {
 		if (!artist.isShallow()) {
 
 			try {
 				List<Track> tracks = model.getTracksForArtist(artist);
+				if (filter == true) {
+					tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
+				}
 				var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 				if (playlist != null)
 					tracks.stream().forEach(track -> {
 						track.setTag(Tags.KNOW);
 						model.patchTrack(track);
 					});
-				updateCompletion(artist);
 			} catch (Exception e) {
 				logger.exception(e);
 			}
 		} else {
 			logger.severe("Can't create playlist for shallow artist, please load first");
+		}
+	}
+
+	public void createPlaylistForPlaylist(Playlist playlist, boolean filter) {
+		try {
+			List<Track> tracks = model.getTracksForPlaylist(playlist);
+			if (filter == true) {
+				tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
+			}
+			var sp_playlist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), tracks);
+			if (sp_playlist != null)
+				tracks.stream().forEach(track -> {
+					track.setTag(Tags.KNOW);
+					model.patchTrack(track);
+				});
+			pcs().firePropertyChange(GuiEvents.PLAYLIST_CHANGED, null, playlist);
+		} catch (Exception e) {
+			logger.exception(e);
 		}
 	}
 

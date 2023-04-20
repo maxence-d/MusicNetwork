@@ -233,7 +233,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					Main.controller().inputPlaylist(textField.getText());
+					Main.controller().inputPlaylist(textField_1.getText());
 					textField_1.setText("");
 				}
 			}

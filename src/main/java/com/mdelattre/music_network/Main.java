@@ -32,7 +32,7 @@ public class Main {
 		FlatDarkLaf.updateUI();
 
 		try {
-			model = new Model("MusicNetwork", true);
+			model = new Model("MusicNetwork", false);
 			// model = new Model("MusicNetwork", true);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
@@ -42,7 +42,7 @@ public class Main {
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
-			controller.inputPlaylist("37i9dQZF1E4uNYLW3wU0SY");
+			// controller.inputPlaylist("37i9dQZF1E4uNYLW3wU0SY");
 			// controller.refreshFollowed();
 
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

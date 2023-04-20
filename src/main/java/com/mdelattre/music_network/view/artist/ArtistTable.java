@@ -129,9 +129,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public boolean include(Entry<? extends ArtistsViewModel, ? extends Integer> entry) {
 				if (hideComplete == false)
 					return true;
-
-				Artist artist = entry.getModel().getAt(entry.getIdentifier());
-				if (artist.getCompletion() == 100)
+				if (artistTableModel.getValueAt(entry.getIdentifier(), 1).equals("100%"))
 					return false;
 				else
 					return true;
