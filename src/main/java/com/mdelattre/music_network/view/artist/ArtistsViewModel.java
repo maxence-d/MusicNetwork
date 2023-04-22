@@ -13,9 +13,7 @@ import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.Tags;
 import com.mdelattre.music_network.model.Artist;
-import com.mdelattre.music_network.model.Track;
 
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
@@ -58,23 +56,13 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		case 0:
 			return artists.get(rowIndex).getName();
 		case 1:
-			return String.format("%d%%", getCompletion(artists.get(rowIndex)));
+			return String.format("%d%%", artists.get(rowIndex).getCompletion());
 		case 2:
 			return Boolean.valueOf(artists.get(rowIndex).isShallow()).toString();
 		case 3:
 			return artists.get(rowIndex).getTracksCount();
 		}
 		return null;
-	}
-
-	private int getCompletion(Artist artist) {
-		int total = 0, know = 0;
-		for (Track track : model().getTracksForArtist(artist)) {
-			if (track.getTag() != Tags.NEW)
-				know++;
-			total++;
-		}
-		return (total > 0) ? 100 * know / total : 0;
 	}
 
 	public Artist getAt(int row) {

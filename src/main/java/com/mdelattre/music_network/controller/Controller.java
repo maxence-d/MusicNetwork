@@ -46,6 +46,11 @@ public class Controller {
 		tracks.forEach(track -> {
 			track.setTag(Tags.KNOW);
 			model.patchTrack(track);
+			model.getArtistsForTrack(track).forEach(artisttrack -> {
+				Artist artist = artisttrack.getArtist();
+				artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
+				model.patchArtist(artist);
+			});
 		});
 	}
 
@@ -290,6 +295,7 @@ public class Controller {
 				}
 			}
 			artist.setShallow(false);
+			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
 			artist = model.patchArtist(artist);
 		} catch (Exception e) {
 			logger.exception(e);
