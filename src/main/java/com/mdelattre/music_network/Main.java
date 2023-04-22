@@ -42,8 +42,6 @@ public class Main {
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
-			// controller.inputPlaylist("37i9dQZF1E4uNYLW3wU0SY");
-			// controller.refreshFollowed();
 
 			view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 			view.setSize(800, 600);

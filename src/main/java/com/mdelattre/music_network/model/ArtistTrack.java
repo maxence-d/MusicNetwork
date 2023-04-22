@@ -12,10 +12,10 @@ public class ArtistTrack {
 	@DatabaseField(generatedId = true)
 	int id;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true)
 	Artist artist;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true)
 	Track track;
 
 	ArtistTrack() {

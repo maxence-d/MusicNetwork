@@ -62,7 +62,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		case 2:
 			return Boolean.valueOf(artists.get(rowIndex).isShallow()).toString();
 		case 3:
-			return model().getTracksForArtist(artists.get(rowIndex)).size();
+			return artists.get(rowIndex).getTracksCount();
 		}
 		return null;
 	}
@@ -74,7 +74,6 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 				know++;
 			total++;
 		}
-
 		return (total > 0) ? 100 * know / total : 0;
 	}
 

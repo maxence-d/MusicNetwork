@@ -7,6 +7,9 @@ public class Artist extends SpotifyItem {
 	@DatabaseField
 	boolean isFollowed;
 
+	@DatabaseField
+	public int tracks = 0;
+
 	public Artist() {
 	}
 
@@ -20,6 +23,10 @@ public class Artist extends SpotifyItem {
 
 	public void setFollowed(boolean isFollowed) {
 		this.isFollowed = isFollowed;
+	}
+
+	public int getTracksCount() {
+		return tracks;
 	}
 
 }

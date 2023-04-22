@@ -246,8 +246,11 @@ public class Model {
 		try {
 			Map<String, Object> map = Map.of("artist_id", artist, "track_id", track);
 			List<ArtistTrack> result = getDao(ArtistTrack.class).queryForFieldValues(map);
-			if (result.size() == 0)
+			if (result.size() == 0) {
 				getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
+				artist.tracks += 1;
+				artist = patchArtist(artist);
+			}
 			return getDao(ArtistTrack.class).queryForFieldValues(map).get(0);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
