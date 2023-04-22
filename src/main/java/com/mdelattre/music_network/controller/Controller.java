@@ -8,7 +8,9 @@ import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.hc.core5.http.ParseException;
 
@@ -43,15 +45,20 @@ public class Controller {
 	}
 
 	public void markTracksCompleted(List<Track> tracks) {
+		Set<Artist> artists = new HashSet<>();
 		tracks.forEach(track -> {
 			track.setTag(Tags.KNOW);
 			model.patchTrack(track);
 			model.getArtistsForTrack(track).forEach(artisttrack -> {
-				Artist artist = artisttrack.getArtist();
-				artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
-				model.patchArtist(artist);
+				artists.add(artisttrack.getArtist());
 			});
 		});
+
+		artists.forEach(artist -> {
+			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
+			model.patchArtist(artist);
+		});
+
 	}
 
 	public void refreshFollowed() {
@@ -372,10 +379,7 @@ public class Controller {
 				}
 				var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
 				if (playlist != null)
-					tracks.stream().forEach(track -> {
-						track.setTag(Tags.KNOW);
-						model.patchTrack(track);
-					});
+					markTracksCompleted(tracks);
 			} catch (Exception e) {
 				logger.exception(e);
 			}
@@ -392,10 +396,7 @@ public class Controller {
 			}
 			var sp_playlist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), tracks);
 			if (sp_playlist != null)
-				tracks.stream().forEach(track -> {
-					track.setTag(Tags.KNOW);
-					model.patchTrack(track);
-				});
+				markTracksCompleted(tracks);
 			pcs().firePropertyChange(GuiEvents.PLAYLIST_CHANGED, null, playlist);
 		} catch (Exception e) {
 			logger.exception(e);
