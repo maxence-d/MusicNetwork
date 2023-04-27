@@ -38,6 +38,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	private boolean hideUnknown;
 	private boolean hideComplete;
 	private boolean followedOnly;
+	private String filter = "";
 
 	public ArtistTable() {
 		artistTableModel = new ArtistsViewModel();
@@ -191,10 +192,21 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				return MainWindow.controller().isFollowed(artist);
 			}
 		};
+
+		RowFilter<ArtistsViewModel, Integer> nameFilter = new RowFilter<ArtistsViewModel, Integer>() {
+			@Override
+			public boolean include(Entry<? extends ArtistsViewModel, ? extends Integer> entry) {
+				
+				Artist artist = entry.getModel().getAt(entry.getIdentifier());
+				return artist.getName().toUpperCase().contains(filter.toUpperCase());
+			}
+		};
+		
 		List<RowFilter<ArtistsViewModel, Integer>> filters = new ArrayList<>();
 		filters.add(unknownFilter);
 		filters.add(completeFilter);
 		filters.add(followedFilter);
+		filters.add(nameFilter);
 
 		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
 	}
@@ -205,7 +217,10 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_UNKNOWN) {
+		if (evt.getPropertyName() == "FILTER") {
+			this.filter = (String) evt.getNewValue();
+			artistTableModel.fireTableDataChanged();
+		} else if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
 		} else if (evt.getPropertyName() == Events.CB_ARTIST_HIDE_COMPLETE) {

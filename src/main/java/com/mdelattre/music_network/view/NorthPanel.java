@@ -17,14 +17,19 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 import com.mdelattre.music_network.controller.Events;
 import com.mdelattre.music_network.controller.Pcs;
+import java.awt.event.InputMethodListener;
+import java.awt.event.InputMethodEvent;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private JTextField textField_1;
+	private JTextField tf_Filter;
 
 	/**
 	 * Create the panel.
@@ -45,11 +50,52 @@ public class NorthPanel extends JPanel {
 
 		FilePathsPanel filePathsPanel = new FilePathsPanel();
 		GridBagLayout gridBagLayout = (GridBagLayout) filePathsPanel.getLayout();
-		gridBagLayout.rowWeights = new double[] { 0.0, 0.0 };
-		gridBagLayout.rowHeights = new int[] { 0, 0 };
+		gridBagLayout.rowWeights = new double[] { 0.0, 0.0, 0.0 };
+		gridBagLayout.rowHeights = new int[] { 0, 0, 0 };
 		gridBagLayout.columnWeights = new double[] { 0.0, 1.0, 0.0, 0.0 };
 		gridBagLayout.columnWidths = new int[] { 0, 0, 0, 0 };
 		panel_4.add(filePathsPanel);
+		
+		JLabel lblNewLabel_5 = new JLabel("Filter:");
+		GridBagConstraints gbc_lblNewLabel_5 = new GridBagConstraints();
+		gbc_lblNewLabel_5.anchor = GridBagConstraints.EAST;
+		gbc_lblNewLabel_5.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel_5.gridx = 0;
+		gbc_lblNewLabel_5.gridy = 2;
+		filePathsPanel.add(lblNewLabel_5, gbc_lblNewLabel_5);
+		
+		tf_Filter = new JTextField();
+        DocumentListener dl = new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                updateFieldState();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                updateFieldState();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                updateFieldState();
+            }
+
+            protected void updateFieldState() {
+            	pcs.firePropertyChange("FILTER", null, tf_Filter.getText());
+            }
+        };
+        
+		tf_Filter.getDocument().addDocumentListener(dl);
+		
+		GridBagConstraints gbc_tf_Filter = new GridBagConstraints();
+		gbc_tf_Filter.insets = new Insets(0, 0, 0, 5);
+		gbc_tf_Filter.fill = GridBagConstraints.HORIZONTAL;
+		gbc_tf_Filter.gridx = 1;
+		gbc_tf_Filter.gridy = 2;
+		filePathsPanel.add(tf_Filter, gbc_tf_Filter);
+		tf_Filter.setColumns(10);
 
 		JPanel panel_5 = new JPanel();
 		panel_5.setBorder(new EmptyBorder(5, 5, 5, 5));
