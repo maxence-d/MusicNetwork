@@ -25,7 +25,7 @@ public class Main {
 
 	static long start;
 
-	private static long time() {
+	public static long time() {
 		return System.currentTimeMillis();
 	}
 
@@ -53,7 +53,6 @@ public class Main {
 				view.pack();
 				view.setVisible(true);
 			}
-
 		} catch (Exception e) {
 			logger.exception(e);
 		}
