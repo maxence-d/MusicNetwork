@@ -20,7 +20,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 
 	private Artist artist;
 	private List<Album> albums = new ArrayList<>();
-	private String[] columnNames = { "Name", "Tracks" };
+	private String[] columnNames = { "Name", "Tracks", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public AlbumsViewModel() {
@@ -59,6 +59,8 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return albums.get(rowIndex).getName();
 		case 1:
 			return albums.get(rowIndex).getTracksCount();
+		case 2:
+			return String.format("%d%%", albums.get(rowIndex).getCompletion());
 		}
 
 		return null;
