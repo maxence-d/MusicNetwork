@@ -1,11 +1,14 @@
 package com.mdelattre.music_network;
 
 import java.awt.Color;
+import java.beans.PropertyChangeSupport;
 
 import javax.swing.JFrame;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.mdelattre.music_network.controller.Controller;
+import com.mdelattre.music_network.controller.Event;
+import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.Security;
 import com.mdelattre.music_network.controller.SpotifyService;
 import com.mdelattre.music_network.model.Model;
@@ -38,8 +41,8 @@ public class Main {
 					Security.ACCESS_TOKEN);
 			controller.setSp(sp);
 
-			// PropertyChangeSupport pcs = Pcs.pcs();
-			// pcs.firePropertyChange(Event.BackendReady, false, true);
+			PropertyChangeSupport pcs = Pcs.pcs();
+			pcs.firePropertyChange(Event.BackendReady, false, true);
 
 			if (true) {
 
