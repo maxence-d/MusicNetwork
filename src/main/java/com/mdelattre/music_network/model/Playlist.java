@@ -7,6 +7,12 @@ public class Playlist extends SpotifyItem {
 	@DatabaseField()
 	String owner;
 
+	@DatabaseField
+	int tracks = 0;
+
+	@DatabaseField
+	int completion = 0;
+
 	public Playlist() {
 	}
 
@@ -20,6 +26,22 @@ public class Playlist extends SpotifyItem {
 
 	public String getOwner() {
 		return owner;
+	}
+
+	public int getTracksCount() {
+		return tracks;
+	}
+
+	public int getCompletion() {
+		return completion;
+	}
+
+	public void setCompletion(int completion) {
+		this.completion = completion;
+	}
+
+	public void setTrackCount(int tracks) {
+		this.tracks = tracks;
 	}
 
 }

@@ -18,17 +18,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.TimeUnit;
 import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
 
 import com.mdelattre.music_network.controller.Completion;
 import com.mdelattre.music_network.controller.Pcs;
@@ -177,29 +170,6 @@ public class LegacyController implements PropertyChangeListener {
 			pcs.firePropertyChange(LegacyEvents.PLAYLIST_CHANGED, null, playlist);
 
 		} else if (evt.getPropertyName() == LegacyEvents.EXTRACT_PLAYLISTS) {
-			Artist artist = (Artist) evt.getNewValue();
-
-			System.setProperty("webdriver.chrome.driver", "D:\\chromedriver.exe");
-			WebDriver driver = new ChromeDriver();
-			driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
-			driver.manage().window().maximize();
-			driver.get("https://open.spotify.com/artist/" + artist.getId());
-			try {
-				Thread.sleep(2000);
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-
-			var doc = Jsoup.parse(driver.getPageSource());
-			Elements links = doc.select("a[href]");
-			List<Element> links_filtered = links.stream().filter(link -> link.attr("href").contains("playlist"))
-					.toList();
-			var playlists = links_filtered.stream().map(link -> {
-				return link.attr("href").replaceAll("/playlist/", "");
-			}).collect(Collectors.toSet());
-			playlists.forEach(playlist -> addPlaylist(playlist));
-			driver.close();
 		} else if (evt.getPropertyName() == LegacyEvents.CLEAN_PLAYLIST) {
 			cleanPlaylist((Playlist) evt.getNewValue());
 		} else if (evt.getPropertyName() == LegacyEvents.REFRESH_PLAYLIST) {

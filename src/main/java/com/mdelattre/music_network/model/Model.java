@@ -346,4 +346,13 @@ public class Model {
 			return new ArrayList<Track>();
 		}
 	}
+
+	public List<PlaylistTrack> getPlaylistsForTrack(Track track) {
+		try {
+			return getDao(PlaylistTrack.class).queryForEq("track_id", track.getId()).stream().toList();
+		} catch (SQLException e) {
+			logger.exception(e);
+			return new ArrayList<PlaylistTrack>();
+		}
+	}
 }

@@ -12,10 +12,10 @@ public class PlaylistTrack {
 	@DatabaseField(generatedId = true)
 	int id;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true)
 	Playlist playlist;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true)
 	Track track;
 
 	PlaylistTrack() {
@@ -25,5 +25,13 @@ public class PlaylistTrack {
 	public PlaylistTrack(Playlist playlist, Track track) {
 		this.playlist = playlist;
 		this.track = track;
+	}
+
+	public Playlist getPlaylist() {
+		return playlist;
+	}
+
+	public Track getTrack() {
+		return track;
 	}
 }

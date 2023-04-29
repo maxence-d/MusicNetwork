@@ -14,6 +14,8 @@ import java.util.Set;
 
 import org.apache.hc.core5.http.ParseException;
 
+import com.j256.ormlite.dao.Dao;
+import com.j256.ormlite.stmt.UpdateBuilder;
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
@@ -46,17 +48,27 @@ public class Controller {
 
 	public void markTracksCompleted(List<Track> tracks) {
 		Set<Artist> artists = new HashSet<>();
+		Set<Playlist> playlists = new HashSet<>();
+
 		tracks.forEach(track -> {
 			track.setTag(Tags.KNOW);
 			model.patchTrack(track);
 			model.getArtistsForTrack(track).forEach(artisttrack -> {
 				artists.add(artisttrack.getArtist());
 			});
+			model.getPlaylistsForTrack(track).forEach(playlisttrack -> {
+				playlists.add(playlisttrack.getPlaylist());
+			});
 		});
 
 		artists.forEach(artist -> {
 			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
 			model.patchArtist(artist);
+		});
+
+		playlists.forEach(playlist -> {
+			playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
+			model.patchPlaylist(playlist);
 		});
 
 	}
@@ -229,6 +241,40 @@ public class Controller {
 
 	}
 
+	public List<Track> loadTracks(List<String> ids, boolean markCompleted) {
+		try {
+			// Filter loaded tracks
+			Dao<Track, String> dao = model.getDao(Track.class);
+			List<String> toRemove = dao.query(
+					dao.queryBuilder().selectColumns("Id").where().eq("Shallow", 0).and().in("Id", ids).prepare())
+					.stream().map(r -> r.getId()).toList();
+			ids.removeAll(toRemove);
+
+			logger.info("Loading %d tracks...", ids.size());
+			// Get new tracks from SP
+			long start = System.currentTimeMillis();
+			logger.info("Get from Spotify", ids.size());
+			List<se.michaelthelin.spotify.model_objects.specification.Track> spTracks = sp.getTracks(ids);
+
+			// Load new tracks
+			logger.info("Load each tracks...", ids.size());
+			spTracks.forEach(track -> loadTrack(track));
+
+			if (markCompleted) {
+				logger.info("Mark tracks read...", ids.size());
+				UpdateBuilder<Track, String> ub = dao.updateBuilder();
+				ub.updateColumnValue("Tag", Tags.KNOW);
+				ub.where().in("Id", ids);
+				dao.update(ub.prepare());
+			}
+
+			return null;
+		} catch (Exception e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
 	/**
 	 * Add a SpTrack to the model, and link it to its artists and album
 	 * 
@@ -362,6 +408,8 @@ public class Controller {
 			}
 
 			playlist.setOwner(spPlaylist.getOwner().getDisplayName());
+			playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
+			playlist.setTrackCount(tracks.size());
 			playlist.setShallow(false);
 			model.patchPlaylist(playlist);
 		} catch (Exception e) {

@@ -57,4 +57,9 @@ public class Converters {
 		return Arrays.asList(spTrack.getArtists());
 	}
 
+	public static List<ArtistSimplified> getTrackArtists(
+			se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
+		return Arrays.asList(spTrack.getArtists());
+	}
+
 }

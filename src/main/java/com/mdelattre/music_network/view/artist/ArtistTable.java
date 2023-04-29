@@ -8,6 +8,8 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -17,6 +19,13 @@ import javax.swing.RowFilter;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
@@ -74,17 +83,15 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			}
 		});
 		popupMenu.add(completeMenu);
-
-		JMenuItem getTopTracksMenu = new JMenuItem("Get top tracks");
-		getTopTracksMenu.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(LegacyEvents.ARTIST_GET_TOP_TRACKS, null,
-						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
-			}
-		});
-		popupMenu.add(getTopTracksMenu);
-
+		/*
+		 * JMenuItem getTopTracksMenu = new JMenuItem("Get top tracks");
+		 * getTopTracksMenu.addActionListener(new ActionListener() {
+		 * 
+		 * @Override public void actionPerformed(ActionEvent e) {
+		 * pcs.firePropertyChange(LegacyEvents.ARTIST_GET_TOP_TRACKS, null,
+		 * artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()))); } });
+		 * popupMenu.add(getTopTracksMenu);
+		 */
 		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed");
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
@@ -109,8 +116,30 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		extractPlaylists.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				pcs.firePropertyChange(LegacyEvents.EXTRACT_PLAYLISTS, null,
-						artistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
+				ChromeOptions options = new ChromeOptions();
+				options.addArguments("--remote-allow-origins=*");
+				System.setProperty("webdriver.chrome.driver", "D:\\chromedriver.exe");
+				WebDriver driver = new ChromeDriver(options);
+				driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+				driver.manage().window().maximize();
+				driver.get("https://open.spotify.com/artist/" + artist.getId());
+				try {
+					Thread.sleep(2000);
+				} catch (InterruptedException ex) {
+					// TODO Auto-generated catch block
+					ex.printStackTrace();
+				}
+
+				var doc = Jsoup.parse(driver.getPageSource());
+				Elements links = doc.select("a[href]");
+				List<Element> links_filtered = links.stream().filter(link -> link.attr("href").contains("playlist"))
+						.toList();
+				var playlists = links_filtered.stream().map(link -> {
+					return link.attr("href").replaceAll("/playlist/", "");
+				}).collect(Collectors.toSet());
+				playlists.forEach(playlist -> Main.controller().inputPlaylist(playlist));
+				driver.close();
 			}
 		});
 		popupMenu.add(extractPlaylists);

@@ -13,9 +13,7 @@ import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.controller.Tags;
 import com.mdelattre.music_network.model.Playlist;
-import com.mdelattre.music_network.model.Track;
 import com.mdelattre.music_network.view.GuiEvents;
 
 public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
@@ -64,21 +62,11 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		case 2:
 			return playlist.getName();
 		case 3:
-			return model().getTracksForPlaylist(playlist).size();
+			return playlist.getTracksCount();
 		case 4:
-			return String.format("%d%%", getCompletion(playlist));
+			return String.format("%d%%", playlist.getCompletion());
 		}
 		return null;
-	}
-
-	private int getCompletion(Playlist playlist) {
-		int total = 0, know = 0;
-		for (Track track : model().getTracksForPlaylist(playlist)) {
-			if (track.getTag() != Tags.NEW)
-				know++;
-			total++;
-		}
-		return 100 * know / total;
 	}
 
 	public Playlist getAt(int row) {
