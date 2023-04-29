@@ -9,17 +9,14 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.legacy.LegacyController;
 import com.mdelattre.music_network.legacy.LegacyEvents;
-
-import se.michaelthelin.spotify.model_objects.specification.Artist;
+import com.mdelattre.music_network.model.Artist;
 
 public class SimilarFromModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Artist> artists = new ArrayList<>();
 	private String[] columnNames = { "Name", "Completion" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private LegacyController controller;
 
 	public SimilarFromModel() {
 		super();
@@ -52,7 +49,7 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 		case 0:
 			return artist.getName();
 		case 1:
-			return controller.getCompletion(artist).toString();
+			return artist.getCompletion();
 		}
 		return null;
 	}

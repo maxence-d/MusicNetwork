@@ -2,25 +2,11 @@ package com.mdelattre.music_network.legacy;
 
 public class LegacyEvents {
 
-	// Search
-	public static final String ARTIST_ID_ENTERED = "ARTIST_ID_ENTERED";
-	public static final String PLAYLIST_ID_ENTERED = "PLAYLIST_ID_ENTERED";
-	public static final String NEW_ARTIST = "NEW_ARTIST";
-	// Paths
-	public static final String LOAD_CSS = "LOAD_CSS";
-	public static final String SAVE_DB = "SAVE_DB";
-	public static final String LOAD_DB = "LOAD_DB";
-	// Close
-	public static final String APP_CLOSING = "APP_CLOSING";
-	// Savel/Load events
-	public static final String WRITE_PATH_DB = "WRITE_PATH_DB";
-	public static final String WRITE_PATH_CSS = "WRITE_PATH_CSS";
-	public static final String LOAD_PATH_DB = "LOAD_PATH_DB";
-	public static final String LOAD_PATH_CSS = "LOAD_PATH_CSS";
 	// Changes
 	public static final String TRACK_CHANGED = "TRACK_CHANGED";
 	public static final String PLAYLIST_CHANGED = "PLAYLIST_CHANGED";
 	public static final String ARTIST_CHANGED = "ARTIST_CHANGED";
+
 	// Gui
 	public static final String SELECT_ARTIST = "SELECT_ARTIST";
 	public static final String ARTIST_SELECTED = "ARTIST_SELECTED";
