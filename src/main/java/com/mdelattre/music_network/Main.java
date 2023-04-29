@@ -23,6 +23,12 @@ public class Main {
 	static Model model = null;
 	static Controller controller = null;
 
+	static long start;
+
+	private static long time() {
+		return System.currentTimeMillis();
+	}
+
 	public static void main(String[] args) {
 
 		FlatDarkLaf.setSystemColorGetter(name -> {
@@ -33,8 +39,6 @@ public class Main {
 
 		try {
 			model = new Model("MN_JPN", false);
-			// model = new Model("MN_WES", true);
-			// model = new Model("MusicNetwork", true);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
@@ -43,14 +47,13 @@ public class Main {
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
-
 			if (true) {
-
 				view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 				view.setSize(800, 600);
 				view.pack();
 				view.setVisible(true);
 			}
+
 		} catch (Exception e) {
 			logger.exception(e);
 		}

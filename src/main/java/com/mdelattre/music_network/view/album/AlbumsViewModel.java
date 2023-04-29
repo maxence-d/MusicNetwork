@@ -58,7 +58,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		case 0:
 			return albums.get(rowIndex).getName();
 		case 1:
-			return albums.get(rowIndex).getTracks().size();
+			return albums.get(rowIndex).getTracksCount();
 		}
 
 		return null;

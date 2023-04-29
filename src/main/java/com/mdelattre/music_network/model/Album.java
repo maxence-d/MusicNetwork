@@ -6,11 +6,14 @@ import com.j256.ormlite.field.ForeignCollectionField;
 
 public class Album extends SpotifyItem {
 
-	@ForeignCollectionField(eager = true)
+	@ForeignCollectionField(eager = false)
 	ForeignCollection<Track> tracks;
 
 	@DatabaseField
 	int completion;
+
+	@DatabaseField
+	int trackCount;
 
 	public Album() {
 	}
@@ -30,5 +33,13 @@ public class Album extends SpotifyItem {
 
 	public void setCompletion(int completion) {
 		this.completion = completion;
+	}
+
+	public int getTracksCount() {
+		return trackCount;
+	}
+
+	public void setCount(int size) {
+		this.trackCount = size;
 	}
 }
