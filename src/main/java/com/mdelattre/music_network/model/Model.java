@@ -11,6 +11,7 @@ import java.util.Set;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
+import com.j256.ormlite.stmt.PreparedQuery;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import com.mdelattre.music_network.controller.Event;
@@ -65,6 +66,7 @@ public class Model {
 			daos.add(DaoManager.createDao(connectionSource, Album.class));
 			daos.add(DaoManager.createDao(connectionSource, Track.class));
 			daos.add(DaoManager.createDao(connectionSource, Playlist.class));
+			daos.add(DaoManager.createDao(connectionSource, ArtistArtist.class));
 			daos.add(DaoManager.createDao(connectionSource, ArtistAlbum.class));
 			daos.add(DaoManager.createDao(connectionSource, ArtistTrack.class));
 			daos.add(DaoManager.createDao(connectionSource, PlaylistTrack.class));
@@ -353,6 +355,31 @@ public class Model {
 		} catch (SQLException e) {
 			logger.exception(e);
 			return new ArrayList<PlaylistTrack>();
+		}
+	}
+
+	public ArtistArtist linkArtistArtist(Artist from, Artist to) {
+		try {
+			Map<String, Object> map = Map.of("from_id", from, "to_id", to);
+			List<ArtistArtist> result = getDao(ArtistArtist.class).queryForFieldValues(map);
+			if (result.size() == 0)
+				getDao(ArtistArtist.class).create(new ArtistArtist(from, to));
+			return getDao(ArtistArtist.class).queryForFieldValues(map).get(0);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<Artist> getSimilarTo(Artist artist) {
+		try {
+			Dao<ArtistArtist, String> daoAA = getDao(ArtistArtist.class);
+			Dao<Artist, String> daoA = getDao(Artist.class);
+			List<ArtistArtist> aas = daoAA.queryForEq("from_id", artist);
+			List<String> ids = aas.stream().map(aa -> aa.getTo().getId()).toList();
+			PreparedQuery<Artist> qb = daoA.queryBuilder().where().in("Id", ids).prepare();
+			return daoA.query(qb);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 }

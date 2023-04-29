@@ -8,6 +8,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
@@ -62,8 +63,7 @@ public class SimilarToModel extends AbstractTableModel implements PropertyChange
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
-			// this.artists = new ArrayList<Artist>(controller.getSimilarTo((Artist)
-			// evt.getNewValue()));
+			this.artists = Main.model().getSimilarTo((Artist) evt.getNewValue());
 			fireTableDataChanged();
 		}
 	}

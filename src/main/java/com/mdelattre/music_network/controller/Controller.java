@@ -355,8 +355,12 @@ public class Controller {
 	public void loadArtist(Artist artist) {
 		logger.fine("loadArtist: %s", artist);
 		try {
+			long start = time();
 			List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
+			logger.info(time() - start);
 
+			albumSimplifieds = albumSimplifieds.stream().filter(album -> model.getAlbum(album.getId()).isShallow())
+					.toList();
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
 				Album album = loadAlbum(albumSimplified);
 				model.linkArtistAlbum(artist, album);
@@ -364,9 +368,23 @@ public class Controller {
 					model.linkArtistTrack(artist, track);
 				}
 			}
+
+			logger.info(time() - start);
 			artist.setShallow(false);
 			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
+			logger.info(time() - start);
+
+			List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId()).stream().map(a -> createArtist(a))
+					.toList();
+			logger.info(time() - start);
+
+			for (Artist relatedArtist : relatedArtists) {
+				model.linkArtistArtist(artist, relatedArtist);
+			}
+			logger.info(time() - start);
+
 			artist = model.patchArtist(artist);
+			logger.info(time() - start);
 		} catch (Exception e) {
 			logger.exception(e);
 		}
