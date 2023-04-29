@@ -44,7 +44,7 @@ public class Main {
 			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 					Security.ACCESS_TOKEN);
 			controller.setSp(sp);
-
+			controller.refreshFollowed();
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
 			if (true) {
