@@ -213,8 +213,10 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		} else if (evt.getPropertyName() == LegacyEvents.SELECT_ARTIST) {
 			Artist artist = (Artist) evt.getNewValue();
 			int row = convertRowIndexToView(getModel().getIndexOf(artist));
-			setRowSelectionInterval(row, row);
-			scrollRectToVisible(new Rectangle(getCellRect(row, 0, true)));
+			if (row != -1) {
+				setRowSelectionInterval(row, row);
+				scrollRectToVisible(new Rectangle(getCellRect(row, 0, true)));
+			}
 			pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 		}
 	}

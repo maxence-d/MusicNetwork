@@ -359,8 +359,10 @@ public class Controller {
 			List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
 			logger.info(time() - start);
 
-			albumSimplifieds = albumSimplifieds.stream().filter(album -> model.getAlbum(album.getId()).isShallow())
-					.toList();
+			albumSimplifieds = albumSimplifieds.stream().filter(spAlbum -> {
+				Album album = model.getAlbum(spAlbum.getId());
+				return (album == null) || (album.isShallow());
+			}).toList();
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
 				Album album = loadAlbum(albumSimplified);
 				model.linkArtistAlbum(artist, album);
