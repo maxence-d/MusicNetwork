@@ -384,4 +384,20 @@ public class Model {
 			throw new MadeException(e.getMessage());
 		}
 	}
+
+	public List<Artist> getSimilarFrom(Artist artist) {
+		try {
+			Dao<ArtistArtist, String> daoAA = getDao(ArtistArtist.class);
+			Dao<Artist, String> daoA = getDao(Artist.class);
+			List<ArtistArtist> aas = daoAA.queryForEq("to_id", artist);
+			List<String> ids = aas.stream().map(aa -> aa.getFrom().getId()).toList();
+			if (ids.isEmpty())
+				return new ArrayList<>();
+			PreparedQuery<Artist> qb = daoA.queryBuilder().where().in("Id", ids).prepare();
+			return daoA.query(qb);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
 }
