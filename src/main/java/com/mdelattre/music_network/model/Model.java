@@ -376,6 +376,8 @@ public class Model {
 			Dao<Artist, String> daoA = getDao(Artist.class);
 			List<ArtistArtist> aas = daoAA.queryForEq("from_id", artist);
 			List<String> ids = aas.stream().map(aa -> aa.getTo().getId()).toList();
+			if (ids.isEmpty())
+				return new ArrayList<>();
 			PreparedQuery<Artist> qb = daoA.queryBuilder().where().in("Id", ids).prepare();
 			return daoA.query(qb);
 		} catch (Exception e) {

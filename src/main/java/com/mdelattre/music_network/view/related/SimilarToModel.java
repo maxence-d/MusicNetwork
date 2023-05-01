@@ -63,8 +63,14 @@ public class SimilarToModel extends AbstractTableModel implements PropertyChange
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {
-			this.artists = Main.model().getSimilarTo((Artist) evt.getNewValue());
-			fireTableDataChanged();
+			Artist artist = (Artist) evt.getNewValue();
+			if (artist == null) {
+				this.artists.clear();
+				fireTableDataChanged();
+			} else {
+				this.artists = Main.model().getSimilarTo(artist);
+				fireTableDataChanged();
+			}
 		}
 	}
 
