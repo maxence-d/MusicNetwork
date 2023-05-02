@@ -23,6 +23,7 @@ import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.model.PlaylistTrack;
 import com.mdelattre.music_network.model.Track;
 import com.mdelattre.music_network.view.GuiEvents;
 
@@ -433,12 +434,17 @@ public class Controller {
 					.map(track -> (se.michaelthelin.spotify.model_objects.specification.Track) track.getTrack())
 					.toList();
 
+			// Clear playlist before re-add all
+			Dao<PlaylistTrack, String> dao = model.getDao(PlaylistTrack.class);
+			dao.delete(dao.queryForEq("playlist_id", spPlaylist.getId()));
+			// Add all
 			for (var track : tracks) {
 				loadTrack(track);
 				model.linkPlaylistTrack(createPlaylist(spPlaylist), createTrack(track));
 			}
-
+			// Update playlist
 			playlist.setOwner(spPlaylist.getOwner().getDisplayName());
+			playlist.setName(spPlaylist.getName());
 			playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
 			playlist.setTrackCount(tracks.size());
 			playlist.setShallow(false);

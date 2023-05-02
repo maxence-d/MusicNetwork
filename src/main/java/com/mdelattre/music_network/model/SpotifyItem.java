@@ -71,4 +71,8 @@ public abstract class SpotifyItem {
 		this.Uri = uri;
 	}
 
+	public void setName(String name) {
+		Name = name;
+	}
+
 }
