@@ -160,8 +160,7 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				// pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null,
-				// cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 
