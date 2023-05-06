@@ -384,6 +384,8 @@ public class Controller {
 			}
 
 			artist = model.patchArtist(artist);
+			logger.info("Done.");
+
 		} catch (Exception e) {
 			logger.exception(e);
 		}
