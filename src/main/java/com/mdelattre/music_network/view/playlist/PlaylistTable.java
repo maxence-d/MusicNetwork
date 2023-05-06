@@ -102,8 +102,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
-					pcs.firePropertyChange(LegacyEvents.REFRESH_PLAYLIST, null,
-							playlistTableModel.getAt(convertRowIndexToModel(row)));
+					controller().loadPlaylist(playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 				}
 			}
 		});
