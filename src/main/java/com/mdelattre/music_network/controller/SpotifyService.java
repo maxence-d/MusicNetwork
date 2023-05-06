@@ -125,7 +125,7 @@ public class SpotifyService {
 
 	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId, int offset)
 			throws ParseException, SpotifyWebApiException, IOException {
-		var request = spotifyApi.getArtistsAlbums(spId).limit(5).offset(offset).build();
+		var request = spotifyApi.getArtistsAlbums(spId).limit(50).offset(offset).build();
 		return request.execute();
 	}
 
