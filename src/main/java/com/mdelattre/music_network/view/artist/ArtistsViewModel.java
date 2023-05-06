@@ -56,7 +56,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		case 0:
 			return artists.get(rowIndex).getName();
 		case 1:
-			return String.format("%d%%", artists.get(rowIndex).getCompletion());
+			return artists.get(rowIndex).getCompletion();
 		case 2:
 			return Boolean.valueOf(artists.get(rowIndex).isShallow()).toString();
 		case 3:
