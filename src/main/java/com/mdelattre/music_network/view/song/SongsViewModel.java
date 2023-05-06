@@ -44,11 +44,17 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 	}
 
 	public Class<? extends Object> getColumnClass(int c) {
-		return getValueAt(0, c).getClass();
+		var value = getValueAt(0, c);
+		if (value != null)
+			return value.getClass();
+		else
+			return Class.class;
 	}
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
+		if (rowIndex >= tracks.size())
+			return null;
 		Track track = tracks.get(rowIndex);
 		switch (columnIndex) {
 		case 0:
@@ -86,9 +92,12 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 					fireTableDataChanged();
 				}
 			} else if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
+				Artist artist = (Artist) evt.getNewValue();
 				clear();
-				tracks.addAll(model().getTracksForArtist((Artist) evt.getNewValue()));
-				fireTableDataChanged();
+				if (artist != null) {
+					tracks.addAll(model().getTracksForArtist(artist));
+					fireTableDataChanged();
+				}
 			} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
 				clear();
 				List<Artist> artists = (List<Artist>) evt.getNewValue();
