@@ -2,7 +2,6 @@ package com.mdelattre.music_network.view.playlist;
 
 import static com.mdelattre.music_network.Main.controller;
 import static com.mdelattre.music_network.Main.model;
-import static com.mdelattre.music_network.controller.CompletionUtils.getCompletion;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -138,7 +137,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 					return true;
 
 				Playlist playlist = entry.getModel().getAt(entry.getIdentifier());
-				long completion = getCompletion(model().getTracksForPlaylist(playlist));
+				long completion = playlist.getCompletion();
 				if (completion == 100)
 					return false;
 				else
