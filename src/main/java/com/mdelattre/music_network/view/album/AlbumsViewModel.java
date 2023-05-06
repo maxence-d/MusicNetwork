@@ -83,6 +83,11 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 				model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
 				fireTableDataChanged();
 			}
+		} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
+			clear();
+			List<Artist> artists = (List<Artist>) evt.getNewValue();
+			artists.forEach(artist -> model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum())));
+			fireTableDataChanged();
 		} else if (evt.getPropertyName() == Event.AlbumsPatched) {
 			List<Album> albums = (List<Album>) evt.getNewValue();
 			albums.forEach(album -> {
