@@ -72,6 +72,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		setModel(artistTableModel);
 		setAutoCreateRowSorter(true);
 		setFillsViewportHeight(true);
+		getTableHeader().setReorderingAllowed(false);
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
@@ -81,7 +82,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					Main.controller().inputArtist(artistTableModel.getAt(convertRowIndexToModel(row)).getId());
+					Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)));
 					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
 							artistTableModel.getAt(convertRowIndexToModel(row)));
 				}
@@ -210,8 +211,14 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			hideUnknown = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
 		} else if (evt.getPropertyName() == GuiEvents.CB_ARTIST_HIDE_COMPLETE) {
+			Artist artist = null;
+			if (getSelectedRow() != -1) {
+				artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
+			}
 			hideComplete = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
+			if (artist != null)
+				pcs.firePropertyChange(LegacyEvents.SELECT_ARTIST, null, artist);
 		} else if (evt.getPropertyName() == GuiEvents.CB_FOLLOWED_ONLY) {
 			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
