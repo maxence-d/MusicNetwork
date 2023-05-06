@@ -26,7 +26,6 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 
 	private AlbumsViewModel albumTableModel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private boolean hideUnknown;
 	private boolean hideComplete;
 
 	public AlbumTable() {
@@ -106,21 +105,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 			}
 		};
 
-		RowFilter<AlbumsViewModel, Integer> unknownFilter = new RowFilter<AlbumsViewModel, Integer>() {
-			@Override
-			public boolean include(Entry<? extends AlbumsViewModel, ? extends Integer> entry) {
-				if (hideUnknown == false)
-					return true;
-
-				Album album = entry.getModel().getAt(entry.getIdentifier());
-				if (album.getCompletion() == 0)
-					return false;
-				else
-					return true;
-			}
-		};
 		List<RowFilter<AlbumsViewModel, Integer>> filters = new ArrayList<>();
-		filters.add(unknownFilter);
 		filters.add(completeFilter);
 
 		((TableRowSorter<AlbumsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
@@ -140,10 +125,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == GuiEvents.CB_ALBUM_HIDE_UNKNOWN) {
-			hideUnknown = (boolean) evt.getNewValue();
-			albumTableModel.fireTableDataChanged();
-		} else if (evt.getPropertyName() == GuiEvents.CB_ALBUM_HIDE_COMPLETE) {
+		if (evt.getPropertyName() == LegacyEvents.CB_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			albumTableModel.fireTableDataChanged();
 		}

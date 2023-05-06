@@ -152,11 +152,10 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE) {
+		if (evt.getPropertyName() == LegacyEvents.CB_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			playlistTableModel.fireTableDataChanged();
 		}
-
 	}
 
 }

@@ -23,10 +23,8 @@ public class LegacyEvents {
 	public static final String PLAY_PLAYLIST_TRACKS = "PLAY_PLAYLIST_TRACKS";
 	public static final String ARTIST_GET_TOP_TRACKS = "ARTIST_GET_TOP_TRACKS";
 	public static final String TRACKLIST_SET = "TRACKLIST_SET";
-	public static final String CB_ALBUM_HIDE_UNKNOWN = "CB_ALBUM_HIDE_UNKNOWN";
-	public static final String CB_ALBUM_HIDE_COMPLETE = "CB_ALBUM_HIDE_COMPLETE";
-	public static final String CB_ARTIST_HIDE_UNKNOWN = "CB_ARTIST_HIDE_UNKNOWN";
-	public static final String CB_ARTIST_HIDE_COMPLETE = "CB_ARTIST_HIDE_COMPLETE";
+	public static final String CB_ARTIST_HIDE_PLACEHOLDER = "CB_ARTIST_HIDE_UNKNOWN";
+	public static final String CB_HIDE_COMPLETE = "CB_ARTIST_HIDE_COMPLETE";
 	public static final String CREATE_ARTIST_PLAYLIST = "CREATE_ARTIST_PLAYLIST";
 	public static final String GET_PLAYLIST_TRACKS = "GET_PLAYLIST_TRACKS";
 	public static final String CREATE_ARTIST_PLAYLIST_FILTERED = "CREATE_ARTIST_PLAYLIST_FILTERED";
@@ -36,7 +34,6 @@ public class LegacyEvents {
 	public static final String REFRESH_PLAYLIST = "REFRESH_PLAYLIST";
 	public static final String CB_FOLLOWED_ONLY = "CB_FOLLOWED_ONLY";
 	public static final String IMPORT_PLAYLIST = "IMPORT_PLAYLIST";
-	public static final String CB_PLAYLIST_HIDE_COMPLETE = "CB_PLAYLIST_HIDE_COMPLETE";
 	public static final String IGNORE_ARTIST = "IGNORE_ARTIST";
 	public static final String MERGE_PLAYLISTS = "MERGE_PLAYLISTS";
 	public static final String PLAYLIST_COMPLETED = "PLAYLIST_COMPLETED";

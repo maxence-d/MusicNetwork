@@ -61,17 +61,18 @@ public class NorthPanel extends JPanel {
 		gbc_lblNewLabel_2.gridy = 0;
 		panel_5.add(lblNewLabel_2, gbc_lblNewLabel_2);
 
-		JCheckBox cbHideComplete = new JCheckBox("Hide Complete");
-		GridBagConstraints gbc_cbHideComplete = new GridBagConstraints();
-		gbc_cbHideComplete.insets = new Insets(0, 0, 5, 5);
-		gbc_cbHideComplete.gridx = 1;
-		gbc_cbHideComplete.gridy = 0;
-		panel_5.add(cbHideComplete, gbc_cbHideComplete);
-		cbHideComplete.addActionListener(new ActionListener() {
+		JCheckBox cbFollowedOnly = new JCheckBox("Followed Only");
+		GridBagConstraints gbc_cbFollowedOnly = new GridBagConstraints();
+		gbc_cbFollowedOnly.insets = new Insets(0, 0, 5, 5);
+		gbc_cbFollowedOnly.gridx = 1;
+		gbc_cbFollowedOnly.gridy = 0;
+		panel_5.add(cbFollowedOnly, gbc_cbFollowedOnly);
+
+		cbFollowedOnly.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_ARTIST_HIDE_COMPLETE, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_FOLLOWED_ONLY, null, cb.isSelected());
 			}
 		});
 
@@ -85,78 +86,28 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_ARTIST_HIDE_UNKNOWN, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_ARTIST_HIDE_PLACEHOLDER, null, cb.isSelected());
 			}
 		});
 
-		JCheckBox cbFollowedOnly = new JCheckBox("Followed Only");
-		GridBagConstraints gbc_cbFollowedOnly = new GridBagConstraints();
-		gbc_cbFollowedOnly.insets = new Insets(0, 0, 5, 0);
-		gbc_cbFollowedOnly.gridx = 3;
-		gbc_cbFollowedOnly.gridy = 0;
-		panel_5.add(cbFollowedOnly, gbc_cbFollowedOnly);
+		JLabel lblNewLabel_2_1 = new JLabel("General:");
+		GridBagConstraints gbc_lblNewLabel_2_1 = new GridBagConstraints();
+		gbc_lblNewLabel_2_1.insets = new Insets(0, 0, 5, 5);
+		gbc_lblNewLabel_2_1.gridx = 0;
+		gbc_lblNewLabel_2_1.gridy = 1;
+		panel_5.add(lblNewLabel_2_1, gbc_lblNewLabel_2_1);
 
-		cbFollowedOnly.addActionListener(new ActionListener() {
+		JCheckBox cbHideComplete = new JCheckBox("Hide Complete");
+		GridBagConstraints gbc_cbHideComplete = new GridBagConstraints();
+		gbc_cbHideComplete.insets = new Insets(0, 0, 5, 5);
+		gbc_cbHideComplete.gridx = 1;
+		gbc_cbHideComplete.gridy = 1;
+		panel_5.add(cbHideComplete, gbc_cbHideComplete);
+		cbHideComplete.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_FOLLOWED_ONLY, null, cb.isSelected());
-			}
-		});
-		JLabel lblNewLabel_3 = new JLabel("Albums:");
-		GridBagConstraints gbc_lblNewLabel_3 = new GridBagConstraints();
-		gbc_lblNewLabel_3.insets = new Insets(0, 0, 5, 5);
-		gbc_lblNewLabel_3.gridx = 0;
-		gbc_lblNewLabel_3.gridy = 1;
-		panel_5.add(lblNewLabel_3, gbc_lblNewLabel_3);
-
-		JCheckBox cbHideComplete_1 = new JCheckBox("Hide Complete");
-		GridBagConstraints gbc_cbHideComplete_1 = new GridBagConstraints();
-		gbc_cbHideComplete_1.insets = new Insets(0, 0, 5, 5);
-		gbc_cbHideComplete_1.gridx = 1;
-		gbc_cbHideComplete_1.gridy = 1;
-		panel_5.add(cbHideComplete_1, gbc_cbHideComplete_1);
-		cbHideComplete_1.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent event) {
-				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_COMPLETE, null, cb.isSelected());
-			}
-		});
-
-		JCheckBox cbHideUnknown_1 = new JCheckBox("Hide Unknown");
-		GridBagConstraints gbc_cbHideUnknown_1 = new GridBagConstraints();
-		gbc_cbHideUnknown_1.insets = new Insets(0, 0, 5, 5);
-		gbc_cbHideUnknown_1.gridx = 2;
-		gbc_cbHideUnknown_1.gridy = 1;
-		panel_5.add(cbHideUnknown_1, gbc_cbHideUnknown_1);
-		cbHideUnknown_1.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent event) {
-				JCheckBox cb = (JCheckBox) event.getSource();
-				// pcs.firePropertyChange(LegacyEvents.CB_ALBUM_HIDE_UNKNOWN, null,
-				// cb.isSelected());
-			}
-		});
-
-		JLabel lblNewLabel_4 = new JLabel("Playlists:");
-		GridBagConstraints gbc_lblNewLabel_4 = new GridBagConstraints();
-		gbc_lblNewLabel_4.insets = new Insets(0, 0, 0, 5);
-		gbc_lblNewLabel_4.gridx = 0;
-		gbc_lblNewLabel_4.gridy = 2;
-		panel_5.add(lblNewLabel_4, gbc_lblNewLabel_4);
-
-		JCheckBox cbHideComplete_2 = new JCheckBox("Hide Complete");
-		GridBagConstraints gbc_chckbxNewCheckBox = new GridBagConstraints();
-		gbc_chckbxNewCheckBox.insets = new Insets(0, 0, 0, 5);
-		gbc_chckbxNewCheckBox.gridx = 1;
-		gbc_chckbxNewCheckBox.gridy = 2;
-		panel_5.add(cbHideComplete_2, gbc_chckbxNewCheckBox);
-		cbHideComplete_2.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent event) {
-				JCheckBox cb = (JCheckBox) event.getSource();
-				pcs.firePropertyChange(LegacyEvents.CB_PLAYLIST_HIDE_COMPLETE, null, cb.isSelected());
+				pcs.firePropertyChange(LegacyEvents.CB_HIDE_COMPLETE, null, cb.isSelected());
 			}
 		});
 
@@ -232,8 +183,6 @@ public class NorthPanel extends JPanel {
 				}
 			}
 		});
-
-		cbHideComplete_2.doClick();
 	}
 
 	public void clearTextField() {
