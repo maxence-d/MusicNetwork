@@ -37,4 +37,9 @@ public class Track extends SpotifyItem {
 		this.tag = tag;
 	}
 
+	@Override
+	public String toString() {
+		return "Track [getId()=" + getId() + ", getName()=" + getName() + "]";
+	}
+
 }
