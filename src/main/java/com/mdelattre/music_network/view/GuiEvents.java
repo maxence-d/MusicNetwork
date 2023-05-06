@@ -54,4 +54,5 @@ public class GuiEvents {
 	public static final String MERGE_PLAYLISTS = "MERGE_PLAYLISTS";
 	public static final String PLAYLIST_COMPLETED = "PLAYLIST_COMPLETED";
 	public static final String PLAYLISTS_SELECTED = "PLAYLISTS_SELECTED";
+	public static final String ARTISTS_SELECTED = "ARTISTS_SELECTED";
 }
