@@ -10,6 +10,7 @@ import static com.mdelattre.music_network.controller.Pcs.pcs;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -49,9 +50,9 @@ public class Controller {
 		return this;
 	}
 
-	public void markTracksCompleted(List<Track> tracks) {
-
+	public void markTracksCompleted(Collection<Track> tracks) {
 		long start = time();
+		logger.info("Marking tracks completed: %s", tracks);
 
 		Set<Artist> artists = new HashSet<>();
 		Set<Album> albums = new HashSet<>();
@@ -68,26 +69,26 @@ public class Controller {
 			});
 			albums.add(track.getAlbum());
 		});
-		logger.info(time() - start);
+		// logger.info(time() - start);
 
 		artists.forEach(artist -> {
 			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
 			model.patchArtist(artist);
 		});
-		logger.info(time() - start);
+		// logger.info(time() - start);
 
 		playlists.forEach(playlist -> {
 			playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
 			model.patchPlaylist(playlist);
 		});
 
-		logger.info(time() - start);
+		// logger.info(time() - start);
 		albums.forEach(album -> {
 			album.setCompletion(
 					CompletionUtils.getCompletion(Arrays.asList(album.getTracks().toArray(new Track[] {}))));
 			model.patchAlbum(album);
 		});
-		logger.info(time() - start);
+		// logger.info(time() - start);
 
 	}
 

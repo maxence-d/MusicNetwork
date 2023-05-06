@@ -4,11 +4,11 @@ import static com.mdelattre.music_network.Main.model;
 
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.TreeSet;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.stmt.SelectArg;
@@ -33,7 +33,7 @@ public class DuplicateUtils {
 		Model model = model();
 		Dao<Track, String> daoTrack = model.getDao(Track.class);
 		Dao<ArtistTrack, String> daoArtistTrack = model.getDao(ArtistTrack.class);
-		Set<Track> duplicates = new TreeSet<Track>();
+		Set<Track> duplicates = new HashSet<Track>();
 
 		try {
 			// Get Artists
@@ -53,14 +53,11 @@ public class DuplicateUtils {
 					e.printStackTrace();
 				}
 			}
-			candidates.remove(track);
 
 			// Get duplicates
 			for (Entry<Track, List<Artist>> candidate : candidates.entrySet()) {
 				if (candidate.getValue().equals(artists)) {
-					logger.info("track %s %s has duplicate %s %s (artists %s %s)", track.getName(), track.getId(),
-							candidate.getKey().getName(), candidate.getKey().getId(), artists, candidate.getValue());
-					duplicates.add(track);
+					duplicates.add(candidate.getKey());
 					continue;
 				}
 			}
