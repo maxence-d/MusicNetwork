@@ -7,6 +7,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -48,20 +49,24 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	public ArtistTable() {
 		artistTableModel = new ArtistsViewModel();
 
-		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {
 
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
-				if (e.getValueIsAdjusting())
-					return;
-				if (getSelectedRow() == -1) {
-					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, null);
-					return;
+				if (!e.getValueIsAdjusting()) {
+					if (getSelectedRowCount() <= 0) {
+						pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, null);
+					} else if (getSelectedRowCount() == 1) {
+						Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
+						pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, artist);
+					} else if (getSelectedRowCount() > 1) {
+						List<Artist> artists = Arrays.stream(getSelectedRows()).boxed()
+								.map(row -> artistTableModel.getAt(convertRowIndexToModel(row))).toList();
+						pcs.firePropertyChange(GuiEvents.ARTISTS_SELECTED, null, artists);
+					}
 				}
-
-				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
-				pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null, artist);
+				return;
 			}
 		});
 		setModel(artistTableModel);
