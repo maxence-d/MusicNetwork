@@ -28,6 +28,7 @@ import com.mdelattre.music_network.model.PlaylistTrack;
 import com.mdelattre.music_network.model.Track;
 import com.mdelattre.music_network.view.GuiEvents;
 
+import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
@@ -452,6 +453,20 @@ public class Controller {
 			model.patchPlaylist(playlist);
 		} catch (Exception e) {
 			logger.exception(e);
+		}
+	}
+
+	/**
+	 * Add a Playlist to the model, and link it to its artists. Iterates each track
+	 * and call loadTrack on each track.
+	 * 
+	 * @param playlist
+	 */
+	public void loadPlaylist(Playlist playlist) {
+		try {
+			loadPlaylist(sp.getPlaylist(playlist.getId()));
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 
