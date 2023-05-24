@@ -35,7 +35,7 @@ import se.michaelthelin.spotify.requests.authorization.authorization_code.Author
 
 public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();
-	SpotifyApi spotifyApi;
+	public SpotifyApi spotifyApi;
 	Device device;
 
 	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken) {
@@ -241,7 +241,7 @@ public class SpotifyService {
 	public Playlist createPlaylist(String name, List<com.mdelattre.music_network.model.Track> tracks)
 			throws ParseException, SpotifyWebApiException, IOException {
 		var user = spotifyApi.getCurrentUsersProfile().build().execute();
-		var playlist = spotifyApi.createPlaylist(user.getId(), name).build().execute();
+		var playlist = spotifyApi.createPlaylist(user.getId(), name).public_(false).build().execute();
 		if (tracks.isEmpty()) {
 			logger.info("Created empty playlist %s", name);
 			return playlist;
