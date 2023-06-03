@@ -53,6 +53,8 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 
 	@Override
 	public Object getValueAt(int rowIndex, int columnIndex) {
+		if (rowIndex >= tracks.size())
+			return null;
 		Track track = tracks.get(rowIndex);
 		switch (columnIndex) {
 		case 0:
@@ -83,8 +85,9 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 				fireTableDataChanged();
 		} else if (evt.getPropertyName() == Event.PlaylistsPatched) {
 			((Collection<? extends Playlist>) evt.getNewValue()).forEach(p -> {
-				if (this.playlist.getId().equals(p.getId()))
-					setPlaylist(playlist);
+				if (this.playlist != null)
+					if (this.playlist.getId().equals(p.getId()))
+						setPlaylist(playlist);
 			});
 			fireTableDataChanged();
 		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_CHANGED) {

@@ -362,4 +362,22 @@ public class SpotifyService {
 		}
 	}
 
+	public List<PlaylistSimplified> getCurrentUserPlaylists() {
+		try {
+			int offset = 0;
+			List<PlaylistSimplified> retList = new ArrayList<>();
+			Paging<PlaylistSimplified> paging = spotifyApi.getListOfCurrentUsersPlaylists().build().execute();
+			retList.addAll(Arrays.asList(paging.getItems()));
+			while (paging.getNext() != null) {
+				offset += paging.getLimit();
+				paging = spotifyApi.getListOfCurrentUsersPlaylists().offset(offset).build().execute();
+				retList.addAll(Arrays.asList(paging.getItems()));
+			}
+			return retList;
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			logger.exception(e);
+			return null;
+		}
+	}
+
 }

@@ -14,10 +14,12 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.apache.hc.core5.http.ParseException;
 
 import com.j256.ormlite.dao.Dao;
+import com.j256.ormlite.stmt.DeleteBuilder;
 import com.j256.ormlite.stmt.UpdateBuilder;
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.model.Album;
@@ -430,13 +432,13 @@ public class Controller {
 	 * @param spPlaylist
 	 */
 	public void loadPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist) {
-		logger.fine("loadPlaylist: %s", spPlaylist);
+		logger.info("loadPlaylist: %s", spPlaylist.getName());
 		try {
 			Playlist playlist = createPlaylist(spPlaylist);
 			List<se.michaelthelin.spotify.model_objects.specification.Track> tracks = sp
 					.getPlaylistItems(playlist.getId()).stream()
 					.map(track -> (se.michaelthelin.spotify.model_objects.specification.Track) track.getTrack())
-					.toList();
+					.filter(track -> track.getId() != null).toList();
 
 			// Clear playlist before re-add all
 			Dao<PlaylistTrack, String> dao = model.getDao(PlaylistTrack.class);
@@ -515,6 +517,39 @@ public class Controller {
 		} catch (ClassNotFoundException | SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * Check if playlist exists, delete if not, refresh otherwise.
+	 */
+	public void cleanPlaylists() {
+
+		logger.info("Getting user playlists...");
+		Set<String> curPlaylists = new TreeSet<String>(
+				sp.getCurrentUserPlaylists().stream().map(p -> p.getId()).toList());
+
+		logger.info("Removing deleted playlists...");
+		model.getPlaylists().forEach(playlist -> {
+			if (playlist.getOwner().equals("gramm87")) {
+				if (curPlaylists.contains(playlist.getId()) == false) {
+					deletePlaylist(playlist.getId());
+				}
+			}
+		});
+	}
+
+	private void deletePlaylist(String id) {
+		try {
+			Playlist playlist = model.getPlaylist(id);
+			logger.info("Delete %s(%s)", playlist.getName(), playlist.getId());
+			Dao<PlaylistTrack, String> ptDao = model.getDao(PlaylistTrack.class);
+			DeleteBuilder<PlaylistTrack, String> db = ptDao.deleteBuilder();
+			db.where().eq("playlist_id", playlist.getId());
+			db.delete();
+			model.getDao(Playlist.class).delete(playlist);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 

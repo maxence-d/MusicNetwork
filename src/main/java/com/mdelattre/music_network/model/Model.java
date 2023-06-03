@@ -225,11 +225,11 @@ public class Model {
 		}
 	}
 
-	public Playlist patchPlaylist(Playlist Playlist) {
+	public Playlist patchPlaylist(Playlist playlist) {
 		try {
-			getDao(Playlist.class).update(Playlist);
-			pcs.firePropertyChange(Event.PlaylistsPatched, null, List.of(Playlist));
-			return getDao(Playlist.class).queryForId(Playlist.getId());
+			getDao(Playlist.class).update(playlist);
+			pcs.firePropertyChange(Event.PlaylistsPatched, null, List.of(playlist));
+			return getDao(Playlist.class).queryForId(playlist.getId());
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
