@@ -9,6 +9,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -107,6 +108,17 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			}
 		});
 		popupMenu.add(refreshPlaylist);
+
+		JMenuItem deletePlaylist = new JMenuItem("Delete");
+		deletePlaylist.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				List<String> ids = Arrays.stream(getSelectedRows()).boxed()
+						.map(row -> playlistTableModel.getAt(convertRowIndexToModel(row)).getId()).toList();
+				ids.forEach(id -> controller().deletePlaylist(id));
+			}
+		});
+		popupMenu.add(deletePlaylist);
 
 		JMenuItem completeMenu = new JMenuItem("Mark as completed");
 		completeMenu.addActionListener(new ActionListener() {

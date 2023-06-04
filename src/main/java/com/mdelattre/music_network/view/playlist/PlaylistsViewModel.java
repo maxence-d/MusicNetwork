@@ -89,6 +89,9 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 			playlists.addAll((Collection<? extends Playlist>) evt.getNewValue());
 			if (getRowCount() > 0)
 				fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
+		} else if (evt.getPropertyName() == Event.PlaylistsDeleted) {
+			playlists.remove(evt.getNewValue());
+			fireTableDataChanged();
 		} else if (evt.getPropertyName() == Event.PlaylistsPatched) {
 			((Collection<? extends Playlist>) evt.getNewValue()).forEach(playlist -> {
 				playlists.set(playlists.indexOf(playlist), playlist);

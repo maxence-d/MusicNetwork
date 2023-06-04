@@ -100,6 +100,15 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 					fireTableRowsUpdated(tracks.indexOf(track), tracks.indexOf(track));
 				}
 			});
+		} else if (evt.getPropertyName() == Event.PlaylistsDeleted) {
+			Playlist p = (Playlist) evt.getNewValue();
+			if (this.playlist != null)
+				if (this.playlist.getId().equals(p.getId())) {
+					this.playlist = null;
+					this.tracks.clear();
+					fireTableDataChanged();
+				}
+
 		}
 	}
 

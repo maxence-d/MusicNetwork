@@ -539,7 +539,7 @@ public class Controller {
 		});
 	}
 
-	private void deletePlaylist(String id) {
+	public void deletePlaylist(String id) {
 		try {
 			Playlist playlist = model.getPlaylist(id);
 			logger.info("Delete %s(%s)", playlist.getName(), playlist.getId());
@@ -548,6 +548,7 @@ public class Controller {
 			db.where().eq("playlist_id", playlist.getId());
 			db.delete();
 			model.getDao(Playlist.class).delete(playlist);
+			pcs().firePropertyChange(Event.PlaylistsDeleted, false, playlist);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
