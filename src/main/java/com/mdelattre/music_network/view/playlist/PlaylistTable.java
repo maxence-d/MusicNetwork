@@ -88,6 +88,15 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(createPlaylistFiltered);
 
+		JMenuItem explode = new JMenuItem("Explode playlist");
+		explode.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Main.controller().explode(playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), true);
+			}
+		});
+		popupMenu.add(explode);
+
 		JMenuItem cleanPlaylist = new JMenuItem("Clean playlist");
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override

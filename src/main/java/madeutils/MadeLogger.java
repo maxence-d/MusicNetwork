@@ -113,6 +113,7 @@ public class MadeLogger {
 
 	private String stackToString(Throwable e) {
 		StringBuilder sb = new StringBuilder();
+		sb.append(e.getClass().getCanonicalName() + "\n");
 		sb.append("Exception cause:\n");
 		sb.append(e.getCause() + "\n");
 		sb.append("Exception message:\n");

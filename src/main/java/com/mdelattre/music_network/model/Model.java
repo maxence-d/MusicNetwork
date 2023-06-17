@@ -231,6 +231,7 @@ public class Model {
 			pcs.firePropertyChange(Event.PlaylistsPatched, null, List.of(playlist));
 			return getDao(Playlist.class).queryForId(playlist.getId());
 		} catch (Exception e) {
+			logger.exception(e);
 			throw new MadeException(e.getMessage());
 		}
 	}

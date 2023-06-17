@@ -14,6 +14,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.neovisionaries.i18n.CountryCode;
 
+import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
@@ -377,6 +378,14 @@ public class SpotifyService {
 		} catch (ParseException | SpotifyWebApiException | IOException e) {
 			logger.exception(e);
 			return null;
+		}
+	}
+
+	public void deletePlaylist(String id) {
+		try {
+			spotifyApi.unfollowPlaylist(id).build().execute();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
 		}
 	}
 

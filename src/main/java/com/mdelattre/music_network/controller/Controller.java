@@ -9,6 +9,7 @@ import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
@@ -30,6 +31,7 @@ import com.mdelattre.music_network.model.PlaylistTrack;
 import com.mdelattre.music_network.model.Track;
 import com.mdelattre.music_network.view.GuiEvents;
 
+import madeutils.HashBag;
 import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -548,9 +550,42 @@ public class Controller {
 			db.where().eq("playlist_id", playlist.getId());
 			db.delete();
 			model.getDao(Playlist.class).delete(playlist);
+			sp.deletePlaylist(playlist.getId());
 			pcs().firePropertyChange(Event.PlaylistsDeleted, false, playlist);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public void explode(Playlist playlist, boolean thenDelete) {
+		// Sort all songs by artist (first if multiple)
+		HashBag<Artist, Track> groups = new HashBag<Artist, Track>();
+		model.getTracksForPlaylist(playlist).forEach(track -> {
+			groups.add(model.getArtistsForTrack(track).iterator().next().getArtist(), track);
+		});
+
+		ArrayList<Track> singleTracks = new ArrayList<Track>();
+		groups.entrySet().forEach(group -> {
+			logger.info("Create playlist for %s", group.getKey().getName());
+			List<Track> tracks = group.getValue();
+			try {
+				if (tracks.size() > 1)
+					sp.createPlaylist("mn_" + group.getKey().getName(), tracks);
+				else
+					singleTracks.add(tracks.get(0));
+			} catch (Exception e) {
+				throw new MadeException(e.getMessage());
+			}
+		});
+
+		logger.info("Create common remainder playlist");
+		try {
+			sp.createPlaylist("mn_Remainder", singleTracks);
+		} catch (Exception e2) {
+			throw new MadeException(e2.getMessage());
+		}
+		if (thenDelete) {
+			deletePlaylist(playlist.getId());
 		}
 	}
 
