@@ -589,4 +589,19 @@ public class Controller {
 		}
 	}
 
+	public void merge(List<Playlist> playlists, boolean thenDelete) {
+
+		List<Track> tracks = new ArrayList<>();
+		playlists.forEach(playlist -> tracks.addAll(model.getTracksForPlaylist(playlist)));
+
+		try {
+			sp.createPlaylist("mn_merge", tracks);
+		} catch (Exception e2) {
+			throw new MadeException(e2.getMessage());
+		}
+		if (thenDelete) {
+			playlists.forEach(p -> deletePlaylist(p.getId()));
+		}
+	}
+
 }

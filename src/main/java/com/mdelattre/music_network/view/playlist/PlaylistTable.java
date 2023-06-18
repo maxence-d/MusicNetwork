@@ -107,8 +107,21 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(cleanPlaylist);
 
+		JMenuItem merge = new JMenuItem("Merge playlist");
+		merge.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				List<Playlist> playlists = Arrays.stream(getSelectedRows()).boxed()
+						.map(row -> playlistTableModel.getAt(convertRowIndexToModel(row))).toList();
+				controller().merge(playlists, true);
+			}
+		});
+
+		popupMenu.add(merge);
+
 		JMenuItem refreshPlaylist = new JMenuItem("Refresh");
 		refreshPlaylist.addActionListener(new ActionListener() {
+
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
