@@ -567,6 +567,25 @@ public class Controller {
 		}
 	}
 
+	public void deleteTracksFromPlaylist(Playlist playlist, List<Track> tracks) {
+		try {
+			logger.info("Delete %s tracks from %s", tracks.size(), playlist.getName());
+			Dao<PlaylistTrack, String> ptDao = model.getDao(PlaylistTrack.class);
+			DeleteBuilder<PlaylistTrack, String> db = ptDao.deleteBuilder();
+
+			List<String> ids = tracks.stream().map(t -> t.getId()).toList();
+			db.where().in("track_id", ids);
+			logger.info(db.prepareStatementString());
+			db.delete();
+
+			List<String> uris = sp.getTracks(ids).stream().map(t -> t.getUri()).toList();
+			sp.removeItemsFromPlaylist(playlist.getId(), uris);
+			pcs().firePropertyChange(Event.PlaylistsPatched, false, List.of(playlist));
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+	}
+
 	public void explode(Playlist playlist, boolean thenDelete) {
 		// Sort all songs by artist (first if multiple)
 		HashBag<Artist, Track> groups = new HashBag<Artist, Track>();
@@ -612,6 +631,26 @@ public class Controller {
 		if (thenDelete) {
 			playlists.forEach(p -> deletePlaylist(p.getId(), true));
 		}
+	}
+
+	public void extractTracks(Playlist playlist, List<Track> tracks) {
+		logger.info("Extracting %s tracks...", tracks.size());
+		if (playlist == null) {
+			logger.info("extractTracks called with null playlist");
+			return;
+		}
+
+		try {
+			se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist = sp
+					.createPlaylist(playlist.getName() + "_ex", tracks);
+			inputPlaylist(spPlaylist.getId());
+			Playlist newPlaylist = model.getPlaylist(spPlaylist.getId());
+			logger.info("Playlist %s created with %s tracks", newPlaylist.getName(), newPlaylist.getTracksCount());
+			deleteTracksFromPlaylist(playlist, tracks);
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+
 	}
 
 }
