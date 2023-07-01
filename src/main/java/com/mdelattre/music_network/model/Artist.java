@@ -40,4 +40,8 @@ public class Artist extends SpotifyItem {
 		this.completion = completion;
 	}
 
+	public void setTrackCount(int size) {
+		tracks = size;
+	}
+
 }

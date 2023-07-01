@@ -253,9 +253,17 @@ public class Controller {
 		logger.fine("loadTrack: %s", trackSimplified);
 		try {
 			Track track = createTrack(trackSimplified);
+			List<ArtistSimplified> artists = new ArrayList<>();
 			for (ArtistSimplified artist : Converters.getTrackArtists(trackSimplified)) {
 				model.linkArtistTrack(createArtist(artist), track);
+				artists.add(artist);
 			}
+
+			List<String> artistIds = artists.stream().map(at -> at.getId()).toList();
+			List<String> artistNames = artists.stream().map(at -> at.getName()).toList();
+			track.setArtistIds(String.join(":", artistIds));
+			track.setArtistNames(String.join(":", artistNames));
+
 			track = model.patchTrack(track);
 			return track;
 		} catch (Exception e) {
@@ -359,16 +367,17 @@ public class Controller {
 	 * 
 	 * @param spArtist
 	 */
-	public void loadArtist(Artist artist) {
+	public void loadArtist(Artist artist, boolean force) {
 		logger.fine("loadArtist: %s", artist);
 		try {
 			logger.info("Loading %s", artist.getName());
 			List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
 
-			albumSimplifieds = albumSimplifieds.stream().filter(spAlbum -> {
-				Album album = model.getAlbum(spAlbum.getId());
-				return (album == null) || (album.isShallow());
-			}).toList();
+			if (force == false)
+				albumSimplifieds = albumSimplifieds.stream().filter(spAlbum -> {
+					Album album = model.getAlbum(spAlbum.getId());
+					return album.isShallow();
+				}).toList();
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
 				Album album = loadAlbum(albumSimplified);
 				model.linkArtistAlbum(artist, album);
@@ -393,6 +402,10 @@ public class Controller {
 		} catch (Exception e) {
 			logger.exception(e);
 		}
+	}
+
+	public void loadArtist(Artist artist) {
+		loadArtist(artist, false);
 	}
 
 	/**
@@ -578,7 +591,7 @@ public class Controller {
 			logger.info(db.prepareStatementString());
 			db.delete();
 
-			List<String> uris = sp.getTracks(ids).stream().map(t -> t.getUri()).toList();
+			List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
 			sp.removeItemsFromPlaylist(playlist.getId(), uris);
 			pcs().firePropertyChange(Event.PlaylistsPatched, false, List.of(playlist));
 		} catch (Exception e) {

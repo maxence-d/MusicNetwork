@@ -1,5 +1,8 @@
 package com.mdelattre.music_network.model;
 
+import java.util.Arrays;
+import java.util.List;
+
 import com.j256.ormlite.field.DatabaseField;
 import com.mdelattre.music_network.controller.Tags;
 
@@ -10,6 +13,12 @@ public class Track extends SpotifyItem {
 
 	@DatabaseField(canBeNull = false)
 	Tags tag;
+
+	@DatabaseField()
+	private String ArtistNames;
+
+	@DatabaseField()
+	private String ArtistIds;
 
 	public Track() {
 
@@ -40,6 +49,32 @@ public class Track extends SpotifyItem {
 	@Override
 	public String toString() {
 		return "Track [getId()=" + getId() + ", getName()=" + getName() + "]";
+	}
+
+	public List<String> getArtistNames() {
+		return Arrays.asList(ArtistNames.split(":"));
+	}
+
+	public List<String> getArtistIds() {
+		return Arrays.asList(ArtistNames.split(":"));
+	}
+
+	/**
+	 * Must be a : separated string
+	 * 
+	 * @param artistNames
+	 */
+	public void setArtistNames(String artistNames) {
+		ArtistNames = artistNames;
+	}
+
+	/**
+	 * Must be a : separated string
+	 * 
+	 * @param artistNames
+	 */
+	public void setArtistIds(String artistIds) {
+		ArtistIds = artistIds;
 	}
 
 }

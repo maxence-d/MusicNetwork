@@ -89,6 +89,21 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			}
 		});
 		popupMenu.add(completeMenu);
+
+		JMenuItem loadForce = new JMenuItem("Load artist (force)");
+		loadForce.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				int[] rows = getSelectedRows();
+				for (int row : rows) {
+					Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)), true);
+					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
+							artistTableModel.getAt(convertRowIndexToModel(row)));
+				}
+			}
+		});
+		popupMenu.add(loadForce);
+
 		/*
 		 * JMenuItem getTopTracksMenu = new JMenuItem("Get top tracks");
 		 * getTopTracksMenu.addActionListener(new ActionListener() {

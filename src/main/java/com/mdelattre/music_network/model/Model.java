@@ -240,7 +240,8 @@ public class Model {
 		try {
 			return getDao(ArtistTrack.class).queryForAll();
 		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
+			logger.exception(e);
+			return null;
 		}
 	}
 
@@ -255,7 +256,8 @@ public class Model {
 			}
 			return getDao(ArtistTrack.class).queryForFieldValues(map).get(0);
 		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
+			logger.exception(e);
+			return null;
 		}
 	}
 
