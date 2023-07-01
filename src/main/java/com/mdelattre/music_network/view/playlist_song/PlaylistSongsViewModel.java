@@ -62,9 +62,7 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 		case 1:
 			return track.getTag();
 		case 2:
-			List<String> artists = model().getArtistsForTrack(track).stream().map(aa -> aa.getArtist().getName())
-					.toList();
-			return String.join(", ", artists);
+			return String.join(", ", track.getArtistNames());
 		case 3:
 			return track.getAlbum() == null ? "N/A" : track.getAlbum().getName();
 		}
