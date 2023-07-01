@@ -23,7 +23,6 @@ import madeutils.MadeUtils;
 
 public class Model {
 	static MadeLogger logger = MadeUtils.getLogger();
-
 	private Set<Dao<?, ?>> daos = new HashSet<Dao<?, ?>>();
 	private ConnectionSource connectionSource;
 	private PropertyChangeSupport pcs = Pcs.pcs();
