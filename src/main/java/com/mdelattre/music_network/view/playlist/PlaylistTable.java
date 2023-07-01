@@ -137,10 +137,21 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				List<String> ids = Arrays.stream(getSelectedRows()).boxed()
 						.map(row -> playlistTableModel.getAt(convertRowIndexToModel(row)).getId()).toList();
-				ids.forEach(id -> controller().deletePlaylist(id));
+				ids.forEach(id -> controller().deletePlaylist(id, true));
 			}
 		});
 		popupMenu.add(deletePlaylist);
+
+		JMenuItem deleteSoftPlaylist = new JMenuItem("Delete (in app only)");
+		deleteSoftPlaylist.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				List<String> ids = Arrays.stream(getSelectedRows()).boxed()
+						.map(row -> playlistTableModel.getAt(convertRowIndexToModel(row)).getId()).toList();
+				ids.forEach(id -> controller().deletePlaylist(id, false));
+			}
+		});
+		popupMenu.add(deleteSoftPlaylist);
 
 		JMenuItem completeMenu = new JMenuItem("Mark as completed");
 		completeMenu.addActionListener(new ActionListener() {

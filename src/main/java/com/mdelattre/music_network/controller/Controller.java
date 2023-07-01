@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 
 import org.apache.hc.core5.http.ParseException;
 
@@ -38,6 +37,7 @@ import madeutils.MadeUtils;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller {
@@ -528,20 +528,29 @@ public class Controller {
 	public void cleanPlaylists() {
 
 		logger.info("Getting user playlists...");
-		Set<String> curPlaylists = new TreeSet<String>(
-				sp.getCurrentUserPlaylists().stream().map(p -> p.getId()).toList());
+		List<PlaylistSimplified> curPlaylists = sp.getCurrentUserPlaylists();
+		List<String> ids = curPlaylists.stream().map(p -> p.getId()).toList();
 
 		logger.info("Removing deleted playlists...");
 		model.getPlaylists().forEach(playlist -> {
 			if (playlist.getOwner().equals("gramm87")) {
-				if (curPlaylists.contains(playlist.getId()) == false) {
-					deletePlaylist(playlist.getId());
+				if (ids.contains(playlist.getId()) == false) {
+					deletePlaylist(playlist.getId(), false);
 				}
 			}
 		});
+
+		logger.info("Loading new playlists...");
+		curPlaylists.forEach(playlist -> {
+			if (playlist.getName().startsWith("mn")) {
+				inputPlaylist(playlist.getId());
+			}
+		});
+
+		logger.info("Done.");
 	}
 
-	public void deletePlaylist(String id) {
+	public void deletePlaylist(String id, boolean alsoOnSpotify) {
 		try {
 			Playlist playlist = model.getPlaylist(id);
 			logger.info("Delete %s(%s)", playlist.getName(), playlist.getId());
@@ -550,7 +559,8 @@ public class Controller {
 			db.where().eq("playlist_id", playlist.getId());
 			db.delete();
 			model.getDao(Playlist.class).delete(playlist);
-			sp.deletePlaylist(playlist.getId());
+			if (alsoOnSpotify == true)
+				sp.deletePlaylist(playlist.getId());
 			pcs().firePropertyChange(Event.PlaylistsDeleted, false, playlist);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
@@ -585,7 +595,7 @@ public class Controller {
 			throw new MadeException(e2.getMessage());
 		}
 		if (thenDelete) {
-			deletePlaylist(playlist.getId());
+			deletePlaylist(playlist.getId(), true);
 		}
 	}
 
@@ -600,7 +610,7 @@ public class Controller {
 			throw new MadeException(e2.getMessage());
 		}
 		if (thenDelete) {
-			playlists.forEach(p -> deletePlaylist(p.getId()));
+			playlists.forEach(p -> deletePlaylist(p.getId(), true));
 		}
 	}
 

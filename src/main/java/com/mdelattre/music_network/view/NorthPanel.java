@@ -165,6 +165,8 @@ public class NorthPanel extends JPanel {
 		textField_1.setColumns(10);
 
 		JButton btnNewButton = new JButton("Clean & Refresh Playlists");
+		btnNewButton.setToolTipText(
+				"Load all user playlists from Spotify, and locally delete all playlists that do not exist anymore. Also locally load all playlists starting with the mn prefix.");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				controller().cleanPlaylists();
