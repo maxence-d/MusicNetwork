@@ -722,11 +722,15 @@ public class Controller {
 	public void getRadio(List<Track> tracks) {
 		tracks.forEach(track -> {
 			List<TrackSimplified> spRelatedTracks = sp.getRelatedTracks(track);
-			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack)).toList();
+			// remove known
+			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack))
+					.filter(t -> t.getTag() != Tags.KNOW).toList();
+
 			try {
 				se.michaelthelin.spotify.model_objects.specification.Playlist playlist = sp
 						.createPlaylist(String.format("mn_radio_%s", track.getName()), relatedTracks);
 				loadPlaylist(playlist);
+				markTracksCompleted(relatedTracks);
 			} catch (Exception e) {
 				logger.exception(e);
 			}
