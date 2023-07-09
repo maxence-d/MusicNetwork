@@ -97,6 +97,15 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(explode);
 
+		JMenuItem sortPlaylist = new JMenuItem("Sort tracks by artist");
+		sortPlaylist.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Main.controller().sortPlaylist(playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
+			}
+		});
+		popupMenu.add(sortPlaylist);
+
 		JMenuItem cleanPlaylist = new JMenuItem("Clean playlist");
 		cleanPlaylist.addActionListener(new ActionListener() {
 			@Override
