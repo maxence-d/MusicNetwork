@@ -30,6 +30,7 @@ import se.michaelthelin.spotify.model_objects.specification.PagingCursorbased;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
+import se.michaelthelin.spotify.model_objects.specification.Recommendations;
 import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -402,6 +403,17 @@ public class SpotifyService {
 				retList.addAll(Arrays.asList(paging.getItems()));
 			}
 			return retList;
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<TrackSimplified> getRelatedTracks(com.mdelattre.music_network.model.Track track) {
+
+		try {
+			Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build()
+					.execute();
+			return Arrays.asList(result.getTracks());
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

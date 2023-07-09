@@ -719,4 +719,18 @@ public class Controller {
 		}
 	}
 
+	public void getRadio(List<Track> tracks) {
+		tracks.forEach(track -> {
+			List<TrackSimplified> spRelatedTracks = sp.getRelatedTracks(track);
+			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack)).toList();
+			try {
+				se.michaelthelin.spotify.model_objects.specification.Playlist playlist = sp
+						.createPlaylist(String.format("mn_radio_%s", track.getName()), relatedTracks);
+				loadPlaylist(playlist);
+			} catch (Exception e) {
+				logger.exception(e);
+			}
+		});
+	}
+
 }
