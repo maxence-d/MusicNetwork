@@ -30,6 +30,7 @@ import se.michaelthelin.spotify.model_objects.specification.PagingCursorbased;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
+import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
@@ -384,6 +385,23 @@ public class SpotifyService {
 	public void deletePlaylist(String id) {
 		try {
 			spotifyApi.unfollowPlaylist(id).build().execute();
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public List<SavedTrack> getLikedTracks() {
+		try {
+			int offset = 0;
+			List<SavedTrack> retList = new ArrayList<>();
+			Paging<SavedTrack> paging = spotifyApi.getUsersSavedTracks().build().execute();
+			retList.addAll(Arrays.asList(paging.getItems()));
+			while (paging.getNext() != null) {
+				offset += paging.getLimit();
+				paging = spotifyApi.getUsersSavedTracks().offset(offset).build().execute();
+				retList.addAll(Arrays.asList(paging.getItems()));
+			}
+			return retList;
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

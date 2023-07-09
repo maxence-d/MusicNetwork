@@ -38,6 +38,7 @@ import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller {
@@ -290,7 +291,7 @@ public class Controller {
 
 			// Load new tracks
 			logger.info("Load each tracks...", ids.size());
-			spTracks.forEach(track -> loadTrack(track));
+			spTracks.forEach(track -> loadTrack(track, false));
 
 			if (markCompleted) {
 				logger.info("Mark tracks read...", ids.size());
@@ -311,8 +312,9 @@ public class Controller {
 	 * Add a SpTrack to the model, and link it to its artists and album
 	 * 
 	 * @param spTrack
+	 * @return
 	 */
-	public void loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
+	public Track loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack, boolean markCompleted) {
 		logger.fine("loadTrack: %s", spTrack);
 		try {
 			Track track = createTrack(spTrack);
@@ -322,15 +324,19 @@ public class Controller {
 			Album album = createAlbum(spTrack.getAlbum());
 			track.setAlbum(album);
 			track.setShallow(false);
+			if (markCompleted == true)
+				track.setTag(Tags.KNOW);
 
 			List<String> artistIds = Arrays.stream(spTrack.getArtists()).map(at -> at.getId()).toList();
 			List<String> artistNames = Arrays.stream(spTrack.getArtists()).map(at -> at.getName()).toList();
 			track.setArtistIds(String.join(":", artistIds));
 			track.setArtistNames(String.join(":", artistNames));
 
-			model.patchTrack(track);
+			track = model.patchTrack(track);
+			return track;
 		} catch (Exception e) {
 			logger.exception(e);
+			return null;
 		}
 	}
 
@@ -466,7 +472,7 @@ public class Controller {
 			dao.delete(dao.queryForEq("playlist_id", spPlaylist.getId()));
 			// Add all
 			for (var track : tracks) {
-				loadTrack(track);
+				loadTrack(track, false);
 				model.linkPlaylistTrack(createPlaylist(spPlaylist), createTrack(track));
 			}
 			// Update playlist
@@ -669,7 +675,40 @@ public class Controller {
 		} catch (Exception e) {
 			logger.exception(e);
 		}
+	}
 
+	public void refreshLikedTracks() {
+		logger.info("Refreshing liked songs...");
+		if (model.getPlaylist("0") == null) {
+			try {
+				model.getDao(Playlist.class).create(new Playlist("0", "Liked", ""));
+			} catch (Exception e) {
+				logger.exception(e);
+			}
+		}
+		final Playlist playlist = model.getPlaylist("0");
+
+		// Clear existing links
+		try {
+			Dao<PlaylistTrack, String> dao = model.getDao(PlaylistTrack.class);
+			DeleteBuilder<PlaylistTrack, String> db = dao.deleteBuilder();
+			db.where().eq("playlist_id", playlist.getId());
+			db.delete();
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+
+		// Load track and link
+		List<SavedTrack> spTracks = sp.getLikedTracks();
+		spTracks.forEach(spTrack -> {
+			Track track = loadTrack(spTrack.getTrack(), true);
+			model.linkPlaylistTrack(playlist, track);
+		});
+		playlist.setTrackCount(spTracks.size());
+		playlist.setOwner("gramm87");
+		playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
+		model.patchPlaylist(playlist);
+		logger.info("Done.");
 	}
 
 }

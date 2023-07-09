@@ -19,6 +19,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.Main;
@@ -178,6 +179,20 @@ public class NorthPanel extends JPanel {
 		gbc_btnNewButton.gridx = 0;
 		gbc_btnNewButton.gridy = 2;
 		panel.add(btnNewButton, gbc_btnNewButton);
+
+		JButton btnRefreshLiked = new JButton("Refresh liked songs");
+		btnRefreshLiked.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Main.controller().refreshLikedTracks();
+			}
+		});
+		btnRefreshLiked.setHorizontalAlignment(SwingConstants.LEFT);
+		GridBagConstraints gbc_btnRefreshLiked = new GridBagConstraints();
+		gbc_btnRefreshLiked.anchor = GridBagConstraints.WEST;
+		gbc_btnRefreshLiked.insets = new Insets(0, 0, 0, 5);
+		gbc_btnRefreshLiked.gridx = 0;
+		gbc_btnRefreshLiked.gridy = 3;
+		panel.add(btnRefreshLiked, gbc_btnRefreshLiked);
 
 		JPanel panel_3 = new JPanel();
 		panel_2.add(panel_3);
