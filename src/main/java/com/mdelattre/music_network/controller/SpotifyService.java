@@ -295,6 +295,7 @@ public class SpotifyService {
 			List<String> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
 			// Replace URIs with the dict form
 			uris = uris.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
+			uris = batch.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
 			// join and encapsulate
 			String string = String.format("[%s]", String.join(",", uris));
 			JsonElement json = JsonParser.parseString(string);
