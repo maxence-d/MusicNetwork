@@ -705,10 +705,18 @@ public class Controller {
 			model.linkPlaylistTrack(playlist, track);
 		});
 		playlist.setTrackCount(spTracks.size());
-		playlist.setOwner("gramm87");
+		playlist.setOwner("-");
 		playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
 		model.patchPlaylist(playlist);
 		logger.info("Done.");
+	}
+
+	public void playTrack(Track track) {
+		try {
+			sp.playTrack(track.getUri());
+		} catch (Exception e) {
+			logger.exception(e);
+		}
 	}
 
 }

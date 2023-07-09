@@ -4,6 +4,8 @@ import static com.mdelattre.music_network.Main.controller;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.Arrays;
 import java.util.List;
 
@@ -14,6 +16,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.model.Track;
 
 public class PlaylistSongTable extends JTable {
@@ -48,5 +51,16 @@ public class PlaylistSongTable extends JTable {
 		popupMenu.add(completeMenu);
 
 		setComponentPopupMenu(popupMenu);
+
+		addMouseListener(new MouseAdapter() {
+			public void mousePressed(MouseEvent mouseEvent) {
+				int row = rowAtPoint(mouseEvent.getPoint());
+				int col = columnAtPoint(mouseEvent.getPoint());
+				if (mouseEvent.getClickCount() == 2 && row != -1) {
+					Main.controller().playTrack(playlistSongTableModel.getAt(convertRowIndexToModel(row)));
+				}
+			}
+		});
+
 	}
 }
