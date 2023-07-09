@@ -322,6 +322,12 @@ public class Controller {
 			Album album = createAlbum(spTrack.getAlbum());
 			track.setAlbum(album);
 			track.setShallow(false);
+
+			List<String> artistIds = Arrays.stream(spTrack.getArtists()).map(at -> at.getId()).toList();
+			List<String> artistNames = Arrays.stream(spTrack.getArtists()).map(at -> at.getName()).toList();
+			track.setArtistIds(String.join(":", artistIds));
+			track.setArtistNames(String.join(":", artistNames));
+
 			model.patchTrack(track);
 		} catch (Exception e) {
 			logger.exception(e);

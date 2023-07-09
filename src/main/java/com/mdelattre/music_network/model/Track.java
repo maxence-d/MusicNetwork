@@ -52,7 +52,9 @@ public class Track extends SpotifyItem {
 	}
 
 	public List<String> getArtistNames() {
-		return Arrays.asList(ArtistNames.split(":"));
+		if (this.ArtistNames != null)
+			return Arrays.asList(ArtistNames.split(":"));
+		return List.of("");
 	}
 
 	public List<String> getArtistIds() {
