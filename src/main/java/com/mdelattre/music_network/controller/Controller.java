@@ -12,6 +12,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -735,6 +737,33 @@ public class Controller {
 				logger.exception(e);
 			}
 		});
+	}
+
+	public void sortPlaylist(Playlist playlist) {
+		List<Track> tracks = new ArrayList<>(model.getTracksForPlaylist(playlist));
+		Collections.sort(tracks, new Comparator<Track>() {
+			@Override
+			public int compare(Track o1, Track o2) {
+				// TODO Auto-generated method stub
+				return String.join(":", o1.getArtistNames()).compareTo(String.join(":", o2.getArtistNames()));
+			}
+		});
+		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
+		try {
+			sp.removeItemsFromPlaylist(playlist.getId(), uris);
+			sp.addItemsToPlaylist(playlist.getId(), uris);
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			logger.exception(e);
+		}
+	}
+
+	private void emptyPlaylist(Playlist playlist) {
+		Dao<PlaylistTrack, String> dao = model.getDao(PlaylistTrack.class);
+		try {
+			dao.delete(dao.queryForEq("playlist_id", playlist.getId()));
+		} catch (SQLException e) {
+			logger.exception(e);
+		}
 	}
 
 }
