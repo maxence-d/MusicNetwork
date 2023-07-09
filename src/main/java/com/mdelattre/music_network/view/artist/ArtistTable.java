@@ -140,7 +140,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
 				ChromeOptions options = new ChromeOptions();
 				options.addArguments("--remote-allow-origins=*");
-				System.setProperty("webdriver.chrome.driver", "D:\\chromedriver.exe");
+				System.setProperty("webdriver.chrome.driver", "c:\\chromedriver.exe");
 				WebDriver driver = new ChromeDriver(options);
 				driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
 				driver.manage().window().maximize();
