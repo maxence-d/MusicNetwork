@@ -278,6 +278,7 @@ public class Controller {
 
 	public List<Track> loadTracks(List<String> ids, boolean markCompleted) {
 		try {
+			ids = new ArrayList<>(ids);
 			// Filter loaded tracks
 			Dao<Track, String> dao = model.getDao(Track.class);
 			List<String> toRemove = dao.query(
@@ -497,7 +498,10 @@ public class Controller {
 	 */
 	public void loadPlaylist(Playlist playlist) {
 		try {
-			loadPlaylist(sp.getPlaylist(playlist.getId()));
+			if (playlist.getId().equals("0") == false)
+				loadPlaylist(sp.getPlaylist(playlist.getId()));
+			else
+				refreshLikedTracks();
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
@@ -729,10 +733,12 @@ public class Controller {
 					.filter(t -> t.getTag() != Tags.KNOW).toList();
 
 			try {
+				// load tracks
+				List<String> trackIds = relatedTracks.stream().map(t -> t.getId()).toList();
+				loadTracks(trackIds, true);
 				se.michaelthelin.spotify.model_objects.specification.Playlist playlist = sp
 						.createPlaylist(String.format("mn_radio_%s", track.getName()), relatedTracks);
 				loadPlaylist(playlist);
-				markTracksCompleted(relatedTracks);
 			} catch (Exception e) {
 				logger.exception(e);
 			}
@@ -764,6 +770,16 @@ public class Controller {
 		} catch (SQLException e) {
 			logger.exception(e);
 		}
+	}
+
+	public void moveToPreviouslyLiked(List<Track> tracks) {
+		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
+		try {
+			sp.addItemsToPlaylist("520aylVd2MiS4I4mtROGFy", uris);
+		} catch (Exception e) {
+			logger.exception(e);
+		}
+		sp.unlike(tracks);
 	}
 
 }

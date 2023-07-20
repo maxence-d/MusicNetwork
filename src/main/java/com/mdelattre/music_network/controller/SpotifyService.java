@@ -320,11 +320,11 @@ public class SpotifyService {
 		}
 	}
 
-	public void addItemsToPlaylist(String playlistId, List<String> tracks)
+	public void addItemsToPlaylist(String playlistId, List<String> tracksUri)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<String> tracksBuffer = new ArrayList<>(tracks);
+		List<String> tracksBuffer = new ArrayList<>(tracksUri);
 		while (tracksBuffer.size() > 0) {
-			List<String> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
+			List<String> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 49));
 			logger.info(batch);
 			var request = spotifyApi.addItemsToPlaylist(playlistId, batch.toArray(new String[0]));
 			request.build().execute();
@@ -415,6 +415,16 @@ public class SpotifyService {
 			Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build()
 					.execute();
 			return Arrays.asList(result.getTracks());
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+	}
+
+	public void unlike(List<com.mdelattre.music_network.model.Track> tracks) {
+		try {
+			List<String> ids = tracks.stream().map(t -> t.getId()).toList();
+			spotifyApi.removeUsersSavedTracks(String.join(",", ids.toArray(new String[] {}))).build().execute();
+
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}

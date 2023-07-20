@@ -61,6 +61,18 @@ public class PlaylistSongTable extends JTable {
 		});
 		popupMenu.add(completeMenu);
 
+		JMenuItem moveToPreviouslyLikes = new JMenuItem("Unlike & move to Previously Liked");
+		moveToPreviouslyLikes.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+
+				List<Track> tracks = Arrays.stream(getSelectedRows()).boxed()
+						.map(row -> playlistSongTableModel.getAt(convertRowIndexToModel(row))).toList();
+				controller().moveToPreviouslyLiked(tracks);
+			}
+		});
+		popupMenu.add(moveToPreviouslyLikes);
+
 		setComponentPopupMenu(popupMenu);
 
 		addMouseListener(new MouseAdapter() {
