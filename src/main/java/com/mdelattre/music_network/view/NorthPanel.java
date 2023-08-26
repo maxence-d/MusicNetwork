@@ -12,10 +12,12 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeSupport;
+import java.io.File;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -25,6 +27,8 @@ import javax.swing.border.EmptyBorder;
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
+
+import madeutils.MadeUtils;
 
 public class NorthPanel extends JPanel {
 	private JTextField textField;
@@ -124,9 +128,9 @@ public class NorthPanel extends JPanel {
 		panel_2.add(panel);
 		GridBagLayout gbl_panel = new GridBagLayout();
 		gbl_panel.columnWidths = new int[] { 0, 0 };
-		gbl_panel.rowHeights = new int[] { 0, 0, 0, 0, 0 };
+		gbl_panel.rowHeights = new int[] { 0, 0, 0, 0, 0, 0 };
 		gbl_panel.columnWeights = new double[] { 1.0, 1.0 };
-		gbl_panel.rowWeights = new double[] { 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE };
+		gbl_panel.rowWeights = new double[] { 0.0, 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE };
 		panel.setLayout(gbl_panel);
 
 		JLabel lblNewLabel = new JLabel("Artist ID:");
@@ -186,13 +190,40 @@ public class NorthPanel extends JPanel {
 				Main.controller().refreshLikedTracks();
 			}
 		});
+
 		btnRefreshLiked.setHorizontalAlignment(SwingConstants.LEFT);
 		GridBagConstraints gbc_btnRefreshLiked = new GridBagConstraints();
 		gbc_btnRefreshLiked.anchor = GridBagConstraints.WEST;
-		gbc_btnRefreshLiked.insets = new Insets(0, 0, 0, 5);
+		gbc_btnRefreshLiked.insets = new Insets(0, 0, 5, 5);
 		gbc_btnRefreshLiked.gridx = 0;
 		gbc_btnRefreshLiked.gridy = 3;
 		panel.add(btnRefreshLiked, gbc_btnRefreshLiked);
+
+		JButton btnNewButton_1 = new JButton("Load playlists from file");
+		btnNewButton_1.setHorizontalAlignment(SwingConstants.LEFT);
+
+		GridBagConstraints gbc_btnNewButton_1 = new GridBagConstraints();
+		gbc_btnNewButton_1.anchor = GridBagConstraints.WEST;
+		gbc_btnNewButton_1.insets = new Insets(0, 0, 0, 5);
+		gbc_btnNewButton_1.gridx = 0;
+		gbc_btnNewButton_1.gridy = 4;
+		panel.add(btnNewButton_1, gbc_btnNewButton_1);
+
+		btnNewButton_1.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				final JFileChooser fc = new JFileChooser();
+				fc.setFileSelectionMode(JFileChooser.FILES_ONLY);
+				int returnVal = fc.showOpenDialog(btnNewButton_1);
+
+				if (returnVal == JFileChooser.APPROVE_OPTION) {
+					File file = fc.getSelectedFile();
+					MadeUtils.readFile(file).forEach(line -> {
+						controller().inputPlaylist(line);
+					});
+				} else {
+				}
+			}
+		});
 
 		JPanel panel_3 = new JPanel();
 		panel_2.add(panel_3);
