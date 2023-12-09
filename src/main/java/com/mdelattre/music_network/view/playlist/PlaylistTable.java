@@ -68,7 +68,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed");
+		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed (all items)");
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -78,7 +78,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(createPlaylist);
 
-		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
+		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (only unknown items)");
 		createPlaylistFiltered.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {

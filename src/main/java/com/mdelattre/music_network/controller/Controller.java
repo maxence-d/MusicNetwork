@@ -18,6 +18,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.swing.JOptionPane;
+
 import org.apache.hc.core5.http.ParseException;
 
 import com.j256.ormlite.dao.Dao;
@@ -653,16 +655,39 @@ public class Controller {
 	public void merge(List<Playlist> playlists, boolean thenDelete) {
 
 		List<Track> tracks = new ArrayList<>();
-		playlists.forEach(playlist -> tracks.addAll(model.getTracksForPlaylist(playlist)));
-
 		try {
-			loadPlaylist(sp.createPlaylist("mn_merge", tracks));
-		} catch (Exception e2) {
-			throw new MadeException(e2.getMessage());
+			playlists.forEach(playlist -> tracks.addAll(model.getTracksForPlaylist(playlist)));
+		} catch (Exception e) {
+			JOptionPane.showMessageDialog(null, "Error when gathering all tracks");
+			logger.exception(e);
+			return;
 		}
-		if (thenDelete) {
-			// playlists.forEach(p -> deletePlaylist(p.getId(), true));
+
+		int dialogResult = JOptionPane.showConfirmDialog(null,
+				String.format("Create a playlist with %d items?", tracks.size()), "Warning", JOptionPane.YES_NO_OPTION);
+		if (dialogResult == JOptionPane.NO_OPTION) {
+			return;
 		}
+
+		// Add all tracks to playlist and refresh
+		se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist = null;
+		try {
+			spPlaylist = sp.createPlaylist("mn_merge", tracks);
+			loadPlaylist(spPlaylist);
+		} catch (Exception e) {
+			throw new MadeException(e.getMessage());
+		}
+
+		Playlist playlist = model.getPlaylist(spPlaylist.getId());
+		JOptionPane.showMessageDialog(null, String.format("Created playlist %s with %d items", playlist.getName(),
+				model.getTracksForPlaylist(playlist).size()));
+
+		dialogResult = JOptionPane.showConfirmDialog(null,
+				String.format("Delete %d original playlists?", playlists.size()), "Warning", JOptionPane.YES_NO_OPTION);
+		if (dialogResult == JOptionPane.NO_OPTION) {
+			return;
+		}
+		playlists.forEach(p -> deletePlaylist(p.getId(), true));
 	}
 
 	public void extractTracks(Playlist playlist, List<Track> tracks) {
