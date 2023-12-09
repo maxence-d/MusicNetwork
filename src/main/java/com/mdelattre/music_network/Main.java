@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.beans.PropertyChangeSupport;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.mdelattre.music_network.controller.Controller;
@@ -36,13 +37,19 @@ public class Main {
 		});
 		FlatDarkLaf.setup();
 		FlatDarkLaf.updateUI();
+		SpotifyService sp = null;
+		try {
+			sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
+					Security.ACCESS_TOKEN);
+		} catch (Exception e) {
+			JOptionPane.showMessageDialog(null, "Could not initialize the Spotify service.");
+		}
 
 		try {
 			model = new Model("MN_JPN", false);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
-			SpotifyService sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
-					Security.ACCESS_TOKEN);
+
 			controller.setSp(sp);
 			controller.refreshFollowed();
 

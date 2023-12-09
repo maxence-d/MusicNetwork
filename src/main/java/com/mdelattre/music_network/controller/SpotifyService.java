@@ -41,45 +41,20 @@ public class SpotifyService {
 	public SpotifyApi spotifyApi;
 	Device device;
 
-	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken) {
-		try {
+	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken)
+			throws ParseException, SpotifyWebApiException, IOException {
+		spotifyApi = new SpotifyApi.Builder().setClientId(clientId).setClientSecret(clientSecret)
+				.setRefreshToken(refreshToken).build();
+		AuthorizationCodeRefreshRequest authorizationCodeRefreshRequest = spotifyApi.authorizationCodeRefresh().build();
 
-			spotifyApi = new SpotifyApi.Builder().setClientId(clientId).setClientSecret(clientSecret)
-					.setRefreshToken(refreshToken).build();
-			AuthorizationCodeRefreshRequest authorizationCodeRefreshRequest = spotifyApi.authorizationCodeRefresh()
-					.build();
+		AuthorizationCodeCredentials authorizationCodeCredentials = authorizationCodeRefreshRequest.execute();
 
-			AuthorizationCodeCredentials authorizationCodeCredentials = authorizationCodeRefreshRequest.execute();
+		spotifyApi.setAccessToken(authorizationCodeCredentials.getAccessToken());
 
-			spotifyApi.setAccessToken(authorizationCodeCredentials.getAccessToken());
+		logger.info("Connected to Spotify. Expires in: %s", authorizationCodeCredentials.getExpiresIn());
 
-			logger.info("Connected to Spotify. Expires in: %s", authorizationCodeCredentials.getExpiresIn());
-			setDevice();
-		} catch (Exception e) {
-			logger.exception(e);
-			logger.severe("Couldn't connect to Spotify.");
-		} catch (AssertionError e) {
-			logger.exception(e);
-			logger.severe("Couldn't connect to Spotify.");
-			logger.exception(e);
-		}
-
-	}
-
-	private void setDevice() {
-		try {
-			device = spotifyApi.getUsersAvailableDevices().build().execute()[0];
-			logger.info("Device set: %s", device.getName());
-		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (SpotifyWebApiException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		device = spotifyApi.getUsersAvailableDevices().build().execute()[0];
+		logger.info("Device set: %s", device.getName());
 	}
 
 	public boolean isOnline() {
@@ -263,7 +238,7 @@ public class SpotifyService {
 		String string = String.join("\",\"", uris);
 		string = String.format("[\"%s\"]", string);
 		JsonArray json = JsonParser.parseString(string).getAsJsonArray();
-		// logger.info(json);
+		logger.info(json);
 		spotifyApi.addItemsToPlaylist(playlist.getId(), json).build().execute();
 		// return Arrays.asList(request.execute());
 		return playlist;
