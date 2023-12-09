@@ -533,6 +533,7 @@ public class Controller {
 				tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
 			}
 			var sp_playlist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), tracks);
+			loadPlaylist(sp_playlist);
 			if (sp_playlist != null)
 				markTracksCompleted(tracks);
 			pcs().firePropertyChange(GuiEvents.PLAYLIST_CHANGED, null, playlist);
@@ -655,12 +656,12 @@ public class Controller {
 		playlists.forEach(playlist -> tracks.addAll(model.getTracksForPlaylist(playlist)));
 
 		try {
-			sp.createPlaylist("mn_merge", tracks);
+			loadPlaylist(sp.createPlaylist("mn_merge", tracks));
 		} catch (Exception e2) {
 			throw new MadeException(e2.getMessage());
 		}
 		if (thenDelete) {
-			playlists.forEach(p -> deletePlaylist(p.getId(), true));
+			// playlists.forEach(p -> deletePlaylist(p.getId(), true));
 		}
 	}
 
