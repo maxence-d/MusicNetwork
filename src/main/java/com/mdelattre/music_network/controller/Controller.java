@@ -414,7 +414,9 @@ public class Controller {
 			}
 
 			artist.setShallow(false);
-			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
+			var tracks = model.getTracksForArtist(artist);
+			artist.setCompletion(CompletionUtils.getCompletion(tracks));
+			artist.setTrackCount(tracks.size());
 
 			List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId()).stream().map(a -> createArtist(a))
 					.toList();
