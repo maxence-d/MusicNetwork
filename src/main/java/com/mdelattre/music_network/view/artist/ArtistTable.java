@@ -206,7 +206,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 					@Override
 					public void done() {
-						// progressMonitor.close();
+						Main.controller().setPlaylistExtracted(artist, true);
 					}
 				}
 

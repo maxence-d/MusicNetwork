@@ -18,7 +18,7 @@ import com.mdelattre.music_network.model.Artist;
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Artist> artists = new ArrayList<>();
-	private String[] columnNames = { "Artist", "Completion", "Placeholder", "Tracks" };
+	private String[] columnNames = { "Artist", "Completion", "Placeholder", "Playlists Extracted", "Tracks" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public ArtistsViewModel() {
@@ -60,6 +60,8 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		case 2:
 			return Boolean.valueOf(artists.get(rowIndex).isShallow()).toString();
 		case 3:
+			return Boolean.valueOf(artists.get(rowIndex).isPlaylistExtracted()).toString();
+		case 4:
 			return artists.get(rowIndex).getTracksCount();
 		}
 		return null;

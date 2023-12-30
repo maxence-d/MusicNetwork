@@ -13,6 +13,9 @@ public class Artist extends SpotifyItem {
 	@DatabaseField
 	int completion = 0;
 
+	@DatabaseField
+	boolean isPlaylistExtracted;
+
 	public Artist() {
 	}
 
@@ -42,6 +45,14 @@ public class Artist extends SpotifyItem {
 
 	public void setTrackCount(int size) {
 		tracks = size;
+	}
+
+	public boolean isPlaylistExtracted() {
+		return isPlaylistExtracted;
+	}
+
+	public void setPlaylistExtracted(boolean isPlaylistExtracted) {
+		this.isPlaylistExtracted = isPlaylistExtracted;
 	}
 
 }

@@ -820,4 +820,9 @@ public class Controller {
 		sp.unlike(tracks);
 	}
 
+	public void setPlaylistExtracted(Artist artist, boolean b) {
+		artist.setPlaylistExtracted(b);
+		model.patchArtist(artist);
+	}
+
 }
