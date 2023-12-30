@@ -140,6 +140,22 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		});
 		popupMenu.add(createPlaylistFiltered);
 
+		var this_ = this;
+		JMenuItem openArtistUrl = new JMenuItem("Open artist URL");
+		openArtistUrl.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
+				Desktop desktop = java.awt.Desktop.getDesktop();
+				try {
+					desktop.browse(new URI(String.format("https://open.spotify.com/artist/%s", artist.getId())));
+				} catch (IOException | URISyntaxException e1) {
+					logger.exception(e1);
+				}
+			}
+		});
+		popupMenu.add(openArtistUrl);
+
 		JMenuItem extractPlaylists = new JMenuItem("Extract playlists");
 		extractPlaylists.addActionListener(new ActionListener() {
 			@Override
