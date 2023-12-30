@@ -364,7 +364,8 @@ public class Controller {
 			for (ArtistSimplified artist : Converters.getAlbumArtists(albumSimplified)) {
 				model.linkArtistAlbum(createArtist(artist), album);
 			}
-			for (TrackSimplified spTrack : sp.getAlbumTracks(albumSimplified.getId())) {
+			List<TrackSimplified> albumTracks = sp.getAlbumTracks(albumSimplified.getId());
+			for (TrackSimplified spTrack : albumTracks) {
 				Track track = loadTrack(spTrack);
 				if (track != null) {
 					track.setAlbum(album);
@@ -377,6 +378,9 @@ public class Controller {
 				}
 			}
 			album.setShallow(false);
+			album.setCount(albumTracks.size());
+			album.setCompletion(
+					CompletionUtils.getCompletion(Arrays.asList(album.getTracks().toArray(new Track[] {}))));
 			album = model.patchAlbum(album);
 			return album;
 		} catch (Exception e) {
