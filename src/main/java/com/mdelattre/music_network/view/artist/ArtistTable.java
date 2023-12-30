@@ -198,7 +198,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					public Void doInBackground() {
 						int i = 0;
 						for (var playlist : playlists) {
-							Main.controller().inputPlaylist(playlist);
+							Main.controller().loadPlaylist(playlist);
 							setProgress(++i);
 						}
 						return null;

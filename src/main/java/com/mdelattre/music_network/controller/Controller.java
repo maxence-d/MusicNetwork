@@ -825,4 +825,15 @@ public class Controller {
 		model.patchArtist(artist);
 	}
 
+	/**
+	 * Load a playlist if it isn't known yet
+	 * 
+	 * @param playlist
+	 */
+	public void loadPlaylist(String playlistId) {
+		Playlist playlist = model.getPlaylist(playlistId);
+		if (playlist == null)
+			inputPlaylist(playlistId);
+	}
+
 }
