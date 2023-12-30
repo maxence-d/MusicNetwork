@@ -104,10 +104,16 @@ public class Controller {
 
 	public void refreshFollowed() {
 		try {
-			for (se.michaelthelin.spotify.model_objects.specification.Artist spArtist : sp.getFollowed()) {
-				Artist artist = createArtist(spArtist);
-				artist.setFollowed(true);
-				model.patchArtist(artist);
+			Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
+
+			for (Artist artist : model.getArtists()) {
+				if (followed.contains(artist.getId()) && !artist.isFollowed()) {
+					artist.setFollowed(true);
+					model.patchArtist(artist);
+				} else if (!followed.contains(artist.getId()) && artist.isFollowed()) {
+					artist.setFollowed(false);
+					model.patchArtist(artist);
+				}
 			}
 		} catch (Exception e) {
 			logger.exception(e);
