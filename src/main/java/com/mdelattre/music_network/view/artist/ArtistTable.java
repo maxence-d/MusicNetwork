@@ -1,11 +1,15 @@
 package com.mdelattre.music_network.view.artist;
 
+import java.awt.Desktop;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -16,7 +20,9 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.ProgressMonitor;
 import javax.swing.RowFilter;
+import javax.swing.SwingWorker;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
@@ -45,6 +51,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	private boolean hideUnknown;
 	private boolean hideComplete;
 	private boolean followedOnly;
+	ProgressMonitor progressMonitor = new ProgressMonitor(null, "Running a Long Task", "", 0, 100);
 
 	public ArtistTable() {
 		artistTableModel = new ArtistsViewModel();
@@ -160,6 +167,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		extractPlaylists.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+
 				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
 				ChromeOptions options = new ChromeOptions();
 				options.addArguments("--remote-allow-origins=*");
@@ -167,7 +175,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				WebDriver driver = new ChromeDriver(options);
 				driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
 				driver.manage().window().maximize();
-				driver.get("https://open.spotify.com/artist/" + artist.getId());
+				driver.get("https://open.spotify.com/artist/" + artist.getId() + "/discovered-on");
 				try {
 					Thread.sleep(2000);
 				} catch (InterruptedException ex) {
@@ -179,11 +187,35 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 				Elements links = doc.select("a[href]");
 				List<Element> links_filtered = links.stream().filter(link -> link.attr("href").contains("playlist"))
 						.toList();
+				driver.close();
+
 				var playlists = links_filtered.stream().map(link -> {
 					return link.attr("href").replaceAll("/playlist/", "");
 				}).collect(Collectors.toSet());
-				playlists.forEach(playlist -> Main.controller().inputPlaylist(playlist));
-				driver.close();
+
+				class Task extends SwingWorker<Void, Void> {
+					@Override
+					public Void doInBackground() {
+						int i = 0;
+						for (var playlist : playlists) {
+							Main.controller().inputPlaylist(playlist);
+							setProgress(++i);
+						}
+						return null;
+					}
+
+					@Override
+					public void done() {
+						// progressMonitor.close();
+					}
+				}
+
+				progressMonitor.setProgress(0);
+				progressMonitor.setMaximum(playlists.size());
+
+				Task task = new Task();
+				task.addPropertyChangeListener(this_);
+				task.execute();
 			}
 		});
 		popupMenu.add(extractPlaylists);
@@ -244,7 +276,10 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-
+		if ("progress" == evt.getPropertyName()) {
+			int progress = (Integer) evt.getNewValue();
+			progressMonitor.setProgress(progress);
+		}
 		if (evt.getPropertyName() == GuiEvents.CB_ARTIST_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
