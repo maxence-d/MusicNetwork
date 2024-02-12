@@ -82,8 +82,11 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 		createPlaylistFiltered.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Main.controller().createPlaylistForPlaylist(
-						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), true);
+
+				for (var row : getSelectedRows()) {
+					controller().createPlaylistForPlaylist(playlistTableModel.getAt(convertRowIndexToModel(row)), true);
+				}
+
 			}
 		});
 		popupMenu.add(createPlaylistFiltered);
