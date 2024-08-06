@@ -42,8 +42,9 @@ public class Track extends SpotifyItem {
 		return tag;
 	}
 
-	public void setTag(Tags tag) {
+	public Track setTag(Tags tag) {
 		this.tag = tag;
+		return this;
 	}
 
 	@Override
