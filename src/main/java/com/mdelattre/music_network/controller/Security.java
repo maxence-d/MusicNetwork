@@ -1,8 +1,0 @@
-package com.mdelattre.music_network.controller;
-
-public class Security {
-	public static final String CLIENT_ID = "b0aa71242271476fb9f5ed7800fc36b3";
-	public static final String CLIENT_SECRET = "c10be94e980c4635b82a4bf05154e582";
-	public static final String REFRESH_TOKEN = "AQB75XDDs9wh1xYLwQna_1BKVmjyvfGpzP3wS9IvrajdklTsfIlOEXUFAe-Z-jjwJd88zvY-nh8FJfA7J-gmz66Ybky-DnwWxBXNXg4R7SCxhsM0rDqzwotkl66d8D0gmuo";
-	public static final String ACCESS_TOKEN = "BQBi_SnCN9yIjQTTMsKD1MLw5FXdmFquQ77y1ghO6F_Ve-942-ematgAWGx39GVkbHke88pmsB9DJiXvvTY0B0ZheNWdycBVwRLm5xr-_SIxIbl_KT3j9n83OVdVjBtBhNBNO9u3rTYx5ScEz0dzdrBVkMoQwPffP9ngmEZJoQTB5yIYZQobcHxtha1yjvKUBEvKQcjYJqUUJzZ98RgzsuP-E-0lFAS31idhE2i2kZUsYlhIsE9Pz4OdSWVmDIvDVcUxjPWT38p-WCnO8JS6TaJj6zSIM0loHV-OX-ewvheFIQBCaIDvsw7N4MJK";
-}
