@@ -40,6 +40,8 @@ public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();
 	public SpotifyApi spotifyApi;
 	Device device;
+	// Batch size for big operations.
+	private int batchSize = 50;
 
 	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken)
 			throws ParseException, SpotifyWebApiException, IOException {
@@ -57,24 +59,37 @@ public class SpotifyService {
 		logger.info("Device set: %s", device.getName());
 	}
 
-	public boolean isOnline() {
-		return this.spotifyApi.getAccessToken() != null;
+	public SpotifyService setBatchSize(int size) {
+		this.batchSize  = size;
+		return this;
 	}
-
+	/**
+	 * Fetch the Artist for the given ID
+	 * @param spId
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public Artist getArtist(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getArtist(spId).build();
 		return request.execute();
 	}
 
+	/**
+	 * Fetch all Artist from their IDs
+	 * @param spIds
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public List<Artist> getArtists(final List<String> spIds)
 			throws ParseException, SpotifyWebApiException, IOException {
-		if (spIds.isEmpty())
-			return new ArrayList<Artist>();
 		List<String> queue = new ArrayList<>(spIds);
 		List<Artist> artists = new ArrayList<>();
 		do {
-			var REQ_SIZE = 50;
-			List<String> view = queue.subList(0, Math.min(REQ_SIZE, queue.size()));
+			List<String> view = queue.subList(0, Math.min(batchSize, queue.size()));
 			String[] uris = view.toArray(new String[0]);
 			artists.addAll(Arrays.asList(spotifyApi.getSeveralArtists(uris).build().execute()));
 			view.clear();
@@ -82,11 +97,27 @@ public class SpotifyService {
 		return artists;
 	}
 
+	/**
+	 * Returns the artist related to the given artist ID
+	 * @param spId
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public List<Artist> getRelatedArtists(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getArtistsRelatedArtists(spId).build();
 		return Arrays.asList(request.execute());
 	}
 
+	/**
+	 * Get simplified albums for the given artist ID
+	 * @param spId
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public List<AlbumSimplified> getSimplifiedAlbums(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
 		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
@@ -95,7 +126,7 @@ public class SpotifyService {
 		Paging<AlbumSimplified> albumPaging = getSimplifiedAlbums(spId, 0);
 		albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
 		while (albumPaging.getNext() != null) {
-			albumPaging = getSimplifiedAlbums(spId, albumPaging.getOffset() + albumPaging.getLimit());
+			albumPaging = getSimplifiedAlbums(spId, albumPaging.getOffset() + batchSize - 1);
 			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
 		}
 		return albumSimplifieds;
@@ -103,7 +134,7 @@ public class SpotifyService {
 
 	public Paging<AlbumSimplified> getSimplifiedAlbums(String spId, int offset)
 			throws ParseException, SpotifyWebApiException, IOException {
-		var request = spotifyApi.getArtistsAlbums(spId).limit(50).offset(offset).build();
+		var request = spotifyApi.getArtistsAlbums(spId).limit(batchSize).offset(offset).build();
 		return request.execute();
 	}
 

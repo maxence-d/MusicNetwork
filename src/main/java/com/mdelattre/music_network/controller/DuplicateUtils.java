@@ -19,7 +19,7 @@ import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-
+/*
 public class DuplicateUtils {
 	static MadeLogger logger = MadeUtils.getLogger();
 
@@ -68,3 +68,4 @@ public class DuplicateUtils {
 		return duplicates;
 	}
 }
+*/
