@@ -488,7 +488,7 @@ public class Controller {
 		try {
 			Playlist playlist = createPlaylist(spPlaylist);
 			List<se.michaelthelin.spotify.model_objects.specification.Track> tracks = sp
-					.getPlaylistItems(playlist.getId()).stream()
+					.getPlaylistTracks(playlist.getId()).stream()
 					.map(track -> (se.michaelthelin.spotify.model_objects.specification.Track) track.getTrack())
 					.filter(track -> track.getId() != null).toList();
 
@@ -537,7 +537,7 @@ public class Controller {
 				if (filter == true) {
 					tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
 				}
-				var playlist = sp.createPlaylist(String.format("mn_%s", artist.getName()), tracks);
+				var playlist = sp.createPlaylistWithTracks(String.format("mn_%s", artist.getName()), tracks, true);
 				if (playlist != null)
 					markTracksCompleted(tracks);
 			} catch (Exception e) {
@@ -554,7 +554,7 @@ public class Controller {
 			if (filter == true) {
 				tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
 			}
-			var sp_playlist = sp.createPlaylist(String.format("mn_%s", playlist.getName()), tracks);
+			var sp_playlist = sp.createPlaylistWithTracks(String.format("mn_%s", playlist.getName()), tracks, true);
 			loadPlaylist(sp_playlist);
 			if (sp_playlist != null)
 				markTracksCompleted(tracks);
@@ -653,7 +653,7 @@ public class Controller {
 			List<Track> tracks = group.getValue();
 			try {
 				if (tracks.size() > 1)
-					sp.createPlaylist("mn_" + group.getKey().getName(), tracks);
+					sp.createPlaylistWithTracks("mn_" + group.getKey().getName(), tracks, true);
 				else
 					singleTracks.add(tracks.get(0));
 			} catch (Exception e) {
@@ -663,7 +663,7 @@ public class Controller {
 
 		logger.info("Create common remainder playlist");
 		try {
-			sp.createPlaylist("mn_Remainder", singleTracks);
+			sp.createPlaylistWithTracks("mn_Remainder", singleTracks, true);
 		} catch (Exception e2) {
 			throw new MadeException(e2.getMessage());
 		}
@@ -692,7 +692,7 @@ public class Controller {
 		// Add all tracks to playlist and refresh
 		se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist = null;
 		try {
-			spPlaylist = sp.createPlaylist("mn_merge", tracks);
+			spPlaylist = sp.createPlaylistWithTracks("mn_merge", tracks, true);
 			loadPlaylist(spPlaylist);
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
@@ -719,7 +719,7 @@ public class Controller {
 
 		try {
 			se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist = sp
-					.createPlaylist(playlist.getName() + "_ex", tracks);
+					.createPlaylistWithTracks(playlist.getName() + "_ex", tracks, true);
 			inputPlaylist(spPlaylist.getId());
 			Playlist newPlaylist = model.getPlaylist(spPlaylist.getId());
 			logger.info("Playlist %s created with %s tracks", newPlaylist.getName(), newPlaylist.getTracksCount());
@@ -765,7 +765,7 @@ public class Controller {
 
 	public void playTrack(Track track) {
 		try {
-			sp.playTrack(track.getUri());
+			sp.playTrack(track.getUri(), true);
 		} catch (Exception e) {
 			logger.exception(e);
 		}
@@ -773,9 +773,9 @@ public class Controller {
 
 	public void getRadio(List<Track> tracks) {
 		tracks.forEach(track -> {
-			List<TrackSimplified> spRelatedTracks = sp.getRelatedTracks(track);
+			 List<se.michaelthelin.spotify.model_objects.specification.Track> spRelatedTracks = sp.getRelatedTracks(track);
 			// remove known
-			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack))
+			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack, false))
 					.filter(t -> t.getTag() != Tags.KNOW).toList();
 
 			try {
@@ -783,7 +783,7 @@ public class Controller {
 				List<String> trackIds = relatedTracks.stream().map(t -> t.getId()).toList();
 				loadTracks(trackIds, true);
 				se.michaelthelin.spotify.model_objects.specification.Playlist playlist = sp
-						.createPlaylist(String.format("mn_radio_%s", track.getName()), relatedTracks);
+						.createPlaylistWithTracks(String.format("mn_radio_%s", track.getName()), relatedTracks, true);
 				loadPlaylist(playlist);
 			} catch (Exception e) {
 				logger.exception(e);
@@ -803,7 +803,7 @@ public class Controller {
 		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
 		try {
 			sp.removeItemsFromPlaylist(playlist.getId(), uris);
-			sp.addItemsToPlaylist(playlist.getId(), uris);
+			sp.addItemsToPlaylist(playlist.getId(), uris, true);
 		} catch (ParseException | SpotifyWebApiException | IOException e) {
 			logger.exception(e);
 		}
@@ -821,7 +821,7 @@ public class Controller {
 	public void moveToPreviouslyLiked(List<Track> tracks) {
 		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
 		try {
-			sp.addItemsToPlaylist("520aylVd2MiS4I4mtROGFy", uris);
+			sp.addItemsToPlaylist("520aylVd2MiS4I4mtROGFy", uris, true);
 		} catch (Exception e) {
 			logger.exception(e);
 		}

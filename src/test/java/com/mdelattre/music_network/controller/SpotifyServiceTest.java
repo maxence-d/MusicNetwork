@@ -2,6 +2,7 @@ package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.CompletionUtils.getCompletion;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
@@ -22,8 +23,12 @@ import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
+import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
+import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackRequest;
 
 /**
  * Requires a Spotify device to be available (i.e. Spotify must be running)
@@ -34,9 +39,17 @@ import se.michaelthelin.spotify.model_objects.specification.Artist;
 public class SpotifyServiceTest {
 	static MadeLogger logger = MadeUtils.getLogger();
 	private static SpotifyService sp;
+	// artists
 	private final String beatles = "3WrFJ7ztbogyGnTHbHJFl2";
 	private final String stones = "22bE4uQ6baNwSHPVcDxLCe";
-	
+	// albums
+	private final String letitbe = "0jTGHV5xqHPvEcwL8f6YU5";
+	// tracks
+	private final String twoofus = "0CaBBQsaAiRHhiLmzi7ZRp";
+	private final String digapony = "4OUmlC67FoPLvQNuE5C7kF";
+	// playlists
+	private final String release = "37i9dQZEVXbxH8qRCpLJMM";
+
 	// useful to test many albums
 	private final String bucket = "0fDF0jjmdouCIeWhNnblwV";
 
@@ -98,7 +111,95 @@ public class SpotifyServiceTest {
 			List<AlbumSimplified> albums = assertDoesNotThrow(() -> sp.getSimplifiedAlbums(beatles));
 			assertEquals(36, albums.size());
 		}
-
 	}
 
+	@Test
+	public void test_getAlbum() {
+		Album album = assertDoesNotThrow(() -> sp.getAlbum(letitbe));
+		assertEquals("Let It Be (Remastered)", album.getName());
+	}
+
+	@Test
+	public void test_getTracks() {
+		List<String> source = Arrays.asList(twoofus, digapony);
+		{
+			// Test no loop
+			sp.setBatchSize(15);
+			var tracks = assertDoesNotThrow(() -> sp.getTracks(source));
+			assertEquals(2, tracks.size());
+		}
+		{
+			// Tests multiple loops
+			sp.setBatchSize(1);
+			var tracks = assertDoesNotThrow(() -> sp.getTracks(source));
+			assertEquals(2, tracks.size());
+		}
+	}
+
+	@Test
+	public void test_getTrack() {
+		var track = assertDoesNotThrow(() -> sp.getTrack(twoofus));
+		assertNotNull(track);
+	}
+
+	@Test
+	public void test_getPlaylist() {
+		var playlist = assertDoesNotThrow(() -> sp.getPlaylist(release));
+		assertNotNull(playlist);
+	}
+
+	@Test
+	public void test_getPlaylistItems() {
+		{
+			// Test no loop
+			sp.setBatchSize(50);
+			List<PlaylistTrack> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
+			assertEquals(30, tracks.size());
+		}
+
+		{
+			// Tests multiple loops
+			sp.setBatchSize(13);
+			List<PlaylistTrack> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
+			assertEquals(30, tracks.size());
+		}
+	}
+
+	@Test
+	public void test_getAlbumTracks() {
+		{
+			// Test no loop
+			sp.setBatchSize(50);
+			List<TrackSimplified> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
+			assertEquals(12, tracks.size());
+		}
+
+		{
+			// Tests multiple loops
+			sp.setBatchSize(7);
+			List<TrackSimplified> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
+			assertEquals(12, tracks.size());
+		}
+	}
+
+	@Test
+	public void test_playTrack() {
+		StartResumeUsersPlaybackRequest request = assertDoesNotThrow(() -> sp.playTrack(twoofus, false));
+		assertNotNull(request);
+	}
+
+	@Test
+	public void test_getTopTracks() {
+		var tracks = assertDoesNotThrow(() -> sp.getTopTracks(beatles));
+		assertEquals(20, tracks.size());
+	}
+	
+	@Test
+	public void test_createPlaylist() {
+		var playlist = assertDoesNotThrow(() -> sp.createPlaylist("name", false));
+		assertNull(playlist); // returns null on send = false
+	}
+	
+	}
+	
 }
