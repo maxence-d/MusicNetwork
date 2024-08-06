@@ -272,7 +272,7 @@ public class Controller {
 		try {
 			Track track = createTrack(trackSimplified);
 			List<ArtistSimplified> artists = new ArrayList<>();
-			for (ArtistSimplified artist : Converters.getTrackArtists(trackSimplified)) {
+			for (ArtistSimplified artist : trackSimplified.getArtists()) {
 				model.linkArtistTrack(createArtist(artist), track);
 				artists.add(artist);
 			}
@@ -368,7 +368,7 @@ public class Controller {
 		logger.fine("loadAlbum: %s", albumSimplified);
 		try {
 			Album album = createAlbum(albumSimplified);
-			for (ArtistSimplified artist : Converters.getAlbumArtists(albumSimplified)) {
+			for (ArtistSimplified artist : albumSimplified.getArtists()) {
 				model.linkArtistAlbum(createArtist(artist), album);
 			}
 			List<TrackSimplified> albumTracks = sp.getAlbumTracks(albumSimplified.getId());

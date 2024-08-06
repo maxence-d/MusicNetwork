@@ -11,6 +11,12 @@ public class CompletionUtils {
 
 	static MadeLogger logger = MadeUtils.getLogger();
 
+	/**
+	 * Returns the completion in % as integer (0..100).
+	 * Returns -1 if the track list is empty
+	 * @param tracks
+	 * @return
+	 */
 	public static int getCompletion(Collection<Track> tracks) {
 		assert tracks != null : "null parameter";
 		if (tracks.size() == 0)
