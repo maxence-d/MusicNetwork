@@ -2,15 +2,19 @@ package com.mdelattre.music_network.controller;
 
 public class Event {
 
-	public static String BackendReady = "BackendReady";
+	public final static String BackendReady = "BackendReady";
 
-	public static String ArtistsAdded = "ArtistsAdded";
-	public static String ArtistsPatched = "ArtistsPatched";
-	public static String AlbumsAdded = "AlbumsAdded";
-	public static String AlbumsPatched = "AlbumsPatched";
-	public static String TracksAdded = "TracksAdded";
-	public static String TracksPatched = "TracksPatched";
-	public static String PlaylistsAdded = "PlaylistsAdded";
-	public static String PlaylistsPatched = "PlaylistsPatched";
-	public static String PlaylistsDeleted = "PlaylistsDeleted";
+	public final static String ArtistsAdded = "ArtistsAdded";
+	public final static String ArtistsPatched = "ArtistsPatched";
+	public final static String AlbumsAdded = "AlbumsAdded";
+	public final static String AlbumsPatched = "AlbumsPatched";
+	public final static String TracksAdded = "TracksAdded";
+	public final static String TracksPatched = "TracksPatched";
+	public final static String PlaylistsAdded = "PlaylistsAdded";
+	public final static String PlaylistsPatched = "PlaylistsPatched";
+	public final static String PlaylistsDeleted = "PlaylistsDeleted";
+	
+	private Event() {
+		
+	}
 }
