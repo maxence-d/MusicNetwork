@@ -1,5 +1,6 @@
 package com.mdelattre.music_network.controller;
 
+
 public class Sanitizers {
 
 	public static String cleanUserInput(String input) {
@@ -10,5 +11,9 @@ public class Sanitizers {
 				input = input.substring(input.lastIndexOf("/") + 1);
 		}
 		return input;
+	}
+
+	private Sanitizers() {
+		
 	}
 }

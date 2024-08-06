@@ -106,6 +106,13 @@ public class Controller {
 		try {
 			Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
 
+			for (String spId : followed) {
+				if (model.getArtist(spId) == null) {
+					inputArtist(spId);
+				}
+				break;
+			}
+			
 			for (Artist artist : model.getArtists()) {
 				if (followed.contains(artist.getId()) && !artist.isFollowed()) {
 					artist.setFollowed(true);
@@ -402,9 +409,10 @@ public class Controller {
 
 			if (force == false)
 				albumSimplifieds = albumSimplifieds.stream().filter(spAlbum -> {
-					Album album = model.getAlbum(spAlbum.getId());
+					Album album = createAlbum(spAlbum);
 					return album.isShallow();
 				}).toList();
+			
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
 				Album album = loadAlbum(albumSimplified);
 				model.linkArtistAlbum(artist, album);
