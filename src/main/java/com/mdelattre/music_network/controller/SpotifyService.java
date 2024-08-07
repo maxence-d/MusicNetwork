@@ -3,18 +3,15 @@ package com.mdelattre.music_network.controller;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.apache.hc.core5.http.ParseException;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.neovisionaries.i18n.CountryCode;
 
-import madeutils.MadeException;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.SpotifyApi;
@@ -36,7 +33,6 @@ import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackRequest;
-import se.michaelthelin.spotify.requests.data.playlists.AddItemsToPlaylistRequest;
 
 public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();

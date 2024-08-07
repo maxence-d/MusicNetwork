@@ -1,23 +1,13 @@
 package com.mdelattre.music_network.controller;
 
-import static com.mdelattre.music_network.controller.CompletionUtils.getCompletion;
 import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toPlaylist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.mdelattre.music_network.controller.Sanitizers;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Playlist;
@@ -25,7 +15,6 @@ import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 
 public class ConvertersTest {
 	static MadeLogger logger = MadeUtils.getLogger();

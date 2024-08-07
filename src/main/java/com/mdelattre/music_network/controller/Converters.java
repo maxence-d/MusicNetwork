@@ -1,17 +1,11 @@
 package com.mdelattre.music_network.controller;
 
-import java.util.Arrays;
-import java.util.List;
-
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Playlist;
-import com.mdelattre.music_network.model.SpotifyItem;
 import com.mdelattre.music_network.model.Track;
 
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
-import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
-import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Converters {

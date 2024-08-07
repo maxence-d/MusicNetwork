@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import com.mdelattre.music_network.controller.Sanitizers;
-
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 
