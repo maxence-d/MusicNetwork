@@ -112,7 +112,7 @@ public class Controller {
 				}
 				break;
 			}
-			
+
 			for (Artist artist : model.getArtists()) {
 				if (followed.contains(artist.getId()) && !artist.isFollowed()) {
 					artist.setFollowed(true);
@@ -412,7 +412,7 @@ public class Controller {
 					Album album = createAlbum(spAlbum);
 					return album.isShallow();
 				}).toList();
-			
+
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
 				Album album = loadAlbum(albumSimplified);
 				model.linkArtistAlbum(artist, album);
@@ -582,25 +582,31 @@ public class Controller {
 	public void cleanPlaylists() {
 
 		logger.info("Getting user playlists...");
-		List<PlaylistSimplified> curPlaylists = sp.getCurrentUserPlaylists();
-		List<String> ids = curPlaylists.stream().map(p -> p.getId()).toList();
+		List<PlaylistSimplified> curPlaylists;
+		try {
+			curPlaylists = sp.getCurrentUserPlaylists();
 
-		logger.info("Removing deleted playlists...");
-		model.getPlaylists().forEach(playlist -> {
-			if (playlist.getOwner().equals("gramm87")) {
-				if (ids.contains(playlist.getId()) == false) {
-					deletePlaylist(playlist.getId(), false);
+			List<String> ids = curPlaylists.stream().map(p -> p.getId()).toList();
+
+			logger.info("Removing deleted playlists...");
+			model.getPlaylists().forEach(playlist -> {
+				if (playlist.getOwner().equals("gramm87")) {
+					if (ids.contains(playlist.getId()) == false) {
+						deletePlaylist(playlist.getId(), false);
+					}
 				}
-			}
-		});
+			});
 
-		logger.info("Loading new playlists...");
-		curPlaylists.forEach(playlist -> {
-			if (playlist.getName().startsWith("mn")) {
-				inputPlaylist(playlist.getId());
-			}
-		});
-
+			logger.info("Loading new playlists...");
+			curPlaylists.forEach(playlist -> {
+				if (playlist.getName().startsWith("mn")) {
+					inputPlaylist(playlist.getId());
+				}
+			});
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		logger.info("Done.");
 	}
 
@@ -632,8 +638,7 @@ public class Controller {
 			logger.info(db.prepareStatementString());
 			db.delete();
 
-			List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
-			sp.removeItemsFromPlaylist(playlist.getId(), uris);
+			sp.removeItemsFromPlaylist(playlist.getId(), ids);
 			pcs().firePropertyChange(Event.PlaylistsPatched, false, List.of(playlist));
 		} catch (Exception e) {
 			logger.exception(e);
@@ -751,15 +756,22 @@ public class Controller {
 		}
 
 		// Load track and link
-		List<SavedTrack> spTracks = sp.getLikedTracks();
-		spTracks.forEach(spTrack -> {
-			Track track = loadTrack(spTrack.getTrack(), true);
-			model.linkPlaylistTrack(playlist, track);
-		});
-		playlist.setTrackCount(spTracks.size());
-		playlist.setOwner("-");
-		playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
-		model.patchPlaylist(playlist);
+		List<SavedTrack> spTracks;
+		try {
+			spTracks = sp.getLikedTracks();
+
+			spTracks.forEach(spTrack -> {
+				Track track = loadTrack(spTrack.getTrack(), true);
+				model.linkPlaylistTrack(playlist, track);
+			});
+			playlist.setTrackCount(spTracks.size());
+			playlist.setOwner("-");
+			playlist.setCompletion(CompletionUtils.getCompletion(model.getTracksForPlaylist(playlist)));
+			model.patchPlaylist(playlist);
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		logger.info("Done.");
 	}
 
@@ -773,12 +785,14 @@ public class Controller {
 
 	public void getRadio(List<Track> tracks) {
 		tracks.forEach(track -> {
-			 List<se.michaelthelin.spotify.model_objects.specification.Track> spRelatedTracks = sp.getRelatedTracks(track);
-			// remove known
-			List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack, false))
-					.filter(t -> t.getTag() != Tags.KNOW).toList();
-
+			List<se.michaelthelin.spotify.model_objects.specification.Track> spRelatedTracks;
 			try {
+				spRelatedTracks = sp.getRelatedTracks(track);
+
+				// remove known
+				List<Track> relatedTracks = spRelatedTracks.stream().map(spTrack -> loadTrack(spTrack, false))
+						.filter(t -> t.getTag() != Tags.KNOW).toList();
+
 				// load tracks
 				List<String> trackIds = relatedTracks.stream().map(t -> t.getId()).toList();
 				loadTracks(trackIds, true);
@@ -803,7 +817,7 @@ public class Controller {
 		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
 		try {
 			sp.removeItemsFromPlaylist(playlist.getId(), uris);
-			sp.addItemsToPlaylist(playlist.getId(), uris, true);
+			sp.addItemsToPlaylist(playlist.getId(), uris);
 		} catch (ParseException | SpotifyWebApiException | IOException e) {
 			logger.exception(e);
 		}
@@ -821,11 +835,16 @@ public class Controller {
 	public void moveToPreviouslyLiked(List<Track> tracks) {
 		List<String> uris = tracks.stream().map(t -> t.getUri()).toList();
 		try {
-			sp.addItemsToPlaylist("520aylVd2MiS4I4mtROGFy", uris, true);
+			sp.addItemsToPlaylist("520aylVd2MiS4I4mtROGFy", uris);
 		} catch (Exception e) {
 			logger.exception(e);
 		}
-		sp.unlike(tracks);
+		try {
+			sp.unlike(tracks);
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	public void setPlaylistExtracted(Artist artist, boolean b) {

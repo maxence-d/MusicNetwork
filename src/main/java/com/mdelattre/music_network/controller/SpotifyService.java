@@ -36,6 +36,7 @@ import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackRequest;
+import se.michaelthelin.spotify.requests.data.playlists.AddItemsToPlaylistRequest;
 
 public class SpotifyService {
 	static MadeLogger logger = MadeUtils.getLogger();
@@ -132,6 +133,9 @@ public class SpotifyService {
 		Paging<AlbumSimplified> albumPaging = getSimplifiedAlbums(spId, 0);
 		albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
 		while (albumPaging.getNext() != null) {
+			// Somehow, the behavior is different from other paging. Possible 3rd party
+			// library bug?
+			// In any case, -1 is required to avoid fetching the same album on each page
 			albumPaging = getSimplifiedAlbums(spId, albumPaging.getOffset() + batchSize - 1);
 			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
 		}
@@ -290,9 +294,9 @@ public class SpotifyService {
 		return Arrays.asList(request.execute());
 	}
 
-
 	/**
 	 * Creates an empty playlist
+	 * 
 	 * @param name
 	 * @param send
 	 * @return
@@ -300,57 +304,104 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public Playlist createPlaylist(String name, boolean send) throws ParseException, SpotifyWebApiException, IOException {
+	public Playlist createPlaylist(String name, boolean send)
+			throws ParseException, SpotifyWebApiException, IOException {
 		var user = spotifyApi.getCurrentUsersProfile().build().execute();
 		var builder = spotifyApi.createPlaylist(user.getId(), name).public_(false).build();
-		if(send) {
+		if (send) {
 			return builder.execute();
 		}
 		return null;
 	}
 
 	/**
-	 * Adds tracks to a playlist
+	 * Adds tracks to a playlist Returns the requests for testing purpose; these
+	 * should not be used otherwise.
+	 * 
 	 * @param playlistId
-	 * @param tracksUri
-	 * @param send TODO
-	 * @throws ParseException
-	 * @throws SpotifyWebApiException
-	 * @throws IOException
-	 */
-	public void addItemsToPlaylist(String playlistId, List<String> tracksUri, boolean send)
-			throws ParseException, SpotifyWebApiException, IOException {
-		List<String> tracksBuffer = new ArrayList<>(tracksUri);
-		while (tracksBuffer.size() > 0) {
-			List<String> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), batchSize));
-			logger.info(batch);
-			var request = spotifyApi.addItemsToPlaylist(playlistId, batch.toArray(new String[0]));
-			if(send)
-				request.build().execute();
-			tracksBuffer.removeAll(batch);
-		}
-		// Verify operation
-		int size = getPlaylistSize(playlistId);
-		if(size == tracksUri.size()) {
-			logger.info("Playlist %s has %d tracks", playlistId, size);
-		}
-		else {
-			logger.severe("Playlist %s has %d tracks but expected %d", playlistId, size, tracksUri.size());
-		}
-	}
-	/**
-	 * Creates a playlist and add the given tracks to it
-	 * @param name
-	 * @param tracks
-	 * @param send TODO
+	 * @param tracksIds
 	 * @return
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public Playlist createPlaylistWithTracks(String name, List<com.mdelattre.music_network.model.Track> tracks, boolean send)
+	public void addItemsToPlaylist(String playlistId, List<String> tracksIds)
 			throws ParseException, SpotifyWebApiException, IOException {
-		
+
+		int originalSize = getPlaylistSize(playlistId);
+
+		logger.info("Inserting %d items in %s", tracksIds.size(), playlistId);
+		int offset = 0;
+		do {
+			List<String> ids = tracksIds.subList(offset, Math.min(tracksIds.size(), offset + batchSize));
+			JsonArray json = makeUrisJsonArrayForInsert(ids);
+			spotifyApi.addItemsToPlaylist(playlistId, json).build().execute();
+			offset += batchSize;
+		} while (offset < tracksIds.size());
+
+		// Verify operation
+		checkPlaylistSize(playlistId, originalSize + tracksIds.size());
+	}
+
+	/**
+	 * JSON array for insert
+	 * 
+	 * @param ids
+	 * @return
+	 */
+	protected JsonArray makeUrisJsonArrayForInsert(List<String> ids) {
+		// The library recommends this method for faster access.
+		String string = String.join("\",\"spotify:track:", ids);
+		string = String.format("[\"spotify:track:%s\"]", string);
+		JsonArray json = JsonParser.parseString(string).getAsJsonArray();
+		return json;
+
+	}
+
+	/**
+	 * JSON array for remove
+	 * 
+	 * @param ids
+	 * @return
+	 */
+	protected JsonArray makeUrisJsonArrayForRemove(List<String> ids) {
+		// The library recommends this method for faster access.
+		List<String> uris = ids.stream().map(id -> "spotify:track:" + id).toList();
+		// Replace URIs with the dict form
+		uris = uris.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
+		// join and encapsulate
+		String string = String.format("[%s]", String.join(",", uris));
+		JsonArray json = JsonParser.parseString(string).getAsJsonArray();
+		return json;
+
+	}
+
+	protected boolean checkPlaylistSize(String playlistId, int expected)
+			throws ParseException, SpotifyWebApiException, IOException {
+		int size = getPlaylistSize(playlistId);
+		if (size == expected) {
+			logger.info("Playlist %s has %d tracks", playlistId, size);
+			return true;
+		} else {
+			logger.severe("Playlist %s has %d tracks but expected %d", playlistId, size, expected);
+			return false;
+		}
+	}
+
+	/**
+	 * Creates a playlist and add the given tracks to it
+	 * 
+	 * @param name
+	 * @param tracks
+	 * @param send   TODO
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public Playlist createPlaylistWithTracks(String name, List<com.mdelattre.music_network.model.Track> tracks,
+			boolean send) throws ParseException, SpotifyWebApiException, IOException {
+
 		Playlist playlist = createPlaylist(name, send);
 		logger.info("Created playlist %s", playlist.getName());
 		if (tracks.isEmpty()) {
@@ -360,56 +411,58 @@ public class SpotifyService {
 
 		List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
 		logger.info("Adding %d songs", uris.size());
-		addItemsToPlaylist(playlist.getId(), uris, true);
-		
+		addItemsToPlaylist(playlist.getId(), uris);
+
 		return playlist;
 	}
 
+	/**
+	 * Returns a playlist number of items
+	 * 
+	 * @param playlistId
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public int getPlaylistSize(String playlistId) throws ParseException, SpotifyWebApiException, IOException {
 		return spotifyApi.getPlaylist(playlistId).build().execute().getTracks().getTotal();
 	}
-	
-	
-	
 
-	public void removeItemsFromPlaylist(String playlistId, Collection<PlaylistTrack> tracks)
+	/**
+	 * Removes items from a playlist
+	 * 
+	 * @param playlistId
+	 * @param tracksIds
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public void removeItemsFromPlaylist(String playlistId, List<String> tracksIds)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<PlaylistTrack> tracksBuffer = new ArrayList<>(tracks);
-		while (tracksBuffer.size() > 0) {
-			List<PlaylistTrack> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
-			// List URIs
-			List<String> uris = batch.stream().map(item -> item.getTrack().getUri()).toList();
-			// Replace URIs with the dict form
-			uris = uris.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
-			// join and encapsulate
-			String string = String.format("[%s]", String.join(",", uris));
-			JsonElement json = JsonParser.parseString(string);
-			logger.info(json);
-			var request = spotifyApi.removeItemsFromPlaylist(playlistId, json.getAsJsonArray());
-			request.build().execute();
-			tracksBuffer.removeAll(batch);
-		}
+
+		logger.info("Removing %d items in %s", tracksIds.size(), playlistId);
+		int originalSize = getPlaylistSize(playlistId);
+		int offset = 0;
+		do {
+			List<String> ids = tracksIds.subList(offset, Math.min(tracksIds.size(), offset + batchSize));
+			JsonArray json = makeUrisJsonArrayForRemove(ids);
+			spotifyApi.removeItemsFromPlaylist(playlistId, json).build().execute();
+			offset += batchSize;
+		} while (offset < tracksIds.size());
+
+		// Verify operation
+		checkPlaylistSize(playlistId, originalSize + tracksIds.size());
 	}
 
-	public void removeItemsFromPlaylist(String playlistId, List<String> uris)
-			throws ParseException, SpotifyWebApiException, IOException {
-		List<String> tracksBuffer = new ArrayList<>(uris);
-		while (tracksBuffer.size() > 0) {
-			List<String> batch = tracksBuffer.subList(0, Math.min(tracksBuffer.size(), 99));
-			// Replace URIs with the dict form
-			uris = uris.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
-			uris = batch.stream().map(uri -> String.format("{\"uri\":\"%s\"}", uri)).toList();
-			// join and encapsulate
-			String string = String.format("[%s]", String.join(",", uris));
-			JsonElement json = JsonParser.parseString(string);
-			logger.info(json);
-			var request = spotifyApi.removeItemsFromPlaylist(playlistId, json.getAsJsonArray());
-			request.build().execute();
-			tracksBuffer.removeAll(batch);
-		}
-	}
-
-
+	/**
+	 * Get all artists followed by the user
+	 * 
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
 	public ArrayList<Artist> getFollowed() throws ParseException, SpotifyWebApiException, IOException {
 		logger.info("Getting followed artists...");
 		PagingCursorbased<Artist> paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50).build()
@@ -426,86 +479,89 @@ public class SpotifyService {
 		return artists;
 	}
 
-	public List<PlaylistSimplified> getUserPlaylists(String userId) {
-		try {
-			int offset = 0;
-			List<PlaylistSimplified> retList = new ArrayList<>();
-			Paging<PlaylistSimplified> paging = spotifyApi.getListOfUsersPlaylists(userId).build().execute();
+	/**
+	 * Get all playlists owned by the user
+	 * 
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public List<PlaylistSimplified> getCurrentUserPlaylists()
+			throws ParseException, SpotifyWebApiException, IOException {
+		int offset = 0;
+		List<PlaylistSimplified> retList = new ArrayList<>();
+		Paging<PlaylistSimplified> paging = spotifyApi.getListOfCurrentUsersPlaylists().build().execute();
+		retList.addAll(Arrays.asList(paging.getItems()));
+		while (paging.getNext() != null) {
+			offset += paging.getLimit();
+			paging = spotifyApi.getListOfCurrentUsersPlaylists().offset(offset).build().execute();
 			retList.addAll(Arrays.asList(paging.getItems()));
-			while (paging.getNext() != null) {
-				offset += paging.getLimit();
-				paging = spotifyApi.getListOfUsersPlaylists(userId).offset(offset).build().execute();
-				retList.addAll(Arrays.asList(paging.getItems()));
-			}
-			return retList;
-		} catch (ParseException | SpotifyWebApiException | IOException e) {
-			logger.exception(e);
-			return null;
 		}
+		return retList;
 	}
 
-	public List<PlaylistSimplified> getCurrentUserPlaylists() {
-		try {
-			int offset = 0;
-			List<PlaylistSimplified> retList = new ArrayList<>();
-			Paging<PlaylistSimplified> paging = spotifyApi.getListOfCurrentUsersPlaylists().build().execute();
+	/**
+	 * Unfollow a playlist (Spotify doesn't allow deleting a playlist)
+	 * 
+	 * @param id
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public void deletePlaylist(String id) throws ParseException, SpotifyWebApiException, IOException {
+		spotifyApi.unfollowPlaylist(id).build().execute();
+	}
+
+	/**
+	 * Get all liked tracks for the current user
+	 * 
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public List<SavedTrack> getLikedTracks() throws ParseException, SpotifyWebApiException, IOException {
+		int offset = 0;
+		List<SavedTrack> retList = new ArrayList<>();
+		Paging<SavedTrack> paging = spotifyApi.getUsersSavedTracks().build().execute();
+		retList.addAll(Arrays.asList(paging.getItems()));
+		while (paging.getNext() != null) {
+			offset += paging.getLimit();
+			paging = spotifyApi.getUsersSavedTracks().offset(offset).build().execute();
 			retList.addAll(Arrays.asList(paging.getItems()));
-			while (paging.getNext() != null) {
-				offset += paging.getLimit();
-				paging = spotifyApi.getListOfCurrentUsersPlaylists().offset(offset).build().execute();
-				retList.addAll(Arrays.asList(paging.getItems()));
-			}
-			return retList;
-		} catch (ParseException | SpotifyWebApiException | IOException e) {
-			logger.exception(e);
-			return null;
 		}
+		return retList;
 	}
 
-	public void deletePlaylist(String id) {
-		try {
-			spotifyApi.unfollowPlaylist(id).build().execute();
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
-		}
+	/**
+	 * Get related tracks to the given track
+	 * 
+	 * @param track
+	 * @return
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public List<Track> getRelatedTracks(com.mdelattre.music_network.model.Track track)
+			throws ParseException, SpotifyWebApiException, IOException {
+
+		Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build().execute();
+		return Arrays.asList(result.getTracks());
 	}
 
-	public List<SavedTrack> getLikedTracks() {
-		try {
-			int offset = 0;
-			List<SavedTrack> retList = new ArrayList<>();
-			Paging<SavedTrack> paging = spotifyApi.getUsersSavedTracks().build().execute();
-			retList.addAll(Arrays.asList(paging.getItems()));
-			while (paging.getNext() != null) {
-				offset += paging.getLimit();
-				paging = spotifyApi.getUsersSavedTracks().offset(offset).build().execute();
-				retList.addAll(Arrays.asList(paging.getItems()));
-			}
-			return retList;
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
-		}
-	}
-
-	public List<Track> getRelatedTracks(com.mdelattre.music_network.model.Track track) {
-
-		try {
-			Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build()
-					.execute();
-			return Arrays.asList(result.getTracks());
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
-		}
-	}
-
-	public void unlike(List<com.mdelattre.music_network.model.Track> tracks) {
-		try {
-			List<String> ids = tracks.stream().map(t -> t.getId()).toList();
-			spotifyApi.removeUsersSavedTracks(String.join(",", ids.toArray(new String[] {}))).build().execute();
-
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
-		}
+	/**
+	 * Unlike a track
+	 * 
+	 * @param tracks
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	public void unlike(List<com.mdelattre.music_network.model.Track> tracks)
+			throws ParseException, SpotifyWebApiException, IOException {
+		List<String> ids = tracks.stream().map(t -> t.getId()).toList();
+		spotifyApi.removeUsersSavedTracks(String.join(",", ids.toArray(new String[] {}))).build().execute();
 	}
 
 }
