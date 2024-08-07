@@ -103,9 +103,14 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)), true);
-					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
-							artistTableModel.getAt(convertRowIndexToModel(row)));
+					try {
+						Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)), true);
+						pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
+								artistTableModel.getAt(convertRowIndexToModel(row)));
+						
+					} catch (Exception e2) {
+						// TODO: handle exception
+					};
 				}
 			}
 		});

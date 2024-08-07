@@ -60,6 +60,35 @@ public class Controller {
 		return this;
 	}
 
+	/**
+	 * Create an empty Artist from its ID, or return it if existing.
+	 * 
+	 * @param spId
+	 * @return
+	 * @throws IOException
+	 * @throws SpotifyWebApiException
+	 * @throws ParseException
+	 * @throws SQLException
+	 */
+	public <T> Artist getOrMakeArtist(T spId) throws ParseException, SpotifyWebApiException, IOException, SQLException {
+		// Get or make from raw ID
+		if (spId instanceof String id) {
+			Artist artist = model.getArtist(id);
+			return (artist != null) ? artist : model.addArtist(Converters.toArtist(sp.getArtist(id)));
+		}
+		// Get or make from ArtistSimplified
+		else if (spId instanceof ArtistSimplified as) {
+			Artist artist = model.getArtist(as.getId());
+			return (artist != null) ? artist : model.addArtist(Converters.toArtist(as));
+		}
+		// Get or make from Artist
+		else if (spId instanceof se.michaelthelin.spotify.model_objects.specification.Artist as) {
+			Artist artist = model.getArtist(as.getId());
+			return (artist != null) ? artist : model.addArtist(Converters.toArtist(as));
+		} else
+			throw new MadeException("Unsuported input type");
+	}
+
 	public void markTracksCompleted(Collection<Track> tracks) {
 		long start = time();
 		logger.info("Marking tracks completed: %s", tracks);
@@ -110,7 +139,6 @@ public class Controller {
 				if (model.getArtist(spId) == null) {
 					inputArtist(spId);
 				}
-				break;
 			}
 
 			for (Artist artist : model.getArtists()) {
@@ -128,8 +156,14 @@ public class Controller {
 	}
 
 	public void inputArtist(String text) {
-		Artist artist = createArtist(Sanitizers.cleanUserInput(text));
-		loadArtist(artist);
+		Artist artist;
+		try {
+			artist = getOrMakeArtist(Sanitizers.cleanUserInput(text));
+			loadArtist(artist);
+		} catch (ParseException | SpotifyWebApiException | IOException | SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	public void inputPlaylist(String text) {
@@ -139,49 +173,6 @@ public class Controller {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-	}
-
-	/**
-	 * Create an empty Artist, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Artist createArtist(String spId) {
-		try {
-			return createArtist(sp.getArtist(spId));
-		} catch (Exception e) {
-			logger.exception(e);
-			return null;
-		}
-	}
-
-	/**
-	 * Create an empty Artist, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Artist createArtist(ArtistSimplified artistSimplified) {
-		logger.fine("createArtist: %s", artistSimplified);
-		try {
-			Artist artist = model.getArtist(artistSimplified.getId());
-			return (artist != null) ? artist : model.addArtist(toArtist(artistSimplified));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	public Artist createArtist(se.michaelthelin.spotify.model_objects.specification.Artist spArtist) {
-		logger.fine("createArtist: %s", spArtist);
-		try {
-			Artist artist = model.getArtist(spArtist.getId());
-			return (artist != null) ? artist : model.addArtist(Converters.toArtist(spArtist));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
 	}
 
 	/**
@@ -273,7 +264,7 @@ public class Controller {
 			Track track = createTrack(trackSimplified);
 			List<ArtistSimplified> artists = new ArrayList<>();
 			for (ArtistSimplified artist : trackSimplified.getArtists()) {
-				model.linkArtistTrack(createArtist(artist), track);
+				model.linkArtistTrack(getOrMakeArtist(artist), track);
 				artists.add(artist);
 			}
 
@@ -337,7 +328,7 @@ public class Controller {
 		try {
 			Track track = createTrack(spTrack);
 			for (ArtistSimplified artist : spTrack.getArtists()) {
-				model.linkArtistTrack(createArtist(artist), track);
+				model.linkArtistTrack(getOrMakeArtist(artist), track);
 			}
 			Album album = createAlbum(spTrack.getAlbum());
 			track.setAlbum(album);
@@ -369,7 +360,7 @@ public class Controller {
 		try {
 			Album album = createAlbum(albumSimplified);
 			for (ArtistSimplified artist : albumSimplified.getArtists()) {
-				model.linkArtistAlbum(createArtist(artist), album);
+				model.linkArtistAlbum(getOrMakeArtist(artist), album);
 			}
 			List<TrackSimplified> albumTracks = sp.getAlbumTracks(albumSimplified.getId());
 			for (TrackSimplified spTrack : albumTracks) {
@@ -379,8 +370,8 @@ public class Controller {
 					model.patchTrack(track);
 					// Make sure to credit uncredited artists
 					for (ArtistSimplified spArtist : spTrack.getArtists()) {
-						model.linkArtistAlbum(createArtist(spArtist), album);
-						model.linkArtistTrack(createArtist(spArtist), track);
+						model.linkArtistAlbum(getOrMakeArtist(spArtist), album);
+						model.linkArtistTrack(getOrMakeArtist(spArtist), track);
 					}
 				}
 			}
@@ -401,7 +392,7 @@ public class Controller {
 	 * 
 	 * @param spArtist
 	 */
-	public void loadArtist(Artist artist, boolean force) {
+	public void loadArtist(Artist artist, boolean force) throws Exception {
 		logger.fine("loadArtist: %s", artist);
 		try {
 			logger.info("Loading %s", artist.getName());
@@ -426,8 +417,15 @@ public class Controller {
 			artist.setCompletion(CompletionUtils.getCompletion(tracks));
 			artist.setTrackCount(tracks.size());
 
-			List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId()).stream().map(a -> createArtist(a))
-					.toList();
+			List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId()).stream().map(a -> {
+				try {
+					return getOrMakeArtist(a);
+				} catch (ParseException | SpotifyWebApiException | IOException | SQLException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+					return null;
+				}
+			}).toList();
 
 			for (Artist relatedArtist : relatedArtists) {
 				model.linkArtistArtist(artist, relatedArtist);
@@ -442,7 +440,12 @@ public class Controller {
 	}
 
 	public void loadArtist(Artist artist) {
-		loadArtist(artist, false);
+		try {
+			loadArtist(artist, false);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	/**

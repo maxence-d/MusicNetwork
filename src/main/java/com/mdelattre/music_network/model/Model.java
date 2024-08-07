@@ -83,12 +83,8 @@ public class Model {
 	}
 
 	// Artist --------------------
-	public Artist getArtist(String id) {
-		try {
-			return getDao(Artist.class).queryForId(id);
-		} catch (Exception e) {
-			throw new MadeException(e.getMessage());
-		}
+	public Artist getArtist(String id) throws SQLException {
+		return getDao(Artist.class).queryForId(id);
 	}
 
 	public List<Artist> getArtists() {
@@ -108,6 +104,11 @@ public class Model {
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
 		}
+	}
+	
+	public void removeArtist(String artist) throws SQLException
+	{
+		getDao(Artist.class).delete(getArtist(artist));
 	}
 
 	public Artist patchArtist(Artist artist) {
