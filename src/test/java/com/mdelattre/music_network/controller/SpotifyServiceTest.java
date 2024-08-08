@@ -46,9 +46,6 @@ public class SpotifyServiceTest {
 	// playlists
 	private final String release = "37i9dQZEVXbxH8qRCpLJMM";
 
-	// useful to test many albums
-	private final String bucket = "0fDF0jjmdouCIeWhNnblwV";
-
 	@BeforeAll
 	public static void onlyOnce() {
 		sp = assertDoesNotThrow(() -> new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET,

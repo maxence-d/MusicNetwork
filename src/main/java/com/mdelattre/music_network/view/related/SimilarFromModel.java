@@ -59,7 +59,6 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 		return artists.get(row);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.ARTIST_SELECTED) {

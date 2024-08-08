@@ -23,28 +23,26 @@ public class PcsTest {
 
 	@Test
 	public void test_CanAddAndCallListener() {
-		Pcs pcs = new Pcs();
 		Listener listener = new Listener();
-		pcs.addPropertyChangeListener(listener);
+		Pcs.pcs().addPropertyChangeListener(listener);
 		
-		pcs.pcs().firePropertyChange("test_event", null, true);
+		Pcs.pcs().firePropertyChange("test_event", null, true);
 		
 		assertEquals(listener.calls, 1);
 	}
 	
 	@Test
 	public void test_CanRemoverListener() {
-		Pcs pcs = new Pcs();
 		Listener listener = new Listener();
-		pcs.addPropertyChangeListener(listener);
+		Pcs.pcs().addPropertyChangeListener(listener);
 		
-		pcs.pcs().firePropertyChange("test_event", null, true);
+		Pcs.pcs().firePropertyChange("test_event", null, true);
 		
 		assertEquals(listener.calls, 1);
 
-		pcs.removePropertyChangeListener(listener);
+		Pcs.pcs().removePropertyChangeListener(listener);
 		
-		pcs.pcs().firePropertyChange("test_event", null, true);
+		Pcs.pcs().firePropertyChange("test_event", null, true);
 		assertEquals(listener.calls, 1);
 	}
 

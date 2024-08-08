@@ -170,6 +170,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 
 		JMenuItem extractPlaylists = new JMenuItem("Extract playlists");
 		extractPlaylists.addActionListener(new ActionListener() {
+			@SuppressWarnings("deprecation")
 			@Override
 			public void actionPerformed(ActionEvent e) {
 

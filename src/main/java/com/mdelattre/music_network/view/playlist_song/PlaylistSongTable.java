@@ -78,7 +78,7 @@ public class PlaylistSongTable extends JTable {
 		addMouseListener(new MouseAdapter() {
 			public void mousePressed(MouseEvent mouseEvent) {
 				int row = rowAtPoint(mouseEvent.getPoint());
-				int col = columnAtPoint(mouseEvent.getPoint());
+				// int col = columnAtPoint(mouseEvent.getPoint());
 				if (mouseEvent.getClickCount() == 2 && row != -1) {
 					Main.controller().playTrack(playlistSongTableModel.getAt(convertRowIndexToModel(row)));
 				}

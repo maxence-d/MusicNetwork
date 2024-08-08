@@ -1,10 +1,5 @@
 package com.mdelattre.music_network.controller;
 
-import static com.mdelattre.music_network.Main.time;
-import static com.mdelattre.music_network.controller.Converters.toAlbum;
-import static com.mdelattre.music_network.controller.Converters.toArtist;
-import static com.mdelattre.music_network.controller.Converters.toPlaylist;
-import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
@@ -63,7 +58,7 @@ public class Controller {
 	}
 
 	public void markTracksCompleted(Collection<Track> tracks) {
-		long start = time();
+		// long start = time();
 		logger.info("Marking tracks completed: %s", tracks);
 
 		Set<Artist> artists = new HashSet<>();
@@ -190,7 +185,7 @@ public class Controller {
 
 			logger.info("Loading %d tracks...", ids.size());
 			// Get new tracks from SP
-			long start = System.currentTimeMillis();
+			// long start = System.currentTimeMillis();
 			logger.info("Get from Spotify", ids.size());
 			List<se.michaelthelin.spotify.model_objects.specification.Track> spTracks = sp.getTracks(ids);
 
@@ -697,7 +692,7 @@ public class Controller {
 		}
 	}
 
-	private void emptyPlaylist(Playlist playlist) {
+	public void emptyPlaylist(Playlist playlist) {
 		Dao<PlaylistTrack, String> dao = model.getDao(PlaylistTrack.class);
 		try {
 			dao.delete(dao.queryForEq("playlist_id", playlist.getId()));
