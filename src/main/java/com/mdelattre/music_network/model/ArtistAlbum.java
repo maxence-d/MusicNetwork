@@ -14,10 +14,10 @@ public class ArtistAlbum {
 	@DatabaseField(generatedId = true)
 	int id;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true, uniqueCombo = true)
 	Artist artist;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true, uniqueCombo = true)
 	Album album;
 
 	ArtistAlbum() {

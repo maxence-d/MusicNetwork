@@ -67,7 +67,7 @@ public class SimilarToModel extends AbstractTableModel implements PropertyChange
 				this.artists.clear();
 				fireTableDataChanged();
 			} else {
-				this.artists = Main.model().getSimilarTo(artist);
+				this.artists = Main.model().getSimilarOut(artist);
 				fireTableDataChanged();
 			}
 		}

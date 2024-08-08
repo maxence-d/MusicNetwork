@@ -7,10 +7,10 @@ public class ArtistArtist {
 	@DatabaseField(generatedId = true)
 	int id;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true, uniqueCombo = true)
 	Artist from;
 
-	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true)
+	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true, uniqueCombo = true)
 	Artist to;
 
 	ArtistArtist() {

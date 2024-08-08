@@ -80,7 +80,12 @@ public class Controller {
 
 		artists.forEach(artist -> {
 			artist.setCompletion(CompletionUtils.getCompletion(model.getTracksForArtist(artist)));
-			model.patchArtist(artist);
+			try {
+				model.patchArtist(artist);
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		});
 		// logger.info(time() - start);
 
@@ -718,7 +723,12 @@ public class Controller {
 
 	public void setPlaylistExtracted(Artist artist, boolean b) {
 		artist.setPlaylistExtracted(b);
-		model.patchArtist(artist);
+		try {
+			model.patchArtist(artist);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	/**

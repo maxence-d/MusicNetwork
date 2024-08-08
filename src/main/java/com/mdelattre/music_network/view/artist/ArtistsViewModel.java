@@ -5,6 +5,7 @@ import static com.mdelattre.music_network.Main.model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -89,8 +90,13 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 			});
 		} else if (evt.getPropertyName() == Event.BackendReady) {
 			artists.clear();
-			artists.addAll(model().getArtists());
-			fireTableDataChanged();
+			try {
+				artists.addAll(model().getArtists());
+				fireTableDataChanged();
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 	}
 

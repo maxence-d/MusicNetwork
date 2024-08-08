@@ -11,7 +11,7 @@ public abstract class SpotifyItem {
 	private String Name;
 	@DatabaseField()
 	private boolean Shallow;
-	@DatabaseField(canBeNull = false)
+	@DatabaseField //(canBeNull = false)
 	String Uri;
 
 	public SpotifyItem() {

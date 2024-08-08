@@ -67,7 +67,7 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 				this.artists.clear();
 				fireTableDataChanged();
 			} else {
-				this.artists = Main.model().getSimilarFrom(artist);
+				this.artists = Main.model().getSimilarIn(artist);
 				fireTableDataChanged();
 			}
 		}
