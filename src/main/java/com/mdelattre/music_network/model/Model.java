@@ -105,10 +105,25 @@ public class Model {
 			throw new MadeException(e.getMessage());
 		}
 	}
-	
+
 	public void removeArtist(String artist) throws SQLException
 	{
 		getDao(Artist.class).delete(getArtist(artist));
+	}
+
+	public void removeAlbum(String album) throws SQLException
+	{
+		getDao(Album.class).delete(getAlbum(album));
+	}
+
+	public void removeTrack(String track) throws SQLException
+	{
+		getDao(Track.class).delete(getTrack(track));
+	}
+
+	public void removePlaylist(String playlist) throws SQLException
+	{
+		getDao(Playlist.class).delete(getPlaylist(playlist));
 	}
 
 	public Artist patchArtist(Artist artist) {

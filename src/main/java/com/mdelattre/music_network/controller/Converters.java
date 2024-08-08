@@ -38,6 +38,10 @@ public class Converters {
 		return new Playlist(spPlaylist.getId(), spPlaylist.getName(), spPlaylist.getUri());
 	}
 
+	public static Playlist toPlaylist(se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified spPlaylist) {
+		return new Playlist(spPlaylist.getId(), spPlaylist.getName(), spPlaylist.getUri());
+	}
+
 	private Converters() {
 		
 	}

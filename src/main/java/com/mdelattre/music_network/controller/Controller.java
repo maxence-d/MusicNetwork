@@ -50,6 +50,7 @@ public class Controller {
 	static MadeLogger logger = MadeUtils.getLogger();
 	private SpotifyService sp;
 	private Model model;
+	private ControllerUtils utils;
 
 	public Controller(Model model) {
 		this.model = model;
@@ -57,36 +58,8 @@ public class Controller {
 
 	public Controller setSp(SpotifyService sp) {
 		this.sp = sp;
+		this.utils = new ControllerUtils(sp, model);
 		return this;
-	}
-
-	/**
-	 * Create an empty Artist from its ID, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 * @throws IOException
-	 * @throws SpotifyWebApiException
-	 * @throws ParseException
-	 * @throws SQLException
-	 */
-	public <T> Artist getOrMakeArtist(T spId) throws ParseException, SpotifyWebApiException, IOException, SQLException {
-		// Get or make from raw ID
-		if (spId instanceof String id) {
-			Artist artist = model.getArtist(id);
-			return (artist != null) ? artist : model.addArtist(Converters.toArtist(sp.getArtist(id)));
-		}
-		// Get or make from ArtistSimplified
-		else if (spId instanceof ArtistSimplified as) {
-			Artist artist = model.getArtist(as.getId());
-			return (artist != null) ? artist : model.addArtist(Converters.toArtist(as));
-		}
-		// Get or make from Artist
-		else if (spId instanceof se.michaelthelin.spotify.model_objects.specification.Artist as) {
-			Artist artist = model.getArtist(as.getId());
-			return (artist != null) ? artist : model.addArtist(Converters.toArtist(as));
-		} else
-			throw new MadeException("Unsuported input type");
 	}
 
 	public void markTracksCompleted(Collection<Track> tracks) {
@@ -158,7 +131,7 @@ public class Controller {
 	public void inputArtist(String text) {
 		Artist artist;
 		try {
-			artist = getOrMakeArtist(Sanitizers.cleanUserInput(text));
+			artist = utils.getOrMakeArtist(Sanitizers.cleanUserInput(text));
 			loadArtist(artist);
 		} catch (ParseException | SpotifyWebApiException | IOException | SQLException e) {
 			// TODO Auto-generated catch block
@@ -176,83 +149,6 @@ public class Controller {
 	}
 
 	/**
-	 * Create an empty Album, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Album createAlbum(String spId) {
-		try {
-			return createAlbum(sp.getAlbum(spId));
-		} catch (Exception e) {
-			logger.exception(e);
-			return null;
-		}
-	}
-
-	/**
-	 * Create an empty Album, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Album createAlbum(AlbumSimplified albumSimplified) {
-		logger.fine("createAlbum: %s", albumSimplified);
-		try {
-			Album album = model.getAlbum(albumSimplified.getId());
-			return (album != null) ? album : model.addAlbum(toAlbum(albumSimplified));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	public Album createAlbum(se.michaelthelin.spotify.model_objects.specification.Album spAlbum) {
-		logger.fine("createAlbum: %s", spAlbum);
-		try {
-			Album album = model.getAlbum(spAlbum.getId());
-			return (album != null) ? album : model.addAlbum(Converters.toAlbum(spAlbum));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	/**
-	 * Create a Track from a TrackSimplified, or return if existing.
-	 * 
-	 * @param trackSimplified
-	 * @return
-	 */
-	public Track createTrack(TrackSimplified trackSimplified) {
-		logger.fine("createTrack: %s", trackSimplified.getId());
-		try {
-			Track track = model.getTrack(trackSimplified.getId());
-			return (track != null) ? track : model.addTrack(toTrack(trackSimplified));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	/**
-	 * Create a Track from a Track, or return if existing.
-	 * 
-	 * @param spTrack
-	 * @return
-	 */
-	public Track createTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
-		logger.fine("createTrack: %s", spTrack.getId());
-		try {
-			Track track = model.getTrack(spTrack.getId());
-			return (track != null) ? track : model.addTrack(toTrack(spTrack));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	/**
 	 * Add a SpTrack to the model, and link it to its artists
 	 * 
 	 * @param trackSimplified
@@ -261,10 +157,10 @@ public class Controller {
 	public Track loadTrack(TrackSimplified trackSimplified) {
 		logger.fine("loadTrack: %s", trackSimplified);
 		try {
-			Track track = createTrack(trackSimplified);
+			Track track = utils.getOrMakeTrack(trackSimplified);
 			List<ArtistSimplified> artists = new ArrayList<>();
 			for (ArtistSimplified artist : trackSimplified.getArtists()) {
-				model.linkArtistTrack(getOrMakeArtist(artist), track);
+				model.linkArtistTrack(utils.getOrMakeArtist(artist), track);
 				artists.add(artist);
 			}
 
@@ -326,11 +222,11 @@ public class Controller {
 	public Track loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack, boolean markCompleted) {
 		logger.fine("loadTrack: %s", spTrack);
 		try {
-			Track track = createTrack(spTrack);
+			Track track = utils.getOrMakeTrack(spTrack);
 			for (ArtistSimplified artist : spTrack.getArtists()) {
-				model.linkArtistTrack(getOrMakeArtist(artist), track);
+				model.linkArtistTrack(utils.getOrMakeArtist(artist), track);
 			}
-			Album album = createAlbum(spTrack.getAlbum());
+			Album album = utils.getOrMakeAlbum(spTrack.getAlbum());
 			track.setAlbum(album);
 			track.setShallow(false);
 			if (markCompleted == true)
@@ -358,9 +254,9 @@ public class Controller {
 	public Album loadAlbum(AlbumSimplified albumSimplified) {
 		logger.fine("loadAlbum: %s", albumSimplified);
 		try {
-			Album album = createAlbum(albumSimplified);
+			Album album = utils.getOrMakeAlbum(albumSimplified);
 			for (ArtistSimplified artist : albumSimplified.getArtists()) {
-				model.linkArtistAlbum(getOrMakeArtist(artist), album);
+				model.linkArtistAlbum(utils.getOrMakeArtist(artist), album);
 			}
 			List<TrackSimplified> albumTracks = sp.getAlbumTracks(albumSimplified.getId());
 			for (TrackSimplified spTrack : albumTracks) {
@@ -370,8 +266,8 @@ public class Controller {
 					model.patchTrack(track);
 					// Make sure to credit uncredited artists
 					for (ArtistSimplified spArtist : spTrack.getArtists()) {
-						model.linkArtistAlbum(getOrMakeArtist(spArtist), album);
-						model.linkArtistTrack(getOrMakeArtist(spArtist), track);
+						model.linkArtistAlbum(utils.getOrMakeArtist(spArtist), album);
+						model.linkArtistTrack(utils.getOrMakeArtist(spArtist), track);
 					}
 				}
 			}
@@ -400,8 +296,15 @@ public class Controller {
 
 			if (force == false)
 				albumSimplifieds = albumSimplifieds.stream().filter(spAlbum -> {
-					Album album = createAlbum(spAlbum);
-					return album.isShallow();
+					Album album;
+					try {
+						album = utils.getOrMakeAlbum(spAlbum);
+						return album.isShallow();
+					} catch (ParseException | SpotifyWebApiException | IOException | SQLException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+						return false;
+					}
 				}).toList();
 
 			for (AlbumSimplified albumSimplified : albumSimplifieds) {
@@ -419,7 +322,7 @@ public class Controller {
 
 			List<Artist> relatedArtists = sp.getRelatedArtists(artist.getId()).stream().map(a -> {
 				try {
-					return getOrMakeArtist(a);
+					return utils.getOrMakeArtist(a);
 				} catch (ParseException | SpotifyWebApiException | IOException | SQLException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -449,38 +352,6 @@ public class Controller {
 	}
 
 	/**
-	 * Create an empty Playlist, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Playlist createPlaylist(String spId) {
-		try {
-			return createPlaylist(sp.getPlaylist(spId));
-		} catch (Exception e) {
-			logger.exception(e);
-			return null;
-		}
-	}
-
-	/**
-	 * Create an empty Playlist, or return it if existing.
-	 * 
-	 * @param spId
-	 * @return
-	 */
-	public Playlist createPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist playlistSimplified) {
-		logger.fine("createPlaylist: %s", playlistSimplified);
-		try {
-			Playlist playlist = model.getPlaylist(playlistSimplified.getId());
-			return (playlist != null) ? playlist : model.addPlaylist(toPlaylist(playlistSimplified));
-		} catch (Exception e) {
-			logger.exception(e);
-		}
-		return null;
-	}
-
-	/**
 	 * Add a Playlist to the model, and link it to its artists. Iterates each track
 	 * and call loadTrack on each track.
 	 * 
@@ -489,7 +360,7 @@ public class Controller {
 	public void loadPlaylist(se.michaelthelin.spotify.model_objects.specification.Playlist spPlaylist) {
 		logger.info("loadPlaylist: %s", spPlaylist.getName());
 		try {
-			Playlist playlist = createPlaylist(spPlaylist);
+			Playlist playlist = utils.getOrMakePlaylist(spPlaylist);
 			List<se.michaelthelin.spotify.model_objects.specification.Track> tracks = sp
 					.getPlaylistTracks(playlist.getId()).stream()
 					.map(track -> (se.michaelthelin.spotify.model_objects.specification.Track) track.getTrack())
@@ -501,7 +372,7 @@ public class Controller {
 			// Add all
 			for (var track : tracks) {
 				loadTrack(track, false);
-				model.linkPlaylistTrack(createPlaylist(spPlaylist), createTrack(track));
+				model.linkPlaylistTrack(utils.getOrMakePlaylist(spPlaylist), utils.getOrMakeTrack(track));
 			}
 			// Update playlist
 			playlist.setOwner(spPlaylist.getOwner().getDisplayName());
