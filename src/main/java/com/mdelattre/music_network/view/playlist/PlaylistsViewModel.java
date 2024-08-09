@@ -5,6 +5,7 @@ import static com.mdelattre.music_network.Main.model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -100,7 +101,12 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 			fireTableDataChanged();
 		} else if (evt.getPropertyName() == Event.BackendReady) {
 			clear();
-			playlists.addAll(model().getPlaylists());
+			try {
+				playlists.addAll(model().getPlaylists());
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 			fireTableDataChanged();
 		} else if (evt.getPropertyName() == GuiEvents.PLAYLIST_CHANGED) {
 			Playlist playlist = (Playlist) evt.getNewValue();

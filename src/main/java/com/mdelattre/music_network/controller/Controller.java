@@ -1,10 +1,15 @@
 package com.mdelattre.music_network.controller;
 
+import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
@@ -112,6 +117,127 @@ public class Controller {
 			model.linkArtistArtist(artist, utils.getOrMakeArtist(related));
 		}
 		logger.info("Loading %s done.", spId);
+	}
+
+	public void refreshFollowed() throws SQLException, Exception {
+			Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
+
+			for (String spId : followed) {
+				if (model.getArtist(spId) == null) {
+					loadArtist(spId, false);
+					break;
+				}
+			}
+
+			for (Artist artist : model.getArtists()) {
+				if (followed.contains(artist.getId()) && !artist.isFollowed()) {
+					artist.setFollowed(true);
+					model.patchArtist(artist);
+				} else if (!followed.contains(artist.getId()) && artist.isFollowed()) {
+					artist.setFollowed(false);
+					model.patchArtist(artist);
+				}
+			}
+	}
+
+	public void setPlaylistExtracted(Artist artist, boolean b) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void sortPlaylist(Playlist at) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void refreshLikedTracks() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void playTrack(Track at) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void moveToPreviouslyLiked(List<Track> tracks) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void merge(List<Playlist> playlists, boolean b) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void markTracksCompleted(List<Track> tracksForPlaylist) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void loadPlaylist(String playlist) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void loadPlaylist(Playlist at) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void loadArtist(Artist at) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void loadArtist(Artist at, boolean force) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void inputPlaylist(String line) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void inputArtist(String text) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void getRadio(List<Track> tracks) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void extractTracks(Playlist playlist, List<Track> tracks) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void explode(Playlist at, boolean b) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public Object deletePlaylist(String id, boolean b) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	public void createPlaylistForPlaylist(Playlist at, boolean b) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void createPlaylistForArtist(Artist at, boolean b) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void cleanPlaylists() {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

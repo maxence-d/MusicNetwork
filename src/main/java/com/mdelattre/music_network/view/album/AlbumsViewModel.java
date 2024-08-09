@@ -5,6 +5,7 @@ import static com.mdelattre.music_network.Main.model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,30 +74,41 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
-			if (evt.getNewValue() == null) {
-				artist = null;
-				albums.clear();
-			} else {
-				artist = (Artist) evt.getNewValue();
-				albums.clear();
-				model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum()));
+		try {
+			if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
+				if (evt.getNewValue() == null) {
+					artist = null;
+					albums.clear();
+				} else {
+					artist = (Artist) evt.getNewValue();
+					albums.clear();
+					model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa));
+					fireTableDataChanged();
+				}
+			} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
+				clear();
+				List<Artist> artists = (List<Artist>) evt.getNewValue();
+				artists.forEach(artist -> {
+					try {
+						model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa));
+					} catch (SQLException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+				});
 				fireTableDataChanged();
+			} else if (evt.getPropertyName() == Event.AlbumsPatched) {
+				List<Album> albums = (List<Album>) evt.getNewValue();
+				albums.forEach(album -> {
+					int index = this.albums.indexOf(album);
+					if (index != -1)
+						fireTableRowsUpdated(index, index);
+				});
 			}
-		} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
-			clear();
-			List<Artist> artists = (List<Artist>) evt.getNewValue();
-			artists.forEach(artist -> model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa.getAlbum())));
-			fireTableDataChanged();
-		} else if (evt.getPropertyName() == Event.AlbumsPatched) {
-			List<Album> albums = (List<Album>) evt.getNewValue();
-			albums.forEach(album -> {
-				int index = this.albums.indexOf(album);
-				if (index != -1)
-					fireTableRowsUpdated(index, index);
-			});
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-
 	}
 
 	public void clear() {

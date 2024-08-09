@@ -5,6 +5,7 @@ import static com.mdelattre.music_network.Main.model;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,20 +57,27 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 		if (rowIndex >= tracks.size())
 			return null;
 		Track track = tracks.get(rowIndex);
-		switch (columnIndex) {
-		case 0:
-			return track.getId();
-		case 1:
-			return track.getName();
-		case 2:
-			return track.getTag();
-		case 3:
-			return track.getAlbum().getName();
-		case 4:
-			List<String> artists;
-			artists = model().getArtistsForTrack(track).stream().map(at -> at.getArtist().getName()).toList();
-			var label = String.join(", ", artists);
-			return label;
+		try {
+			switch (columnIndex) {
+			case 0:
+				return track.getId();
+			case 1:
+				return track.getName();
+			case 2:
+				return track.getTag();
+			case 3:
+				return track.getAlbum().getName();
+			case 4:
+				List<String> artists;
+
+				artists = model().getArtistsForTrack(track).stream().map(at -> at.getName()).toList();
+
+				var label = String.join(", ", artists);
+				return label;
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
 		return null;
 	}
@@ -101,7 +109,14 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
 				clear();
 				List<Artist> artists = (List<Artist>) evt.getNewValue();
-				artists.forEach(artist -> tracks.addAll(model().getTracksForArtist(artist)));
+				artists.forEach(artist -> {
+					try {
+						tracks.addAll(model().getTracksForArtist(artist));
+					} catch (SQLException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+				});
 				fireTableDataChanged();
 			}
 		} catch (Exception e) {

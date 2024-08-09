@@ -8,6 +8,7 @@ import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -172,7 +173,12 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
 					Playlist playlist = playlistTableModel.getAt(convertRowIndexToModel(row));
-					controller().markTracksCompleted(model().getTracksForPlaylist(playlist));
+					try {
+						controller().markTracksCompleted(model().getTracksForPlaylist(playlist));
+					} catch (SQLException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
 		});

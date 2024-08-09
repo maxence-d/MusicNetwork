@@ -3,6 +3,7 @@ package com.mdelattre.music_network.view.related;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,7 +68,12 @@ public class SimilarFromModel extends AbstractTableModel implements PropertyChan
 				this.artists.clear();
 				fireTableDataChanged();
 			} else {
-				this.artists = Main.model().getSimilarIn(artist);
+				try {
+					this.artists = Main.model().getSimilarIn(artist);
+				} catch (SQLException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 				fireTableDataChanged();
 			}
 		}
