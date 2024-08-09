@@ -93,9 +93,9 @@ public class Controller {
 		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
 			Album album = loadAlbum(albumSimplified);
-			model.linkArtistAlbum(artist, album);
 			for (Track track : album.getTracks()) {
-				model.linkArtistTrack(artist, track);
+				for(var trackArtist : model.getArtistsForTrack(track))
+					model.linkArtistAlbum(trackArtist, album);
 			}
 		}
 		
