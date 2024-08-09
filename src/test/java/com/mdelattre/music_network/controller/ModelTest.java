@@ -87,8 +87,8 @@ public class ModelTest implements PropertyChangeListener {
 		assertEquals(evt.getNewValue(), Arrays.asList(m2));
 		assertEquals("test", model.getArtist(a2.getId()).getName());
 		
-		// Cannot add existing
-		assertThrows(SQLException.class, ()->{model.addArtist(a2);});
+		// Can add existing
+		assertEquals(a2, model.addArtist(a2));
 
 	}
 
@@ -138,8 +138,8 @@ public class ModelTest implements PropertyChangeListener {
 		assertEquals(evt.getNewValue(), Arrays.asList(m2));
 		assertEquals("test", model.getAlbum(a2.getId()).getName());
 		
-		// Cannot add existing
-		assertThrows(SQLException.class, ()->{model.addAlbum(a2);});
+		// Can add existing
+		assertEquals(a2, model.addAlbum(a2));
 
 	}
 
@@ -188,9 +188,9 @@ public class ModelTest implements PropertyChangeListener {
 		assertEquals(evt.getPropertyName(), Event.TracksPatched);
 		assertEquals(evt.getNewValue(), Arrays.asList(m2));
 		assertEquals("test", model.getTrack(a2.getId()).getName());
-		
-		// Cannot add existing
-		assertThrows(SQLException.class, ()->{model.addTrack(a2);});
+
+		// Can add existing
+		assertEquals(a2, model.addTrack(a2));
 
 
 	}
@@ -240,9 +240,9 @@ public class ModelTest implements PropertyChangeListener {
 		assertEquals(evt.getPropertyName(), Event.PlaylistsPatched);
 		assertEquals(evt.getNewValue(), Arrays.asList(m2));
 		assertEquals("test", model.getPlaylist(a2.getId()).getName());
-		
-		// Cannot add existing
-		assertThrows(SQLException.class, ()->{model.addPlaylist(a2);});
+
+		// Can add existing
+		assertEquals(a2, model.addPlaylist(a2));
 
 	}
 
@@ -286,9 +286,9 @@ public class ModelTest implements PropertyChangeListener {
 		assertThrows(ModelException.class, ()->{model.linkArtistTrack(a1,t2);});
 		assertThrows(ModelException.class, ()->{model.linkArtistTrack(a2,t1);});
 		
-		// Cannot duplicate existing link
-		model.linkArtistTrack(a1, t1);
-		assertThrows(SQLException.class, ()->{model.linkArtistTrack(a1, t1);});
+		// Can duplicate existing link
+		var link = model.linkArtistTrack(a1, t1);
+		assertEquals(link, model.linkArtistTrack(a1, t1));
 		
 	}
 
@@ -333,9 +333,9 @@ public class ModelTest implements PropertyChangeListener {
 		assertThrows(ModelException.class, ()->{model.linkArtistAlbum(a1,t2);});
 		assertThrows(ModelException.class, ()->{model.linkArtistAlbum(a2,t1);});
 		
-		// Cannot duplicate existing link
-		model.linkArtistAlbum(a1, t1);
-		assertThrows(SQLException.class, ()->{model.linkArtistAlbum(a1, t1);});
+		// Can duplicate existing link
+		var link = model.linkArtistAlbum(a1, t1);
+		assertEquals(link, model.linkArtistAlbum(a1, t1));
 		
 	}
 
@@ -377,9 +377,9 @@ public class ModelTest implements PropertyChangeListener {
 		assertThrows(ModelException.class, ()->{model.linkPlaylistTrack(a1,t2);});
 		assertThrows(ModelException.class, ()->{model.linkPlaylistTrack(a2,t1);});
 		
-		// Cannot duplicate existing link
-		model.linkPlaylistTrack(a1, t1);
-		assertThrows(SQLException.class, ()->{model.linkPlaylistTrack(a1, t1);});
+		// Can duplicate existing link
+		var link = model.linkPlaylistTrack(a1, t1);
+		assertEquals(link, model.linkPlaylistTrack(a1, t1));
 		
 	}
 	
@@ -430,12 +430,12 @@ public class ModelTest implements PropertyChangeListener {
 		assertThrows(ModelException.class, ()->{model.linkArtistArtist(a1, a2);});
 		assertThrows(ModelException.class, ()->{model.linkArtistArtist(a2, a1);});
 
-		// Cannot duplicate link
+		// Can duplicate existing link
 		model.clear();
 		model.addArtist(a1);
 		model.addArtist(a2);
-		model.linkArtistArtist(a1, a2);
-		assertThrows(SQLException.class, ()->{model.linkArtistArtist(a1, a2);});
+		var link = model.linkArtistArtist(a1, a2);
+		assertEquals(link, model.linkArtistArtist(a1, a2));
 
 		// Can get empty results
 		model.clear();

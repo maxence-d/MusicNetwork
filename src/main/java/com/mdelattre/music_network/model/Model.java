@@ -90,10 +90,12 @@ public class Model {
 	}
 
 	public Artist addArtist(Artist artist) throws SQLException {
-		getDao(Artist.class).create(artist);
-		artist = getArtist(artist.getId());
-		pcs.firePropertyChange(Event.ArtistsAdded, null, List.of(artist));
-		return artist;
+		if (!getDao(Artist.class).idExists(artist.getId())) {
+			getDao(Artist.class).create(artist);
+			artist = getArtist(artist.getId());
+			pcs.firePropertyChange(Event.ArtistsAdded, null, List.of(artist));
+		}
+		return getDao(Artist.class).queryForId(artist.getId());
 	}
 
 	public void removeArtist(String artist) throws SQLException {
@@ -124,25 +126,23 @@ public class Model {
 
 	// Album --------------------
 	public Album getAlbum(String id) throws SQLException {
-
 		return getDao(Album.class).queryForId(id);
 	}
 
 	public List<Album> getAlbums() throws SQLException {
-
 		return getDao(Album.class).queryForAll();
 	}
 
-	public Album addAlbum(Album Album) throws SQLException {
-
-		getDao(Album.class).create(Album);
-		Album = getAlbum(Album.getId());
-		pcs.firePropertyChange(Event.AlbumsAdded, null, List.of(Album));
-		return Album;
+	public Album addAlbum(Album album) throws SQLException {
+		if (!getDao(Album.class).idExists(album.getId())) {
+			getDao(Album.class).create(album);
+			album = getAlbum(album.getId());
+			pcs.firePropertyChange(Event.AlbumsAdded, null, List.of(album));
+		}
+		return getDao(Album.class).queryForId(album.getId());
 	}
 
 	public Album patchAlbum(Album album) throws SQLException {
-
 		getDao(Album.class).update(album);
 		pcs.firePropertyChange(Event.AlbumsPatched, null, List.of(album));
 		return getDao(Album.class).queryForId(album.getId());
@@ -150,25 +150,23 @@ public class Model {
 
 	// Track --------------------
 	public Track getTrack(String id) throws SQLException {
-
 		return getDao(Track.class).queryForId(id);
 	}
 
 	public List<Track> getTracks() throws SQLException {
-
 		return getDao(Track.class).queryForAll();
 	}
 
-	public Track addTrack(Track Track) throws SQLException {
-
-		getDao(Track.class).create(Track);
-		Track = getTrack(Track.getId());
-		pcs.firePropertyChange(Event.TracksAdded, null, List.of(Track));
-		return Track;
+	public Track addTrack(Track track) throws SQLException {
+		if (!getDao(Track.class).idExists(track.getId())) {
+			getDao(Track.class).create(track);
+			track = getTrack(track.getId());
+			pcs.firePropertyChange(Event.TracksAdded, null, List.of(track));
+		}
+		return getDao(Track.class).queryForId(track.getId());
 	}
 
 	public Track patchTrack(Track Track) throws SQLException {
-
 		getDao(Track.class).update(Track);
 		pcs.firePropertyChange(Event.TracksPatched, null, List.of(Track));
 		return getDao(Track.class).queryForId(Track.getId());
@@ -176,72 +174,62 @@ public class Model {
 
 	// Playlist --------------------
 	public Playlist getPlaylist(String id) throws SQLException {
-
 		return getDao(Playlist.class).queryForId(id);
 	}
 
 	public List<Playlist> getPlaylists() throws SQLException {
-
 		return getDao(Playlist.class).queryForAll();
 	}
 
-	public Playlist addPlaylist(Playlist Playlist) throws SQLException {
-
-		getDao(Playlist.class).create(Playlist);
-		Playlist = getPlaylist(Playlist.getId());
-		pcs.firePropertyChange(Event.PlaylistsAdded, null, List.of(Playlist));
-		return Playlist;
+	public Playlist addPlaylist(Playlist playlist) throws SQLException {
+		if (!getDao(Playlist.class).idExists(playlist.getId())) {
+			getDao(Playlist.class).create(playlist);
+			playlist = getPlaylist(playlist.getId());
+			pcs.firePropertyChange(Event.PlaylistsAdded, null, List.of(playlist));
+		}
+		return getDao(Playlist.class).queryForId(playlist.getId());
 	}
 
 	public Playlist patchPlaylist(Playlist playlist) throws SQLException {
-
 		getDao(Playlist.class).update(playlist);
 		pcs.firePropertyChange(Event.PlaylistsPatched, null, List.of(playlist));
 		return getDao(Playlist.class).queryForId(playlist.getId());
-
 	}
-
 
 	public ArtistTrack linkArtistTrack(Artist artist, Track track) throws SQLException, ModelException {
 		if (!getDao(Artist.class).idExists(artist.getId()))
 			throw new ModelException("Artist does not exists: %s", artist);
 		if (!getDao(Track.class).idExists(track.getId()))
 			throw new ModelException("Track does not exists: %s", track);
-		ArtistTrack artistTrack = new ArtistTrack(artist, track);
-		getDao(ArtistTrack.class).create(new ArtistTrack(artist, track));
+		var artistTrack = getDao(ArtistTrack.class).createIfNotExists(new ArtistTrack(artist, track));
 		artist.tracks += 1;
 		artist = patchArtist(artist);
 
 		return artistTrack;
-
 	}
 
 	// ArtistAlbum
-
 	public ArtistAlbum linkArtistAlbum(Artist artist, Album album) throws SQLException, ModelException {
 		if (!getDao(Artist.class).idExists(artist.getId()))
 			throw new ModelException("Artist does not exists: %s", artist);
 		if (!getDao(Album.class).idExists(album.getId()))
 			throw new ModelException("Album does not exists: %s", album);
-		ArtistAlbum artistAlbum = new ArtistAlbum(artist, album);
-		getDao(ArtistAlbum.class).create(new ArtistAlbum(artist, album));
+		var artistAlbum = getDao(ArtistAlbum.class).createIfNotExists(new ArtistAlbum(artist, album));
 		artist.tracks += 1;
 		artist = patchArtist(artist);
 
 		return artistAlbum;
 	}
-	// PlaylistTrack
 
+	// PlaylistTrack
 	public PlaylistTrack linkPlaylistTrack(Playlist playlist, Track album) throws SQLException, ModelException {
 		if (!getDao(Playlist.class).idExists(playlist.getId()))
 			throw new ModelException("Playlist does not exists: %s", playlist);
 		if (!getDao(Track.class).idExists(album.getId()))
 			throw new ModelException("Track does not exists: %s", album);
-		PlaylistTrack playlistTrack = new PlaylistTrack(playlist, album);
-		getDao(PlaylistTrack.class).create(new PlaylistTrack(playlist, album));
+		var playlistTrack = getDao(PlaylistTrack.class).createIfNotExists(new PlaylistTrack(playlist, album));
 		playlist.tracks += 1;
 		playlist = patchPlaylist(playlist);
-
 		return playlistTrack;
 	}
 
@@ -282,8 +270,7 @@ public class Model {
 		if (!getDao(Artist.class).idExists(to.getId()))
 			throw new ModelException("Artist does not exists: %s", to);
 		Map<String, Object> map = Map.of("from_id", from, "to_id", to);
-		getDao(ArtistArtist.class).create(new ArtistArtist(from, to));
-		return getDao(ArtistArtist.class).queryForFieldValues(map).get(0);
+		return getDao(ArtistArtist.class).createIfNotExists(new ArtistArtist(from, to));
 	}
 
 	public List<Artist> getSimilarOut(Artist artist) throws SQLException {

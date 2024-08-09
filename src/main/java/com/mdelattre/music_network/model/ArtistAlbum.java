@@ -11,8 +11,8 @@ public class ArtistAlbum {
 	 * to the create method. An id is needed in case we need to update or delete
 	 * this object in the future.
 	 */
-	@DatabaseField(generatedId = true)
-	int id;
+	@DatabaseField(id = true)
+	String id;
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = false, index = true, uniqueCombo = true)
 	Artist artist;
@@ -27,6 +27,7 @@ public class ArtistAlbum {
 	public ArtistAlbum(Artist artist, Album album) {
 		this.artist = artist;
 		this.album = album;
+		this.id = this.artist.getId() + this.album.getId();
 	}
 
 	@Override

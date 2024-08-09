@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.model;
 
+import java.util.Objects;
+
 import com.j256.ormlite.field.DatabaseField;
 
 public class ArtistTrack {
@@ -9,8 +11,8 @@ public class ArtistTrack {
 	 * to the create method. An id is needed in case we need to update or delete
 	 * this object in the future.
 	 */
-	@DatabaseField(generatedId = true)
-	int id;
+	@DatabaseField(id=true)
+	String id;
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, index = true, uniqueCombo = true)
 	Artist artist;
@@ -25,6 +27,7 @@ public class ArtistTrack {
 	public ArtistTrack(Artist artist, Track track) {
 		this.artist = artist;
 		this.track = track;
+		this.id = artist.getId() + track.getId();
 	}
 
 	public Artist getArtist() {
@@ -33,5 +36,22 @@ public class ArtistTrack {
 
 	public Track getTrack() {
 		return track;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ArtistTrack other = (ArtistTrack) obj;
+		return Objects.equals(id, other.id);
 	}
 }
