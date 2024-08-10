@@ -19,11 +19,11 @@ public class Converters {
 	}
 
 	public static Album toAlbum(se.michaelthelin.spotify.model_objects.specification.Album spAlbum) {
-		return new Album(spAlbum.getId(), spAlbum.getName(), spAlbum.getUri());
+		return new Album(spAlbum.getId(), spAlbum.getName(), spAlbum.getUri(), spAlbum.getReleaseDate());
 	}
 
 	public static Album toAlbum(AlbumSimplified spAlbum) {
-		return new Album(spAlbum.getId(), spAlbum.getName(), spAlbum.getUri());
+		return new Album(spAlbum.getId(), spAlbum.getName(), spAlbum.getUri(), spAlbum.getReleaseDate());
 	}
 
 	public static Track toTrack(TrackSimplified spTrack) {

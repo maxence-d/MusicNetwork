@@ -2,7 +2,6 @@ package com.mdelattre.music_network;
 
 import java.awt.Color;
 import java.beans.PropertyChangeSupport;
-
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
@@ -38,9 +37,11 @@ public class Main {
 		FlatDarkLaf.setup();
 		FlatDarkLaf.updateUI();
 		SpotifyService sp = null;
+
 		try {
 			sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
 					Security.ACCESS_TOKEN);
+			Thread.sleep(500);
 		} catch (Exception e) {
 			JOptionPane.showMessageDialog(null, "Could not initialize the Spotify service.");
 		}
@@ -51,7 +52,7 @@ public class Main {
 			controller = new Controller(model);
 
 			controller.setSp(sp);
-			controller.refreshFollowed();
+			//controller.refreshFollowed();
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);

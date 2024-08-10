@@ -10,6 +10,7 @@ import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,6 +28,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
 
+import org.apache.hc.core5.http.ParseException;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
@@ -42,6 +44,7 @@ import com.mdelattre.music_network.view.GuiEvents;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
+import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 
 public class ArtistTable extends JTable implements PropertyChangeListener {
 
@@ -89,9 +92,12 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = getSelectedRows();
 				for (int row : rows) {
-					Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)));
-					pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
-							artistTableModel.getAt(convertRowIndexToModel(row)));
+					try {
+						Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)).getId(), false);
+					} catch (Exception e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
 		});
@@ -129,24 +135,32 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-					Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
-							false);
+				for (int row : getSelectedRows()) {
+					try {
+						Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
+								false);
+					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 
 			}
 		});
 		popupMenu.add(createPlaylist);
 
-		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (filter)");
+		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (only not known)");
 		createPlaylistFiltered.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-					Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
-							true);
+				for (int row : getSelectedRows()) {
+					try {
+						Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
+								true);
+					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
 		});

@@ -15,14 +15,23 @@ public class Album extends SpotifyItem {
 	@DatabaseField
 	int trackCount;
 
-	public Album() {
-	}
+	@DatabaseField
+	String date;
+	
 
-	public Album(String id, String name, String uri) {
+	public Album() {
+		
+	}
+	public Album(String id, String name, String uri, String date) {
 		super(id, name, uri);
+		this.date = date;
 		completion = 0;
 	}
 
+	public Album(String id, String name, String uri) {
+		this(id, name, uri, "");
+	}
+	
 	public ForeignCollection<Track> getTracks() {
 		return tracks;
 	}
@@ -41,5 +50,9 @@ public class Album extends SpotifyItem {
 
 	public void setCount(int size) {
 		this.trackCount = size;
+	}
+
+	public String getDate() {
+		return date;
 	}
 }

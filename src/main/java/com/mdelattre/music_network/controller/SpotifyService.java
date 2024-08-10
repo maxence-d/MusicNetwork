@@ -3,6 +3,7 @@ package com.mdelattre.music_network.controller;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -395,7 +396,7 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public Playlist createPlaylistWithTracks(String name, List<com.mdelattre.music_network.model.Track> tracks,
+	public Playlist createPlaylistWithTracks(String name, Collection<com.mdelattre.music_network.model.Track> tracks,
 			boolean send) throws ParseException, SpotifyWebApiException, IOException {
 
 		Playlist playlist = createPlaylist(name, send);
@@ -405,7 +406,7 @@ public class SpotifyService {
 			return playlist;
 		}
 
-		List<String> uris = tracks.stream().map(track -> track.getUri()).collect(Collectors.toList());
+		List<String> uris = tracks.stream().map(track -> track.getId()).collect(Collectors.toList());
 		logger.info("Adding %d songs", uris.size());
 		addItemsToPlaylist(playlist.getId(), uris);
 
