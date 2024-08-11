@@ -7,16 +7,15 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
 
 import org.apache.hc.core5.http.ParseException;
 
-import com.j256.ormlite.dao.ForeignCollection;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
+
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
@@ -167,12 +166,14 @@ public class Controller {
 	}
 
 	public void markKnown(Collection<Track> tracks) throws SQLException {
+		Set<Artist> artists = new HashSet<Artist>();
 		for (var track : tracks) {
 			track.setTag(Tags.KNOW);
 			model.patchTrack(track);
-			for (var artist : model.getArtistsForTrack(track))
-				updateArtistStats(artist);
+			artists.addAll(model.getArtistsForTrack(track));
 		}
+		for (var artist : artists)
+			updateArtistStats(artist);
 	}
 
 	public void updateArtistStats(Artist artist) throws SQLException {

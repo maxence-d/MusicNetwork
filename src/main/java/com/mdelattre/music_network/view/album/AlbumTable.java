@@ -23,8 +23,6 @@ import javax.swing.table.TableRowSorter;
 
 import org.apache.hc.core5.http.ParseException;
 
-import com.mdelattre.music_network.Main;
-import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Album;
@@ -69,11 +67,14 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 		completeMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-					pcs.firePropertyChange(LegacyEvents.ALBUM_COMPLETED, null,
-							albumTableModel.getAt(convertRowIndexToModel(row)));
-				}
+				getSelectedAlbums().forEach(album -> {
+					try {
+						controller().markKnown(album.getTracks());
+					} catch (SQLException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
+				});
 			}
 		});
 		popupMenu.add(completeMenu);

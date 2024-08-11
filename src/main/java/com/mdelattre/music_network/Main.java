@@ -2,6 +2,7 @@ package com.mdelattre.music_network;
 
 import java.awt.Color;
 import java.beans.PropertyChangeSupport;
+
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
