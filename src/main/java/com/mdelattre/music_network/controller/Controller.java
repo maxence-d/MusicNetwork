@@ -1,5 +1,8 @@
 package com.mdelattre.music_network.controller;
 
+import static com.mdelattre.music_network.controller.ControllerEvents.*;
+import static com.mdelattre.music_network.controller.Pcs.pcs;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -97,17 +100,21 @@ public class Controller {
 	public void loadArtist(String spId, boolean force) throws Exception {
 		logger.fine("loadArtist: %s", spId);
 		logger.info("Loading %s (force=%s)", spId, force);
+		Pcs.pcs().firePropertyChange(ARTIST_LOAD_START, null, true);
 
 		Artist artist = utils.getOrMakeArtist(spId);
 
 		// Load albums
 		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
+		
+		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, albumSimplifieds.size());
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
 			Album album = loadAlbum(albumSimplified);
 			for (Track track : album.getTracks()) {
 				for (var trackArtist : model.getArtistsForTrack(track))
 					model.linkArtistAlbum(trackArtist, album);
 			}
+			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}
 
 		// Update completion
@@ -120,6 +127,7 @@ public class Controller {
 		for (var related : sp.getRelatedArtists(artist.getId())) {
 			model.linkArtistArtist(artist, utils.getOrMakeArtist(related));
 		}
+		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		logger.info("Loading %s done.", spId);
 	}
 
@@ -177,6 +185,7 @@ public class Controller {
 	}
 
 	public void updateArtistStats(Artist artist) throws SQLException {
+		pcs().firePropertyChange(ARTIST_UPDATE_START, false, true);
 		var tracks = model.getTracksForArtist(artist);
 		artist.setCompletion(CompletionUtils.getCompletion(tracks));
 		artist.setTrackCount(tracks.size());
@@ -185,6 +194,7 @@ public class Controller {
 			album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
 			model.patchAlbum(album);
 		}
+		pcs().firePropertyChange(ARTIST_UPDATE_END, false, true);
 	}
 
 	public void setPlaylistExtracted(Artist artist, boolean b) {
