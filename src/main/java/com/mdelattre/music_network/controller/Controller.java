@@ -136,10 +136,11 @@ public class Controller {
 	public void refreshFollowed() throws SQLException, Exception {
 		Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
 
-		for (String spId : followed) {
+		int i = 1;
+		for (String spId : followed) {			
 			if (model.getArtist(spId) == null) {
+				logger.info("Loading %d of %d", i++, followed.size());
 				loadArtist(spId, false);
-				break;
 			}
 		}
 

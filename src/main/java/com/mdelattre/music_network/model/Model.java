@@ -26,9 +26,8 @@ public class Model {
 	private ConnectionSource connectionSource;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
-	public Model(String db, boolean reset) throws ClassNotFoundException, SQLException {
-		//String databaseUrl = "jdbc:sqlite://h:\\My Drive\\MusicNetwork\\mn.db";
-		String databaseUrl = "jdbc:sqlite:mn.db";
+	public Model(String databaseUrl, boolean reset) throws ClassNotFoundException, SQLException {
+
 		connectionSource = new JdbcConnectionSource(databaseUrl);
 		registerDaos(connectionSource);
 		if (reset) {

@@ -79,18 +79,18 @@ public class ControllerUtils {
 	public <T> Track getOrMakeTrack(T spId) throws ParseException, SpotifyWebApiException, IOException, SQLException {
 		// Get or make from raw ID
 		if (spId instanceof String id) {
-			Track artist = model.getTrack(id);
-			return (artist != null) ? artist : model.addTrack(Converters.toTrack(sp.getTrack(id)));
+			Track track = model.getTrack(id);
+			return (track != null) ? track : model.addTrack(Converters.toTrack(sp.getTrack(id)));
 		}
 		// Get or make from TrackSimplified
 		else if (spId instanceof TrackSimplified as) {
-			Track artist = model.getTrack(as.getId());
-			return (artist != null) ? artist : model.addTrack(Converters.toTrack(as));
+			Track track = model.getTrack(as.getId());
+			return (track != null) ? track : model.addTrack(Converters.toTrack(as));
 		}
 		// Get or make from Track
 		else if (spId instanceof se.michaelthelin.spotify.model_objects.specification.Track as) {
-			Track artist = model.getTrack(as.getId());
-			return (artist != null) ? artist : model.addTrack(Converters.toTrack(as));
+			Track track = model.getTrack(as.getId());
+			return (track != null) ? track : model.addTrack(Converters.toTrack(as));
 		} else
 			throw new MadeException("Unsuported input type");
 	}

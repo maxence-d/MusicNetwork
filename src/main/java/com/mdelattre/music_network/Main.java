@@ -48,7 +48,7 @@ public class Main {
 		}
 
 		try {
-			model = new Model("MN_JPN", false);
+			model = new Model("jdbc:sqlite:mn.db", false);
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model);
 
