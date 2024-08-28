@@ -8,22 +8,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
+import com.mdelattre.music_network.model.Album;
+import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
 import madeutils.MadeUtils;
-import se.michaelthelin.spotify.model_objects.specification.Album;
-import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
-import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
-import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
-import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackRequest;
 
 /**
@@ -51,6 +48,11 @@ public class SpotifyServiceTest {
 		sp = assertDoesNotThrow(() -> new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET,
 				Security.REFRESH_TOKEN, Security.ACCESS_TOKEN));
 		assertNotNull(sp.spotifyApi.getAccessToken());
+	}
+
+	@AfterEach
+	public void AfterEach() throws InterruptedException {
+		Thread.sleep(500);
 	}
 
 	@Test
@@ -94,14 +96,14 @@ public class SpotifyServiceTest {
 		{
 			// Test no loop
 			sp.setBatchSize(50);
-			List<AlbumSimplified> albums = assertDoesNotThrow(() -> sp.getSimplifiedAlbums(beatles));
+			List<Album> albums = assertDoesNotThrow(() -> sp.getSimplifiedAlbums(beatles));
 			assertEquals(36, albums.size());
 		}
 
 		{
 			// Tests multiple loops
 			sp.setBatchSize(15);
-			List<AlbumSimplified> albums = assertDoesNotThrow(() -> sp.getSimplifiedAlbums(beatles));
+			List<Album> albums = assertDoesNotThrow(() -> sp.getSimplifiedAlbums(beatles));
 			assertEquals(36, albums.size());
 		}
 	}
@@ -146,14 +148,14 @@ public class SpotifyServiceTest {
 		{
 			// Test no loop
 			sp.setBatchSize(50);
-			List<PlaylistTrack> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
+			List<Track> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
 			assertEquals(30, tracks.size());
 		}
 
 		{
 			// Tests multiple loops
 			sp.setBatchSize(13);
-			List<PlaylistTrack> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
+			List<Track> tracks = assertDoesNotThrow(() -> sp.getPlaylistTracks(release));
 			assertEquals(30, tracks.size());
 		}
 	}
@@ -163,14 +165,14 @@ public class SpotifyServiceTest {
 		{
 			// Test no loop
 			sp.setBatchSize(50);
-			List<TrackSimplified> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
+			List<Track> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
 			assertEquals(12, tracks.size());
 		}
 
 		{
 			// Tests multiple loops
 			sp.setBatchSize(7);
-			List<TrackSimplified> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
+			List<Track> tracks = assertDoesNotThrow(() -> sp.getAlbumTracks(letitbe));
 			assertEquals(12, tracks.size());
 		}
 	}
@@ -238,7 +240,7 @@ public class SpotifyServiceTest {
 
 	@Test
 	public void test_getLikedTracks() {
-		List<SavedTrack> tracks = assertDoesNotThrow(() -> sp.getLikedTracks());
+		List<Track> tracks = assertDoesNotThrow(() -> sp.getLikedTracks());
 		assertTrue(tracks.size() > 200);
 	}
 
@@ -250,7 +252,7 @@ public class SpotifyServiceTest {
 
 	@Test
 	public void getUserPlaylists() {
-		List<PlaylistSimplified> playlists = assertDoesNotThrow(() -> sp.getCurrentUserPlaylists());
+		List<Playlist> playlists = assertDoesNotThrow(() -> sp.getCurrentUserPlaylists());
 		assertTrue(playlists.size() > 10);
 	}
 

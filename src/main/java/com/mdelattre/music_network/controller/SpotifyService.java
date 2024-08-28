@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.controller;
 
+import static com.mdelattre.music_network.controller.Converters.*;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,6 +13,10 @@ import org.apache.hc.core5.http.ParseException;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
+import com.mdelattre.music_network.model.Album;
+import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.model.Track;
 import com.neovisionaries.i18n.CountryCode;
 
 import madeutils.MadeLogger;
@@ -20,17 +26,13 @@ import se.michaelthelin.spotify.enums.ModelObjectType;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.credentials.AuthorizationCodeCredentials;
 import se.michaelthelin.spotify.model_objects.miscellaneous.Device;
-import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
-import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
 import se.michaelthelin.spotify.model_objects.specification.PagingCursorbased;
-import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.Recommendations;
 import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
-import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 import se.michaelthelin.spotify.requests.authorization.authorization_code.AuthorizationCodeRefreshRequest;
 import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackRequest;
@@ -74,7 +76,7 @@ public class SpotifyService {
 	 */
 	public Artist getArtist(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getArtist(spId).build();
-		return request.execute();
+		return toArtist(request.execute());
 	}
 
 	/**
@@ -93,7 +95,7 @@ public class SpotifyService {
 		do {
 			List<String> view = queue.subList(0, Math.min(batchSize, queue.size()));
 			String[] uris = view.toArray(new String[0]);
-			artists.addAll(Arrays.asList(spotifyApi.getSeveralArtists(uris).build().execute()));
+			artists.addAll(toArtists(spotifyApi.getSeveralArtists(uris).build().execute()));
 			view.clear();
 		} while (queue.size() > 0);
 		return artists;
@@ -110,7 +112,7 @@ public class SpotifyService {
 	 */
 	public List<Artist> getRelatedArtists(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getArtistsRelatedArtists(spId).build();
-		return Arrays.asList(request.execute());
+		return toArtists(request.execute());
 	}
 
 	/**
@@ -122,21 +124,21 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<AlbumSimplified> getSimplifiedAlbums(String spId)
+	public List<Album> getSimplifiedAlbums(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
+		List<Album> albums = new ArrayList<Album>();
 
 		// Collect all AlbumSimplified together
 		Paging<AlbumSimplified> albumPaging = getSimplifiedAlbums(spId, 0);
-		albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+		albums.addAll(toAlbums(albumPaging.getItems()));
 		while (albumPaging.getNext() != null) {
 			// Somehow, the behavior is different from other paging. Possible 3rd party
 			// library bug?
 			// In any case, -1 is required to avoid fetching the same album on each page
 			albumPaging = getSimplifiedAlbums(spId, albumPaging.getOffset() + batchSize - 1);
-			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+			albums.addAll(toAlbums(albumPaging.getItems()));
 		}
-		return albumSimplifieds;
+		return albums;
 	}
 
 	private Paging<AlbumSimplified> getSimplifiedAlbums(String spId, int offset)
@@ -148,7 +150,7 @@ public class SpotifyService {
 	// Get the given album
 	public Album getAlbum(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getAlbum(spId).build();
-		return request.execute();
+		return toAlbum(request.execute());
 	}
 
 	/**
@@ -166,7 +168,7 @@ public class SpotifyService {
 		do {
 			var view = queue.subList(0, Math.min(batchSize, queue.size()));
 			String[] uris = view.toArray(new String[0]);
-			tracks.addAll(Arrays.asList(spotifyApi.getSeveralTracks(uris).build().execute()));
+			tracks.addAll(toTracks(spotifyApi.getSeveralTracks(uris).build().execute()));
 			view.clear();
 		} while (queue.size() > 0);
 		return tracks;
@@ -182,7 +184,7 @@ public class SpotifyService {
 	 * @throws IOException
 	 */
 	public Track getTrack(String spId) throws ParseException, SpotifyWebApiException, IOException {
-		return spotifyApi.getTrack(spId).build().execute();
+		return toTrack(spotifyApi.getTrack(spId).build().execute());
 	}
 
 	/**
@@ -196,7 +198,7 @@ public class SpotifyService {
 	 */
 	public Playlist getPlaylist(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getPlaylist(spId).build();
-		return request.execute();
+		return toPlaylist(request.execute());
 	}
 
 	/**
@@ -208,16 +210,16 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<PlaylistTrack> getPlaylistTracks(String spId)
+	public List<Track> getPlaylistTracks(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<PlaylistTrack> tracks = new ArrayList<PlaylistTrack>();
+		List<Track> tracks = new ArrayList<Track>();
 
 		// Collect all PlaylistTrack together
 		Paging<PlaylistTrack> trackPaging = getPlaylistTracks(spId, 0);
-		tracks.addAll(Arrays.asList(trackPaging.getItems()));
+		tracks.addAll(toTracks(trackPaging.getItems()));
 		while (trackPaging.getNext() != null) {
 			trackPaging = getPlaylistTracks(spId, trackPaging.getOffset() + batchSize);
-			tracks.addAll(Arrays.asList(trackPaging.getItems()));
+			tracks.addAll(toTracks(trackPaging.getItems()));
 		}
 		return tracks;
 	}
@@ -237,16 +239,16 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<TrackSimplified> getAlbumTracks(String spId)
+	public List<Track> getAlbumTracks(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<TrackSimplified> albumSimplifieds = new ArrayList<TrackSimplified>();
+		List<Track> albumSimplifieds = new ArrayList<Track>();
 
 		// Collect all AlbumTrack together
 		Paging<TrackSimplified> albumPaging = getAlbumTracks(spId, 0);
-		albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+		albumSimplifieds.addAll(toTracks(albumPaging.getItems()));
 		while (albumPaging.getNext() != null) {
 			albumPaging = getAlbumTracks(spId, albumPaging.getOffset() + batchSize);
-			albumSimplifieds.addAll(Arrays.asList(albumPaging.getItems()));
+			albumSimplifieds.addAll(toTracks(albumPaging.getItems()));
 		}
 		return albumSimplifieds;
 	}
@@ -288,7 +290,7 @@ public class SpotifyService {
 	 */
 	public List<Track> getTopTracks(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		var request = spotifyApi.getArtistsTopTracks(spId, CountryCode.JP).build();
-		return Arrays.asList(request.execute());
+		return toTracks(request.execute());
 	}
 
 	/**
@@ -306,7 +308,7 @@ public class SpotifyService {
 		var user = spotifyApi.getCurrentUsersProfile().build().execute();
 		var builder = spotifyApi.createPlaylist(user.getId(), name).public_(false).build();
 		if (send) {
-			return builder.execute();
+			return toPlaylist(builder.execute());
 		}
 		return null;
 	}
@@ -462,15 +464,15 @@ public class SpotifyService {
 	 */
 	public ArrayList<Artist> getFollowed() throws ParseException, SpotifyWebApiException, IOException {
 		logger.info("Getting followed artists...");
-		PagingCursorbased<Artist> paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50).build()
+		PagingCursorbased<se.michaelthelin.spotify.model_objects.specification.Artist> paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50).build()
 				.execute();
 		logger.info("%d artists followed", paging.getTotal());
 
-		ArrayList<Artist> artists = new ArrayList<>(Arrays.asList(paging.getItems()));
+		ArrayList<Artist> artists = new ArrayList<>(toArtists(paging.getItems()));
 		while (paging.getNext() != null) {
 			paging = spotifyApi.getUsersFollowedArtists(ModelObjectType.ARTIST).limit(50)
 					.after(artists.get(artists.size() - 1).getId()).build().execute();
-			artists.addAll(Arrays.asList(paging.getItems()));
+			artists.addAll(toArtists(paging.getItems()));
 		}
 		logger.info("%d artists found", artists.size());
 		return artists;
@@ -484,16 +486,16 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<PlaylistSimplified> getCurrentUserPlaylists()
+	public List<Playlist> getCurrentUserPlaylists()
 			throws ParseException, SpotifyWebApiException, IOException {
 		int offset = 0;
-		List<PlaylistSimplified> retList = new ArrayList<>();
+		List<Playlist> retList = new ArrayList<>();
 		Paging<PlaylistSimplified> paging = spotifyApi.getListOfCurrentUsersPlaylists().build().execute();
-		retList.addAll(Arrays.asList(paging.getItems()));
+		retList.addAll(toPlaylists(paging.getItems()));
 		while (paging.getNext() != null) {
 			offset += paging.getLimit();
 			paging = spotifyApi.getListOfCurrentUsersPlaylists().offset(offset).build().execute();
-			retList.addAll(Arrays.asList(paging.getItems()));
+			retList.addAll(toPlaylists(paging.getItems()));
 		}
 		return retList;
 	}
@@ -518,15 +520,15 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<SavedTrack> getLikedTracks() throws ParseException, SpotifyWebApiException, IOException {
+	public List<Track> getLikedTracks() throws ParseException, SpotifyWebApiException, IOException {
 		int offset = 0;
-		List<SavedTrack> retList = new ArrayList<>();
+		List<Track> retList = new ArrayList<>();
 		Paging<SavedTrack> paging = spotifyApi.getUsersSavedTracks().build().execute();
-		retList.addAll(Arrays.asList(paging.getItems()));
+		retList.addAll(toTracks(paging.getItems()));
 		while (paging.getNext() != null) {
 			offset += paging.getLimit();
 			paging = spotifyApi.getUsersSavedTracks().offset(offset).build().execute();
-			retList.addAll(Arrays.asList(paging.getItems()));
+			retList.addAll(toTracks(paging.getItems()));
 		}
 		return retList;
 	}
@@ -544,7 +546,7 @@ public class SpotifyService {
 			throws ParseException, SpotifyWebApiException, IOException {
 
 		Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build().execute();
-		return Arrays.asList(result.getTracks());
+		return toTracks(result.getTracks());
 	}
 
 	/**
