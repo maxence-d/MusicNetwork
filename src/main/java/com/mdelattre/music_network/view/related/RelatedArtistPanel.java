@@ -71,7 +71,7 @@ public class RelatedArtistPanel extends JPanel {
 				int[] rows = table.getSelectedRows();
 				for (int row : rows) {
 					Main.controller()
-							.loadArtist(((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)));
+							.loadArtist(((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)), false);
 				}
 			}
 		});
@@ -88,7 +88,7 @@ public class RelatedArtistPanel extends JPanel {
 				int[] rows = table_1.getSelectedRows();
 				for (int row : rows) {
 					Main.controller().loadArtist(
-							((SimilarFromModel) table_1.getModel()).getAt(table_1.convertRowIndexToModel(row)));
+							((SimilarFromModel) table_1.getModel()).getAt(table_1.convertRowIndexToModel(row)), false);
 				}
 			}
 		});

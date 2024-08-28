@@ -27,8 +27,8 @@ public class Model {
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public Model(String db, boolean reset) throws ClassNotFoundException, SQLException {
-		Class.forName("com.mysql.cj.jdbc.Driver");
-		String databaseUrl = "jdbc:mysql://localhost/" + db + "?user=admin&password=admin";
+		//String databaseUrl = "jdbc:sqlite://h:\\My Drive\\MusicNetwork\\mn.db";
+		String databaseUrl = "jdbc:sqlite:mn.db";
 		connectionSource = new JdbcConnectionSource(databaseUrl);
 		registerDaos(connectionSource);
 		if (reset) {
@@ -39,7 +39,7 @@ public class Model {
 	public void drop() throws SQLException {
 		for (Dao<?, ?> dao : daos) {
 			Class<?> clazz = dao.getDataClass();
-			TableUtils.dropTable(dao, true);
+			//TableUtils.dropTable(dao, true);
 			TableUtils.createTable(connectionSource, clazz);
 		}
 	}

@@ -106,13 +106,15 @@ public class Controller {
 
 		// Load albums
 		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
-		
+
 		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, albumSimplifieds.size());
 		for (AlbumSimplified albumSimplified : albumSimplifieds) {
-			Album album = loadAlbum(albumSimplified);
-			for (Track track : album.getTracks()) {
-				for (var trackArtist : model.getArtistsForTrack(track))
-					model.linkArtistAlbum(trackArtist, album);
+			if ((model.getAlbum(albumSimplified.getId())) == null) {
+				Album album = loadAlbum(albumSimplified);
+				for (Track track : album.getTracks()) {
+					for (var trackArtist : model.getArtistsForTrack(track))
+						model.linkArtistAlbum(trackArtist, album);
+				}
 			}
 			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}

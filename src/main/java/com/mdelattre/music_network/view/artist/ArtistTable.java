@@ -39,8 +39,6 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 
 import com.mdelattre.music_network.Main;
-import com.mdelattre.music_network.controller.Controller;
-import com.mdelattre.music_network.controller.ControllerEvents;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
