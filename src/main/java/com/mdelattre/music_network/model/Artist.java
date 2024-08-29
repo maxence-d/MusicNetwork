@@ -55,4 +55,5 @@ public class Artist extends SpotifyItem {
 		this.isPlaylistExtracted = isPlaylistExtracted;
 	}
 
+
 }

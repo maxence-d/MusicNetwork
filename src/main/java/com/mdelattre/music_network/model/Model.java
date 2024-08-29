@@ -90,6 +90,7 @@ public class Model {
 
 	public Artist addArtist(Artist artist) throws SQLException {
 		if (!getDao(Artist.class).idExists(artist.getId())) {
+			System.out.println(artist.getName());
 			getDao(Artist.class).create(artist);
 			artist = getArtist(artist.getId());
 			pcs.firePropertyChange(Event.ArtistsAdded, null, List.of(artist));
@@ -200,12 +201,7 @@ public class Model {
 			throw new ModelException("Artist does not exists: %s", artist);
 		if (!getDao(Track.class).idExists(track.getId()))
 			throw new ModelException("Track does not exists: %s", track);
-		var artistTrack = new ArtistTrack(artist, track);
-		if (getDao(ArtistTrack.class).queryForMatching(artistTrack).isEmpty()) {
-			artistTrack = getDao(ArtistTrack.class).createIfNotExists(new ArtistTrack(artist, track));
-			artist.tracks += 1;
-			artist = patchArtist(artist);
-		}
+		var artistTrack = getDao(ArtistTrack.class).createIfNotExists(new ArtistTrack(artist, track));
 		return artistTrack;
 	}
 
@@ -226,12 +222,7 @@ public class Model {
 		if (!getDao(Track.class).idExists(track.getId()))
 			throw new ModelException("Track does not exists: %s", track);
 
-		var playlistTrack = new PlaylistTrack(playlist, track);
-		if (getDao(PlaylistTrack.class).queryForMatching(playlistTrack).isEmpty()) {
-			playlistTrack = getDao(PlaylistTrack.class).createIfNotExists(new PlaylistTrack(playlist, track));
-			playlist.tracks += 1;
-			playlist = patchPlaylist(playlist);
-		}
+		var playlistTrack = getDao(PlaylistTrack.class).createIfNotExists(new PlaylistTrack(playlist, track));
 		return playlistTrack;
 	}
 

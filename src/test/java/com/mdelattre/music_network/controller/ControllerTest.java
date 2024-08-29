@@ -66,6 +66,11 @@ public class ControllerTest {
 	private Track track(int idx) {
 		return new Track("id" + idx, "name" + idx, "uri" + idx);
 	}
+	
+	private List<Track> tracks(int... idx) {
+		return Arrays.stream(idx).boxed().map(id -> track(id)).toList();
+	}
+
 
 	@BeforeAll
 	public static void onlyOnce() throws Exception {
@@ -168,11 +173,24 @@ public class ControllerTest {
 		// Albums are in model
 		assertTrue(model.getAlbum(album(1).getId()) != null);   
 		assertTrue(model.getAlbum(album(2).getId()) != null);   
+		// Tracks are in model
+		assertTrue(model.getTrack(track(1).getId()) != null);   
+		assertTrue(model.getTrack(track(2).getId()) != null);   
+		assertTrue(model.getTrack(track(3).getId()) != null);   
+		assertTrue(model.getTrack(track(4).getId()) != null);   
 		// Tracks link to album
 		assertEquals(album(1), model.getTrack(track(1).getId()).getAlbum() );
 		assertEquals(album(1), model.getTrack(track(2).getId()).getAlbum() );
 		assertEquals(album(1), model.getTrack(track(3).getId()).getAlbum() );
 		assertEquals(album(2), model.getTrack(track(4).getId()).getAlbum() );
+		// Tracks link to artist
+		var a1 = model.getTracksForArtist(artist(1));
+		assertEquals(tracks(1,2,4), a1);
+		var a2 = model.getTracksForArtist(artist(2));
+		assertEquals(tracks(2,3),a2);
+		var a3 = model.getTracksForArtist(artist(3));
+		assertEquals(tracks(3),a3);
+		
 		// Artists link to albums (there can be uncredited album artists)
 		assertEquals(albums(1,2), model.getAlbumsForArtist(artist(1)));
 		assertEquals(albums(1), model.getAlbumsForArtist(artist(2)));
@@ -181,7 +199,7 @@ public class ControllerTest {
 		assertEquals(false, model.getArtist(artist(1).getId()).isShallow() );   
 		assertEquals(true,  model.getArtist(artist(2).getId()).isShallow() );   
 		assertEquals(true,  model.getArtist(artist(3).getId()).isShallow() );   
-		assertEquals(3, model.getArtist(artist(1).getId()).getTracksCount() );   
+		assertEquals(3,  model.getArtist(artist(1).getId()).getTracksCount() );   
 		assertEquals(2,  model.getArtist(artist(2).getId()).getTracksCount() );   
 		assertEquals(1,  model.getArtist(artist(3).getId()).getTracksCount() );   
 		
