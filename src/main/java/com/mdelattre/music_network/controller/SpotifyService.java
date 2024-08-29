@@ -241,16 +241,16 @@ public class SpotifyService {
 	 */
 	public List<Track> getAlbumTracks(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
-		List<Track> albumSimplifieds = new ArrayList<Track>();
+		List<Track> tracks = new ArrayList<Track>();
 
 		// Collect all AlbumTrack together
 		Paging<TrackSimplified> albumPaging = getAlbumTracks(spId, 0);
-		albumSimplifieds.addAll(toTracks(albumPaging.getItems()));
+		tracks.addAll(toTracks(albumPaging.getItems()));
 		while (albumPaging.getNext() != null) {
 			albumPaging = getAlbumTracks(spId, albumPaging.getOffset() + batchSize);
-			albumSimplifieds.addAll(toTracks(albumPaging.getItems()));
+			tracks.addAll(toTracks(albumPaging.getItems()));
 		}
-		return albumSimplifieds;
+		return tracks;
 	}
 
 	private Paging<TrackSimplified> getAlbumTracks(String spId, int offset)

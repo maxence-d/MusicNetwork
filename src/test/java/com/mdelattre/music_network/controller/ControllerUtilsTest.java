@@ -1,5 +1,6 @@
 package com.mdelattre.music_network.controller;
 
+import static com.mdelattre.music_network.controller.Converters.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -31,7 +32,7 @@ public class ControllerUtilsTest {
 	@BeforeAll
 	public static void onlyOnce() throws Exception {
 		sp = mock(SpotifyService.class);
-		model = new Model("test_mn", true);
+		model = new Model("jdbc:sqlite::memory:", true);
 		utils = new ControllerUtils(sp, model);
 	}
 
@@ -102,7 +103,7 @@ public class ControllerUtilsTest {
 	@Test
 	public void test_getOrMakeArtist() throws Exception {
 		String a_id = "a_id";
-		when(sp.getArtist(a_id)).thenReturn(getSpArtist());
+		when(sp.getArtist(a_id)).thenReturn(toArtist(getSpArtist()));
 
 		// ID
 		{
@@ -169,7 +170,7 @@ public class ControllerUtilsTest {
 	@Test
 	public void test_getOrMakeAlbum() throws Exception {
 		String a_id = "a_id";
-		when(sp.getAlbum(a_id)).thenReturn(getSpAlbum());
+		when(sp.getAlbum(a_id)).thenReturn(toAlbum(getSpAlbum()));
 
 		// ID
 		{
@@ -235,7 +236,7 @@ public class ControllerUtilsTest {
 	@Test
 	public void test_getOrMakeTrack() throws Exception {
 		String a_id = "a_id";
-		when(sp.getTrack(a_id)).thenReturn(getSpTrack());
+		when(sp.getTrack(a_id)).thenReturn(toTrack(getSpTrack()));
 
 		// ID
 		{
@@ -300,7 +301,7 @@ public class ControllerUtilsTest {
 	@Test
 	public void test_getOrMakePlaylist() throws Exception {
 		String a_id = "a_id";
-		when(sp.getPlaylist(a_id)).thenReturn(getSpPlaylist());
+		when(sp.getPlaylist(a_id)).thenReturn(toPlaylist(getSpPlaylist()));
 
 		// ID
 		{

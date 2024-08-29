@@ -46,18 +46,21 @@ public class Controller {
 	/**
 	 * Add a SpTrack to the model, and link it to its artists
 	 * 
-	 * @param trackSimplified
+	 * @param track
 	 * @return
 	 */
-	public Track loadTrack(TrackSimplified trackSimplified) throws Exception {
-		logger.fine("loadTrack: %s", trackSimplified);
-		Track track = utils.getOrMakeTrack(trackSimplified);
+	public Track loadTrack(Track track) throws Exception {
+		logger.fine("loadTrack: %s", track);
+		if (model.getDao(Track.class).queryForSameId(track) == null)
+			model.addTrack(track);
 
-		for (var as : trackSimplified.getArtists())
-			model.linkArtistTrack(utils.getOrMakeArtist(as), track);
+		for (var as : track.getArtists()) {
+			if (model.getDao(Artist.class).queryForSameId(as) == null)
+				model.addArtist(as);
+			model.linkArtistTrack(as, track);
+		}
 
-		track.setArtistNames(
-				String.join(":", Arrays.stream(trackSimplified.getArtists()).map(as -> as.getName()).toList()));
+		track.setArtistNames(String.join(":", track.getArtists().stream().map(as -> as.getName()).toList()));
 
 		track = model.patchTrack(track);
 		return track;
@@ -67,18 +70,19 @@ public class Controller {
 	 * Add a SpAlbum to the model, and link it to its artists. Iterates each track
 	 * and call loadTrack on each track.
 	 * 
-	 * @param albumSimplified
+	 * @param album
 	 */
-	public Album loadAlbum(AlbumSimplified albumSimplified) throws Exception {
-		logger.fine("loadAlbum: %s", albumSimplified);
-		Album album = utils.getOrMakeAlbum(albumSimplified);
+	public Album loadAlbum(Album album) throws Exception {
+		logger.fine("loadAlbum: %s", album);
+		if (model.getDao(Album.class).queryForSameId(album) == null)
+			model.addAlbum(album);
 
-		for (ArtistSimplified artist : albumSimplified.getArtists())
+		for (Artist artist : album.getArtists())
 			model.linkArtistAlbum(utils.getOrMakeArtist(artist), album);
 
-		List<TrackSimplified> albumTracks = sp.getAlbumTracks(albumSimplified.getId());
+		List<Track> albumTracks = sp.getAlbumTracks(album.getId());
 
-		for (TrackSimplified spTrack : albumTracks) {
+		for (Track spTrack : albumTracks) {
 			Track track = loadTrack(spTrack);
 			track.setAlbum(album);
 			model.patchTrack(track);
@@ -86,7 +90,10 @@ public class Controller {
 
 		album.setShallow(false);
 		album.setCount(albumTracks.size());
-		album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
+
+		for (Artist artist : album.getArtists())
+			updateArtistStats(artist);
+		
 		album = model.patchAlbum(album);
 		return album;
 
@@ -137,7 +144,7 @@ public class Controller {
 		Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
 
 		int i = 1;
-		for (String spId : followed) {			
+		for (String spId : followed) {
 			if (model.getArtist(spId) == null) {
 				logger.info("Loading %d of %d", i++, followed.size());
 				loadArtist(spId, false);

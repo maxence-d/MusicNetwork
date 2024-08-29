@@ -45,7 +45,7 @@ public class Converters {
 		return Arrays.stream(spAlbums).map(sp -> toAlbum(sp)).toList();
 	}
 	public static Track toTrack(TrackSimplified spTrack) {
-		return new Track(spTrack.getId(), spTrack.getName(), spTrack.getUri());
+		return new Track(spTrack.getId(), spTrack.getName(), spTrack.getUri()).setArtists(toArtists(spTrack.getArtists()));;
 	}
 
 	public static Track toTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {

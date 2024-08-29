@@ -20,6 +20,8 @@ public class Track extends SpotifyItem {
 	@DatabaseField()
 	private String ArtistIds;
 
+	private List<Artist> artists;
+	
 	public Track() {
 
 	}
@@ -78,6 +80,15 @@ public class Track extends SpotifyItem {
 	 */
 	public void setArtistIds(String artistIds) {
 		ArtistIds = artistIds;
+	}
+
+	public List<Artist> getArtists() {
+		return artists;
+	}
+
+	public Track setArtists(List<Artist> artists) {
+		this.artists = artists;
+		return this;
 	}
 
 }

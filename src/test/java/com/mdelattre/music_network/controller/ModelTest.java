@@ -31,7 +31,7 @@ public class ModelTest implements PropertyChangeListener {
 
 	@BeforeAll
 	public static void onlyOnce() throws Exception {
-		model = new Model("test_mn", true);
+		model = new Model("jdbc:sqlite::memory:", true);
 		assertEquals(8, model.getDaos().size());
 	}
 

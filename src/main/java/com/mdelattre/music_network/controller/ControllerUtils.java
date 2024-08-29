@@ -50,7 +50,12 @@ public class ControllerUtils {
 		// Get or make from raw ID
 		if (spId instanceof String id) {
 			Artist artist = model.getArtist(id);
-			return (artist != null) ? artist : model.addArtist(Converters.toArtist(sp.getArtist(id)));
+			return (artist != null) ? artist : model.addArtist(sp.getArtist(id));
+		}
+		// Get or make from Model
+		else if (spId instanceof Artist as) {
+			Artist artist = model.getArtist(as.getId());
+			return (artist != null) ? artist : model.addArtist(as);
 		}
 		// Get or make from ArtistSimplified
 		else if (spId instanceof ArtistSimplified as) {
@@ -80,7 +85,12 @@ public class ControllerUtils {
 		// Get or make from raw ID
 		if (spId instanceof String id) {
 			Track track = model.getTrack(id);
-			return (track != null) ? track : model.addTrack(Converters.toTrack(sp.getTrack(id)));
+			return (track != null) ? track : model.addTrack(sp.getTrack(id));
+		}
+		// Get or make from Model
+		else if (spId instanceof Track as) {
+			Track track = model.getTrack(as.getId());
+			return (track != null) ? track : model.addTrack(as);
 		}
 		// Get or make from TrackSimplified
 		else if (spId instanceof TrackSimplified as) {
@@ -110,7 +120,7 @@ public class ControllerUtils {
 		// Get or make from raw ID
 		if (spId instanceof String id) {
 			Album artist = model.getAlbum(id);
-			return (artist != null) ? artist : model.addAlbum(Converters.toAlbum(sp.getAlbum(id)));
+			return (artist != null) ? artist : model.addAlbum(sp.getAlbum(id));
 		}
 		// Get or make from AlbumSimplified
 		else if (spId instanceof AlbumSimplified as) {
@@ -140,7 +150,7 @@ public class ControllerUtils {
 		// Get or make from raw ID
 		if (spId instanceof String id) {
 			Playlist artist = model.getPlaylist(id);
-			return (artist != null) ? artist : model.addPlaylist(Converters.toPlaylist(sp.getPlaylist(id)));
+			return (artist != null) ? artist : model.addPlaylist(sp.getPlaylist(id));
 		}
 		// Get or make from PlaylistSimplified
 		else if (spId instanceof PlaylistSimplified as) {
