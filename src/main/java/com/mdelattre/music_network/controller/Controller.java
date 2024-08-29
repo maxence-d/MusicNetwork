@@ -1,20 +1,23 @@
 package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.ControllerEvents.*;
+import static com.mdelattre.music_network.controller.Converters.*;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
-
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.apache.hc.core5.http.ParseException;
 
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.model.ArtistAlbum;
+import com.mdelattre.music_network.model.ArtistArtist;
+import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
@@ -23,7 +26,6 @@ import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
-import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller {
@@ -31,7 +33,6 @@ public class Controller {
 	static MadeLogger logger = MadeUtils.getLogger();
 	private SpotifyService sp;
 	private Model model;
-	private ControllerUtils utils;
 
 	public Controller(Model model) {
 		this.model = model;
@@ -39,64 +40,7 @@ public class Controller {
 
 	public Controller setSp(SpotifyService sp) {
 		this.sp = sp;
-		this.utils = new ControllerUtils(sp, model);
 		return this;
-	}
-
-	/**
-	 * Add a SpTrack to the model, and link it to its artists
-	 * 
-	 * @param track
-	 * @return
-	 */
-	public Track loadTrack(Track track) throws Exception {
-		logger.fine("loadTrack: %s", track);
-		if (model.getDao(Track.class).queryForSameId(track) == null)
-			model.addTrack(track);
-
-		for (var as : track.getArtists()) {
-			if (model.getDao(Artist.class).queryForSameId(as) == null)
-				model.addArtist(as);
-			model.linkArtistTrack(as, track);
-		}
-
-		track.setArtistNames(String.join(":", track.getArtists().stream().map(as -> as.getName()).toList()));
-
-		track = model.patchTrack(track);
-		return track;
-	}
-
-	/**
-	 * Add a SpAlbum to the model, and link it to its artists. Iterates each track
-	 * and call loadTrack on each track.
-	 * 
-	 * @param album
-	 */
-	public Album loadAlbum(Album album) throws Exception {
-		logger.fine("loadAlbum: %s", album);
-		if (model.getDao(Album.class).queryForSameId(album) == null)
-			model.addAlbum(album);
-
-		for (Artist artist : album.getArtists())
-			model.linkArtistAlbum(utils.getOrMakeArtist(artist), album);
-
-		List<Track> albumTracks = sp.getAlbumTracks(album.getId());
-
-		for (Track spTrack : albumTracks) {
-			Track track = loadTrack(spTrack);
-			track.setAlbum(album);
-			model.patchTrack(track);
-		}
-
-		album.setShallow(false);
-		album.setCount(albumTracks.size());
-
-		for (Artist artist : album.getArtists())
-			updateArtistStats(artist);
-		
-		album = model.patchAlbum(album);
-		return album;
-
 	}
 
 	/**
@@ -109,33 +53,66 @@ public class Controller {
 		logger.info("Loading %s (force=%s)", spId, force);
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_START, null, true);
 
-		Artist artist = utils.getOrMakeArtist(spId);
+		var artist = toArtist(sp.getArtist(spId));
+		if (!model.has(Artist.class, spId))
+			model.getOrMake(Artist.class, artist);
 
-		// Load albums
-		List<Album> albums = sp.getSimplifiedAlbums(artist.getId());
+		Set<Artist> impactedArtists = new HashSet<>();
+		// Collect albums
+		List<AlbumSimplified> spAlbums = sp.getSimplifiedAlbums(spId);
 
-		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, albums.size());
-		for (Album album : albums) {
-			if ((model.getAlbum(album.getId())) == null) {
-				album = loadAlbum(album);
-				for (Track track : album.getTracks()) {
-					for (var trackArtist : model.getArtistsForTrack(track))
-						model.linkArtistAlbum(trackArtist, album);
+		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spAlbums.size());
+		for (var spAlbum : spAlbums) {
+			if (model.has(Album.class, spAlbum.getId())) {
+				// Register album
+				var album = model.getOrMake(Album.class, toAlbum(spAlbum));
+
+				// Register tracks
+				List<TrackSimplified> spTracks = sp.getAlbumTracks(spAlbum.getId());
+				for (var spTrack : spTracks) {
+					var track = model.getOrMake(Track.class, toTrack(spTrack));
+					StringBuilder sb = new StringBuilder();
+					for (var spArtist : spTrack.getArtists()) {
+						var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
+						// Link track to artist
+						model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
+						// Link artist to album
+						model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
+						impactedArtists.add(trackArtist);
+						if (!sb.isEmpty())
+							sb.append(":");
+						sb.append(trackArtist.getName());
+					}
+					// Link track to album
+					track.setAlbum(album);
+					// Update track artist shortcut
+					track.setArtistNames(sb.toString());
+					model.patch(Track.class, track);
 				}
+
+				// Mark album as fully loaded
+				album.setShallow(false);
+				album.setCount(spTracks.size());
 			}
 			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}
 
-		// Update completion
-		updateArtistStats(artist);
+		// Refresh impacted artists stats
+		for (var impactedArtist : impactedArtists) {
+			updateArtistStats(impactedArtist);
+		}
 
+		// Mark artist as fully loaded
 		artist.setShallow(false);
-		artist = model.patchArtist(artist);
+		model.patch(Artist.class, artist);
 
 		// Get related artists
-		for (var related : sp.getRelatedArtists(artist.getId())) {
-			model.linkArtistArtist(artist, utils.getOrMakeArtist(related));
+		for (var spRelated : sp.getRelatedArtists(artist.getId())) {
+			var related = toArtist(spRelated);
+			model.getOrMake(Artist.class, related);
+			model.getOrMake(ArtistArtist.class, new ArtistArtist(artist, related));
 		}
+
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		logger.info("Loading %s done.", spId);
 	}
@@ -144,33 +121,34 @@ public class Controller {
 		Set<String> followed = new HashSet<>(sp.getFollowed().stream().map(artist -> artist.getId()).toList());
 
 		int i = 1;
+		// Load followed
 		for (String spId : followed) {
-			if (model.getArtist(spId) == null) {
+			if (model.has(Artist.class, spId) == false) {
 				logger.info("Loading %d of %d", i++, followed.size());
 				loadArtist(spId, false);
 			}
 		}
-
-		for (Artist artist : model.getArtists()) {
+		// Update followed/unfollowed
+		for (Artist artist : model.getDao(Artist.class).queryForAll()) {
 			if (followed.contains(artist.getId()) && !artist.isFollowed()) {
 				artist.setFollowed(true);
-				model.patchArtist(artist);
+				model.patch(Artist.class, artist);
 			} else if (!followed.contains(artist.getId()) && artist.isFollowed()) {
 				artist.setFollowed(false);
-				model.patchArtist(artist);
+				model.patch(Artist.class, artist);
 			}
 		}
 	}
 
 	public void createPlaylistForArtist(Artist artist, boolean onlyKnown)
 			throws SQLException, ParseException, SpotifyWebApiException, IOException {
-		List<Track> tracks = model.getAlbumsForArtist(artist).stream().map(album -> album.getTracks())
-				.flatMap(c -> c.stream()).toList();
+		Stream<Track> tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
+				.map(aa -> aa.getTrack());
 		if (onlyKnown) {
-			tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
+			tracks = tracks.filter(track -> track.getTag() == Tags.NEW);
 		}
-		sp.createPlaylistWithTracks("mn_" + artist.getName(), tracks, true);
-		markKnown(tracks);
+		sp.createPlaylistWithTracks("mn_" + artist.getName(), tracks.toList(), true);
+		markKnown(tracks.toList());
 	}
 
 	public void createPlaylistForAlbum(Album album, boolean onlyKnown)
@@ -187,8 +165,10 @@ public class Controller {
 		Set<Artist> artists = new HashSet<Artist>();
 		for (var track : tracks) {
 			track.setTag(Tags.KNOW);
-			model.patchTrack(track);
-			artists.addAll(model.getArtistsForTrack(track));
+			model.patch(Track.class, track);
+			Stream<Artist> trackArtists = model.getDao(ArtistTrack.class).queryForEq("track_id", track.getId()).stream()
+					.map(aa -> aa.getArtist());
+			artists.addAll(trackArtists.toList());
 		}
 		for (var artist : artists)
 			updateArtistStats(artist);
@@ -196,12 +176,16 @@ public class Controller {
 
 	public void updateArtistStats(Artist artist) throws SQLException {
 		pcs().firePropertyChange(ARTIST_UPDATE_START, false, true);
-		var tracks = model.getTracksForArtist(artist);
-		artist.setCompletion(CompletionUtils.getCompletion(tracks));
-		artist = model.patchArtist(artist);
-		for (var album : model.getAlbumsForArtist(artist)) {
+		Stream<Track> tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
+				.map(aa -> aa.getTrack());
+		artist.setCompletion(CompletionUtils.getCompletion(tracks.toList()));
+		model.patch(Artist.class, artist);
+
+		Stream<Album> albums = model.getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId()).stream()
+				.map(aa -> aa.getAlbum());
+		for (var album : albums.toList()) {
 			album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
-			model.patchAlbum(album);
+			model.patch(Album.class, album);
 		}
 		pcs().firePropertyChange(ARTIST_UPDATE_END, false, true);
 	}

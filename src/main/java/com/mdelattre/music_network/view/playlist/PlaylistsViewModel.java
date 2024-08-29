@@ -102,7 +102,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		} else if (evt.getPropertyName() == Event.BackendReady) {
 			clear();
 			try {
-				playlists.addAll(model().getPlaylists());
+				playlists.addAll(model().getAll(Playlist.class));
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();

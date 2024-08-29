@@ -27,7 +27,7 @@ public class Converters {
 	}
 
 	public static Track toTrack(TrackSimplified spTrack) {
-		return new Track(spTrack.getId(), spTrack.getName(), spTrack.getUri()).setArtists(toArtists(spTrack.getArtists()));
+		return new Track(spTrack.getId(), spTrack.getName(), spTrack.getUri());
 	}
 
 	public static Track toTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) {
