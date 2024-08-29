@@ -59,6 +59,10 @@ public class ControllerTest {
 		return new Album("id" + idx, "name" + idx, "uri" + idx);
 	}
 
+	private List<Album> albums(int... idx) {
+		return Arrays.stream(idx).boxed().map(id -> album(id)).toList();
+	}
+
 	private Track track(int idx) {
 		return new Track("id" + idx, "name" + idx, "uri" + idx);
 	}
@@ -94,13 +98,13 @@ public class ControllerTest {
 		}
 		// 2 Artists
 		{
-			Track src = track(2).setArtists(artists(1,2)));
+			Track src = track(2).setArtists(artists(1, 2));
 			Track res = assertDoesNotThrow(() -> ctl.loadTrack(src));
 			// Track is in model
 			assertNotNull(model.getTrack(src.getId()));
 			// Artists are in model
-			assertTrue(model.getArtist(artist(1).getId()) != null);   
-			assertTrue(model.getArtist(artist(2).getId()) != null);   
+			assertTrue(model.getArtist(artist(1).getId()) != null);
+			assertTrue(model.getArtist(artist(2).getId()) != null);
 			// Track links to artist
 			assertEquals(res.getArtistIds(), Arrays.asList(artist(1).getName(), artist(2).getName()));
 			List<Artist> at = model.getArtistsForTrack(res);
@@ -127,9 +131,9 @@ public class ControllerTest {
 		// Album is in model
 		assertTrue(model.getAlbum(album.getId()) != null);
 		// Artists are in model
-		assertTrue(model.getArtist(artist(1).getId()) != null);   
-		assertTrue(model.getArtist(artist(2).getId()) != null);   
-		assertTrue(model.getArtist(artist(3).getId()) != null);   
+		assertTrue(model.getArtist(artist(1).getId()) != null);
+		assertTrue(model.getArtist(artist(2).getId()) != null);
+		assertTrue(model.getArtist(artist(3).getId()) != null);
 		// Album links to artists
 		List<Artist> at = model.getArtistsForAlbum(album);
 		assertTrue(at.size() == 3);
@@ -146,15 +150,58 @@ public class ControllerTest {
 		assertTrue(album.isShallow() == false);
 	}
 
+	@Test
+	public void test_loadArtist() throws Exception {
+		when(sp.getArtist(artist(1).getId())).thenReturn(artist(1));
+		var albums = albums(1,2);
+		albums.get(0).setArtists(artists(1,2,3));
+		albums.get(1).setArtists(artists(1));
+		when(sp.getSimplifiedAlbums(artist(1).getId())).thenReturn(albums);
+		when(sp.getRelatedArtists(artist(1).getId())).thenReturn(artists(11,12,13));
+		// Load Artist 1
+		var id = artist(1).getId();
+		ctl.loadArtist(id, false);
+		// Artists are in model
+		assertTrue(model.getArtist(artist(1).getId()) != null);   
+		assertTrue(model.getArtist(artist(2).getId()) != null);   
+		assertTrue(model.getArtist(artist(3).getId()) != null);   
+		// Albums are in model
+		assertTrue(model.getAlbum(album(1).getId()) != null);   
+		assertTrue(model.getAlbum(album(2).getId()) != null);   
+		// Tracks link to album
+		assertEquals(album(1), model.getTrack(track(1).getId()).getAlbum() );
+		assertEquals(album(1), model.getTrack(track(2).getId()).getAlbum() );
+		assertEquals(album(1), model.getTrack(track(3).getId()).getAlbum() );
+		assertEquals(album(2), model.getTrack(track(4).getId()).getAlbum() );
+		// Artists link to albums (there can be uncredited album artists)
+		assertEquals(albums(1,2), model.getAlbumsForArtist(artist(1)));
+		assertEquals(albums(1), model.getAlbumsForArtist(artist(2)));
+		assertEquals(albums(1), model.getAlbumsForArtist(artist(3)));
+		// Artist data is correct
+		assertEquals(false, model.getArtist(artist(1).getId()).isShallow() );   
+		assertEquals(true,  model.getArtist(artist(2).getId()).isShallow() );   
+		assertEquals(true,  model.getArtist(artist(3).getId()).isShallow() );   
+		assertEquals(3, model.getArtist(artist(1).getId()).getTracksCount() );   
+		assertEquals(2,  model.getArtist(artist(2).getId()).getTracksCount() );   
+		assertEquals(1,  model.getArtist(artist(3).getId()).getTracksCount() );   
+		
+		
+	}
+
 	public class GetAlbumTracksAnswer implements Answer<List<Track>> {
 
 		@Override
 		public List<Track> answer(InvocationOnMock invocation) throws Throwable {
 			switch ((String) invocation.getArgument(0)) {
 			case "id1":
-				List<Track> tracks = Arrays.asList(track(1).setArtists(artists(1)), track(2).setArtists(artists(1, 2)),
+				List<Track> tracks1 = Arrays.asList(
+						track(1).setArtists(artists(1)), 
+						track(2).setArtists(artists(1, 2)),
 						track(3).setArtists(artists(2, 3)));
-				return tracks;
+				return tracks1;
+			case "id2":
+				List<Track> tracks2 = Arrays.asList(track(4).setArtists(artists(1)));
+				return tracks2;
 			}
 			return null;
 		}

@@ -269,8 +269,8 @@ public class ModelTest implements PropertyChangeListener {
 		model.linkArtistTrack(a1, t2);
 		model.linkArtistTrack(a2, t3);
 		model.linkArtistTrack(a2, t4);
-		assertEquals(model.getTracksForArtist(a1), Arrays.asList(t1,t2));
-		assertEquals(model.getTracksForArtist(a2), Arrays.asList(t3,t4));
+		assertEquals(Arrays.asList(t1,t2), model.getTracksForArtist(a1));
+		assertEquals(Arrays.asList(t3,t4), model.getTracksForArtist(a2));
 
 		// Can list tracks to multiple artist
 		model.linkArtistTrack(a1, t5);
@@ -287,9 +287,11 @@ public class ModelTest implements PropertyChangeListener {
 		assertThrows(ModelException.class, ()->{model.linkArtistTrack(a2,t1);});
 		
 		// Can duplicate existing link
+		a1.setTrackCount(0);
 		var link = model.linkArtistTrack(a1, t1);
+		assertEquals(1, model.getArtist(a1.getId()).getTracksCount());
 		assertEquals(link, model.linkArtistTrack(a1, t1));
-		
+		assertEquals(1, model.getArtist(a1.getId()).getTracksCount());
 	}
 
 
@@ -376,10 +378,13 @@ public class ModelTest implements PropertyChangeListener {
 		model.addTrack(t1);
 		assertThrows(ModelException.class, ()->{model.linkPlaylistTrack(a1,t2);});
 		assertThrows(ModelException.class, ()->{model.linkPlaylistTrack(a2,t1);});
-		
+
 		// Can duplicate existing link
+		a1.setTrackCount(0);
 		var link = model.linkPlaylistTrack(a1, t1);
+		assertEquals(1, model.getPlaylist(a1.getId()).getTracksCount());
 		assertEquals(link, model.linkPlaylistTrack(a1, t1));
+		assertEquals(1, model.getPlaylist(a1.getId()).getTracksCount());
 		
 	}
 	

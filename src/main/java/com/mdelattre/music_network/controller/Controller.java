@@ -112,12 +112,12 @@ public class Controller {
 		Artist artist = utils.getOrMakeArtist(spId);
 
 		// Load albums
-		List<AlbumSimplified> albumSimplifieds = sp.getSimplifiedAlbums(artist.getId());
+		List<Album> albums = sp.getSimplifiedAlbums(artist.getId());
 
-		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, albumSimplifieds.size());
-		for (AlbumSimplified albumSimplified : albumSimplifieds) {
-			if ((model.getAlbum(albumSimplified.getId())) == null) {
-				Album album = loadAlbum(albumSimplified);
+		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, albums.size());
+		for (Album album : albums) {
+			if ((model.getAlbum(album.getId())) == null) {
+				album = loadAlbum(album);
 				for (Track track : album.getTracks()) {
 					for (var trackArtist : model.getArtistsForTrack(track))
 						model.linkArtistAlbum(trackArtist, album);
@@ -198,7 +198,6 @@ public class Controller {
 		pcs().firePropertyChange(ARTIST_UPDATE_START, false, true);
 		var tracks = model.getTracksForArtist(artist);
 		artist.setCompletion(CompletionUtils.getCompletion(tracks));
-		artist.setTrackCount(tracks.size());
 		artist = model.patchArtist(artist);
 		for (var album : model.getAlbumsForArtist(artist)) {
 			album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
