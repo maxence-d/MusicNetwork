@@ -1,6 +1,7 @@
 package com.mdelattre.music_network.view.album;
 
 import static com.mdelattre.music_network.Main.model;
+import static com.mdelattre.music_network.view.GuiEvents.*;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -77,29 +78,21 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		try {
-			if (evt.getPropertyName() == GuiEvents.ARTIST_SELECTED) {
-				if (evt.getNewValue() == null) {
-					artist = null;
-					albums.clear();
-				} else {
-					artist = (Artist) evt.getNewValue();
-					albums.clear();
-					model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa));
-					fireTableDataChanged();
-				}
-			} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
-				clear();
+			final String name = evt.getPropertyName();
+
+			switch (name) {
+			case ARTISTS_SELECTED:
+				albums.clear();
 				List<Artist> artists = (List<Artist>) evt.getNewValue();
-				artists.forEach(artist -> {
-					try {
-						model().getAlbumsForArtist(artist).forEach(aa -> albums.add(aa));
-					} catch (SQLException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
-				});
+				for (var artist : artists) {
+					albums.addAll(model().getAlbumsForArtist(artist));
+
+				}
 				fireTableDataChanged();
-			} else if (evt.getPropertyName() == Event.AlbumsPatched) {
+				break;
+			}
+
+			if (evt.getPropertyName() == Event.AlbumsPatched) {
 				List<Album> albums = (List<Album>) evt.getNewValue();
 				albums.forEach(album -> {
 					int index = this.albums.indexOf(album);
@@ -107,18 +100,12 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 						this.albums.set(index, album);
 						fireTableRowsUpdated(index, index);
 					}
-						
+
 				});
 			}
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-	}
 
-	public void clear() {
-		albums.clear();
-		fireTableDataChanged();
 	}
-
 }

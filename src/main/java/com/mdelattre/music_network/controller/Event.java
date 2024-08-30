@@ -18,8 +18,5 @@ public class Event {
 	public final static String PlaylistsAdded = "PlaylistsAdded";
 	public final static String PlaylistsPatched = "PlaylistsPatched";
 	public final static String PlaylistsDeleted = "PlaylistsDeleted";
-	
-	private Event() {
-		
-	}
+
 }
