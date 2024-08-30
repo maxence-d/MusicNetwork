@@ -5,6 +5,7 @@ import static com.mdelattre.music_network.controller.Converters.*;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -150,15 +151,23 @@ public class Controller {
 		}
 	}
 
-	public void createPlaylistForArtist(Artist artist, boolean onlyKnown)
-			throws SQLException, ParseException, SpotifyWebApiException, IOException {
-		Stream<Track> tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
-				.map(aa -> aa.getTrack());
-		if (onlyKnown) {
-			tracks = tracks.filter(track -> track.getTag() == Tags.NEW);
+
+	public void createPlaylistForArtist(Artist artist, boolean onlyNew, boolean authoring) throws SQLException, ParseException, SpotifyWebApiException, IOException {
+		List<Track> tracks = new ArrayList<>();
+		if (authoring) {
+			tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
+					.map(aa -> aa.getTrack()).toList();
+		} else {
+			List<Album> albums = model.getAlbumsForArtist(artist);
+			for (var album : albums) {
+				tracks.addAll(album.getTracks());
+			}
 		}
-		sp.createPlaylistWithTracks("mn_" + artist.getName(), tracks.toList(), true);
-		markKnown(tracks.toList());
+		if (onlyNew) {
+			tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
+		}
+		sp.createPlaylistWithTracks("mn_" + artist.getName(), tracks, true);
+		markKnown(tracks);
 	}
 
 	public void createPlaylistForAlbum(Album album, boolean onlyKnown)

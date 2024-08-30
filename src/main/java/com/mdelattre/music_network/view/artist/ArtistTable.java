@@ -58,14 +58,9 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	private boolean hideUnknown;
 	private boolean hideComplete;
 	private boolean followedOnly;
-	ProgressMonitor artistMonitor = new ProgressMonitor(null, "Loading artists...", "", 0, 100);
-	ProgressMonitor albumMonitor = new ProgressMonitor(null, "Loading albums...", "", 0, 100);
 
-	int progressArtist = 0;
-	int progressAlbum = 0;
 
 	public ArtistTable() {
-		var this_ = this;
 		artistTableModel = new ArtistsViewModel();
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
@@ -83,163 +78,12 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		setFillsViewportHeight(true);
 		getTableHeader().setReorderingAllowed(false);
 
-		final JPopupMenu popupMenu = new JPopupMenu();
-
-		JMenuItem completeMenu = new JMenuItem("Load artist");
-		completeMenu.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				loadArtist(false);
-			}
-		});
-		popupMenu.add(completeMenu);
-
-		JMenuItem loadForce = new JMenuItem("Load artist (force)");
-		loadForce.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				loadArtist(true);
-			}
-		});
-		popupMenu.add(loadForce);
-
-		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed");
-		createPlaylist.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				for (int row : getSelectedRows()) {
-					try {
-						Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
-								false);
-					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					}
-				}
-
-			}
-		});
-		popupMenu.add(createPlaylist);
-
-		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (only not known)");
-		createPlaylistFiltered.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				for (int row : getSelectedRows()) {
-					try {
-						Main.controller().createPlaylistForArtist(artistTableModel.getAt(convertRowIndexToModel(row)),
-								true);
-					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					}
-				}
-			}
-		});
-		popupMenu.add(createPlaylistFiltered);
-
-		JMenuItem openArtistUrl = new JMenuItem("Open artist URL");
-		openArtistUrl.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
-				Desktop desktop = java.awt.Desktop.getDesktop();
-				try {
-					desktop.browse(new URI(String.format("https://open.spotify.com/artist/%s", artist.getId())));
-				} catch (IOException | URISyntaxException e1) {
-					logger.exception(e1);
-				}
-			}
-		});
-		popupMenu.add(openArtistUrl);
-
-		JMenuItem extractPlaylists = new JMenuItem("Extract playlists");
-		extractPlaylists.addActionListener(new ActionListener() {
-			@SuppressWarnings("deprecation")
-			@Override
-			public void actionPerformed(ActionEvent e) {
-
-				Artist artist = artistTableModel.getAt(convertRowIndexToModel(getSelectedRow()));
-				ChromeOptions options = new ChromeOptions();
-				options.addArguments("--remote-allow-origins=*");
-				System.setProperty("webdriver.chrome.driver", "c:\\chromedriver.exe");
-				WebDriver driver = new ChromeDriver(options);
-				driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
-				driver.manage().window().maximize();
-				driver.get("https://open.spotify.com/artist/" + artist.getId() + "/discovered-on");
-				try {
-					Thread.sleep(2000);
-				} catch (InterruptedException ex) {
-					// TODO Auto-generated catch block
-					ex.printStackTrace();
-				}
-
-				var doc = Jsoup.parse(driver.getPageSource());
-				Elements links = doc.select("a[href]");
-				List<Element> links_filtered = links.stream().filter(link -> link.attr("href").contains("playlist"))
-						.toList();
-				driver.close();
-
-				var playlists = links_filtered.stream().map(link -> {
-					return link.attr("href").replaceAll("/playlist/", "");
-				}).collect(Collectors.toSet());
-
-				class Task extends SwingWorker<Void, Void> {
-					@Override
-					public Void doInBackground() {
-						int i = 0;
-						for (var playlist : playlists) {
-							Main.controller().loadPlaylist(playlist);
-							setProgress(++i);
-						}
-						return null;
-					}
-
-					@Override
-					public void done() {
-						Main.controller().setPlaylistExtracted(artist, true);
-					}
-				}
-
-				artistMonitor.setProgress(0);
-				artistMonitor.setMaximum(playlists.size());
-
-				Task task = new Task();
-				task.addPropertyChangeListener(this_);
-				task.execute();
-			}
-		});
-		popupMenu.add(extractPlaylists);
+		final JPopupMenu popupMenu = new ArtistPopupMenu(this);
 
 		setComponentPopupMenu(popupMenu);
 
 		setFilters();
 		pcs.addPropertyChangeListener(this);
-	}
-
-	private void loadArtist(boolean force) {
-
-		final List<String> ids = getSelected().stream().map(a -> a.getId()).toList();
-		class Task extends SwingWorker<Void, Void> {
-			@Override
-			public Void doInBackground() {
-				try {
-					Main.controller().loadArtists(ids, force);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-				return null;
-			}
-
-			@Override
-			public void done() {
-
-			}
-		}
-
-		Task task = new Task();
-		task.addPropertyChangeListener(this);
-		task.execute();
 	}
 
 	public ArtistsViewModel getModel() {
@@ -250,6 +94,9 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		List<Artist> artists = Arrays.stream(getSelectedRows()).boxed()
 				.map(row -> artistTableModel.getAt(convertRowIndexToModel(row))).toList();
 		return artists;
+	}
+	public List<String> getSelectedIds() {
+		return getSelected().stream().map(a -> a.getId()).toList();
 	}
 
 	@Override
@@ -267,24 +114,6 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		case CB_FOLLOWED_ONLY:
 			followedOnly = (boolean) evt.getNewValue();
 			artistTableModel.fireTableDataChanged();
-			break;
-		case ARTIST_LOAD_START:
-			progressArtist = 0;
-			artistMonitor.setMaximum((int) evt.getNewValue());
-			break;
-		case ARTIST_LOAD_END:
-			artistMonitor.setProgress(++progressArtist);
-			var artistNote = String.format("Loading artist...(%d/%d)", progressArtist, artistMonitor.getMaximum());
-			artistMonitor.setNote(artistNote);
-			break;
-		case ALBUMS_LOAD_START:
-			progressAlbum = 0;
-			albumMonitor.setMaximum((int) evt.getNewValue());
-			break;
-		case ALBUMS_LOAD_END:
-			albumMonitor.setProgress(++progressAlbum);
-			var albumNote = String.format("Loading album...(%d/%d)", progressAlbum, albumMonitor.getMaximum());
-			albumMonitor.setNote(albumNote);
 			break;
 		}
 	}
