@@ -97,6 +97,15 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
+		}else if (evt.getPropertyName() == Event.ModelUpdated) {
+			if(evt.getNewValue() instanceof Artist artist) {
+				int row = getIndexOf(artist);
+				if(row != -1) {
+					artists.set(row, artist);
+					fireTableRowsUpdated(row, row);
+				}
+					
+			}
 		}
 	}
 

@@ -127,6 +127,19 @@ public class Model {
 	}
 
 	/**
+	 * Refreshes the in-memory object with the database object
+	 * 
+	 * @param <T>
+	 * @param clazz
+	 * @param id
+	 * @return
+	 * @throws SQLException
+	 */
+	public <T> void refresh(Class<T> clazz, T item) throws SQLException {
+		getDao(clazz).refresh(item);
+	}
+
+	/**
 	 * Returns all elements in the model.
 	 * 
 	 * @param <T>
@@ -167,8 +180,8 @@ public class Model {
 	 * @throws SQLException
 	 */
 	public <T> void patch(Class<T> clazz, T item) throws SQLException {
-		getDao(clazz).update(item);
-		pcs.firePropertyChange(Event.ModelAdded, null, item);
+		int res = getDao(clazz).update(item);
+		pcs.firePropertyChange(Event.ModelUpdated, null, item);
 	}
 
 	public List<Album> getAlbumsForArtist(Artist artist) throws SQLException {

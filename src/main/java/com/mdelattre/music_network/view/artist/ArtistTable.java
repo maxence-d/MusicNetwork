@@ -39,6 +39,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 
 import com.mdelattre.music_network.Main;
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Artist;
@@ -59,6 +60,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	ProgressMonitor progressMonitor = new ProgressMonitor(null, "Running a Long Task", "", 0, 100);
 
 	int progress = 0;
+
 	public ArtistTable() {
 		var this_ = this;
 		artistTableModel = new ArtistsViewModel();
@@ -94,32 +96,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		completeMenu.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-
-					class Task extends SwingWorker<Void, Void> {
-						@Override
-						public Void doInBackground() {
-							try {
-								Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)).getId(),
-										false);
-							} catch (Exception e) {
-								// TODO Auto-generated catch block
-								e.printStackTrace();
-							}
-							return null;
-						}
-
-						@Override
-						public void done() {
-
-						}
-					}
-
-					Task task = new Task();
-					task.addPropertyChangeListener(this_);
-					task.execute();
-				}
+				loadArtist(false);
 			}
 		});
 		popupMenu.add(completeMenu);
@@ -128,18 +105,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		loadForce.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				int[] rows = getSelectedRows();
-				for (int row : rows) {
-					try {
-						Main.controller().loadArtist(artistTableModel.getAt(convertRowIndexToModel(row)), true);
-						pcs.firePropertyChange(GuiEvents.ARTIST_SELECTED, null,
-								artistTableModel.getAt(convertRowIndexToModel(row)));
-
-					} catch (Exception e2) {
-						// TODO: handle exception
-					}
-					;
-				}
+				loadArtist(true);
 			}
 		});
 		popupMenu.add(loadForce);
@@ -311,6 +277,33 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 		((TableRowSorter<ArtistsViewModel>) getRowSorter()).setRowFilter(RowFilter.andFilter(filters));
 	}
 
+	private void loadArtist(boolean force) {
+		int[] rows = getSelectedRows();
+		for (int row : rows) {
+			class Task extends SwingWorker<Void, Void> {
+				@Override
+				public Void doInBackground() {
+					try {
+						var id = artistTableModel.getAt(convertRowIndexToModel(row)).getId();
+						Main.controller().loadArtist(id, force);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					return null;
+				}
+
+				@Override
+				public void done() {
+
+				}
+			}
+
+			Task task = new Task();
+			task.addPropertyChangeListener(this);
+			task.execute();
+		}
+	}
+
 	public ArtistsViewModel getModel() {
 		return artistTableModel;
 	}
@@ -345,29 +338,22 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			}
 			pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 		}
-
 		if (evt.getPropertyName() == ARTIST_LOAD_START) {
 			progress = 0;
 			progressMonitor.setProgress(progress);
 			progressMonitor.setNote("Loading artist...");
-		}
-		else if (evt.getPropertyName() == ARTIST_LOAD_END) {
+		} else if (evt.getPropertyName() == ARTIST_LOAD_END) {
 			progressMonitor.close();
-		}
-		else if (evt.getPropertyName() == ARTIST_UPDATE_START) {
+		} else if (evt.getPropertyName() == ARTIST_UPDATE_START) {
 			progressMonitor.setNote("Updating artist...");
-		}
-		else if (evt.getPropertyName() == ARTIST_UPDATE_END) {
-		}
-		else if (evt.getPropertyName() == ALBUMS_LOAD_START) {
-			progressMonitor.setMaximum((int)evt.getNewValue());
-		}
-		else if (evt.getPropertyName() == ALBUMS_LOAD_END) {
+		} else if (evt.getPropertyName() == ARTIST_UPDATE_END) {
+		} else if (evt.getPropertyName() == ALBUMS_LOAD_START) {
+			progressMonitor.setMaximum((int) evt.getNewValue());
+		} else if (evt.getPropertyName() == ALBUMS_LOAD_END) {
 			progress++;
 			progressMonitor.setProgress(progress);
 			progressMonitor.setNote(String.format("Loading album...(%d/%d)", progress, progressMonitor.getMaximum()));
-		}
-
+		} 
 	}
 
 }

@@ -63,7 +63,7 @@ public class Controller {
 
 		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spAlbums.size());
 		for (var spAlbum : spAlbums) {
-			if (model.has(Album.class, spAlbum.getId())) {
+			if ((force == true) || (model.has(Album.class, spAlbum.getId()))) {
 				// Register album
 				var album = model.getOrMake(Album.class, toAlbum(spAlbum));
 
@@ -103,6 +103,7 @@ public class Controller {
 		}
 
 		// Mark artist as fully loaded
+		model.refresh(Artist.class, artist);
 		artist.setShallow(false);
 		model.patch(Artist.class, artist);
 
@@ -131,9 +132,11 @@ public class Controller {
 		// Update followed/unfollowed
 		for (Artist artist : model.getDao(Artist.class).queryForAll()) {
 			if (followed.contains(artist.getId()) && !artist.isFollowed()) {
+				model.refresh(Artist.class, artist);
 				artist.setFollowed(true);
 				model.patch(Artist.class, artist);
 			} else if (!followed.contains(artist.getId()) && artist.isFollowed()) {
+				model.refresh(Artist.class, artist);
 				artist.setFollowed(false);
 				model.patch(Artist.class, artist);
 			}
@@ -176,9 +179,10 @@ public class Controller {
 
 	public void updateArtistStats(Artist artist) throws SQLException {
 		pcs().firePropertyChange(ARTIST_UPDATE_START, false, true);
-		Stream<Track> tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
-				.map(aa -> aa.getTrack());
-		artist.setCompletion(CompletionUtils.getCompletion(tracks.toList()));
+		List<Track> tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
+				.map(aa -> aa.getTrack()).toList();
+		artist.setCompletion(CompletionUtils.getCompletion(tracks));
+		artist.setTrackCount((int) tracks.size());
 		model.patch(Artist.class, artist);
 
 		Stream<Album> albums = model.getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId()).stream()
@@ -235,10 +239,6 @@ public class Controller {
 
 	}
 
-	public void loadArtist(Artist at, boolean force) {
-		// TODO Auto-generated method stub
-
-	}
 
 	public void inputPlaylist(String line) {
 		// TODO Auto-generated method stub

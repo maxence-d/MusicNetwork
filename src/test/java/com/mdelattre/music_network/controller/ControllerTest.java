@@ -2,6 +2,7 @@ package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.Utils.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
@@ -45,6 +46,11 @@ public class ControllerTest {
 
 	@Test
 	public void test_loadArtist() throws Exception {
+
+		var a1 = artist(1);
+		var a2 = artist(1);
+		a2.setTrackCount(5);
+		assertEquals(a1, a2);
 	}
 
 	public class GetAlbumTracksAnswer implements Answer<List<Track>> {
