@@ -57,9 +57,11 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	private boolean hideUnknown;
 	private boolean hideComplete;
 	private boolean followedOnly;
-	ProgressMonitor progressMonitor = new ProgressMonitor(null, "Running a Long Task", "", 0, 100);
+	ProgressMonitor artistMonitor = new ProgressMonitor(null, "Loading artists...", "", 0, 100);
+	ProgressMonitor albumMonitor = new ProgressMonitor(null, "Loading albums...", "", 0, 100);
 
-	int progress = 0;
+	int progressArtist = 0;
+	int progressAlbum = 0;
 
 	public ArtistTable() {
 		var this_ = this;
@@ -217,8 +219,8 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 					}
 				}
 
-				progressMonitor.setProgress(0);
-				progressMonitor.setMaximum(playlists.size());
+				artistMonitor.setProgress(0);
+				artistMonitor.setMaximum(playlists.size());
 
 				Task task = new Task();
 				task.addPropertyChangeListener(this_);
@@ -278,30 +280,30 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	}
 
 	private void loadArtist(boolean force) {
-		int[] rows = getSelectedRows();
-		for (int row : rows) {
-			class Task extends SwingWorker<Void, Void> {
-				@Override
-				public Void doInBackground() {
-					try {
-						var id = artistTableModel.getAt(convertRowIndexToModel(row)).getId();
-						Main.controller().loadArtist(id, force);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					return null;
-				}
 
-				@Override
-				public void done() {
-
+		final List<String> ids = Arrays.stream(getSelectedRows()).boxed()
+				.map(row -> artistTableModel.getAt(convertRowIndexToModel(row)).getId()).toList();
+		class Task extends SwingWorker<Void, Void> {
+			@Override
+			public Void doInBackground() {
+				try {
+					Main.controller().loadArtists(ids, force);
+				} catch (Exception e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
 				}
+				return null;
 			}
 
-			Task task = new Task();
-			task.addPropertyChangeListener(this);
-			task.execute();
+			@Override
+			public void done() {
+
+			}
 		}
+
+		Task task = new Task();
+		task.addPropertyChangeListener(this);
+		task.execute();
 	}
 
 	public ArtistsViewModel getModel() {
@@ -312,7 +314,7 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 	public void propertyChange(PropertyChangeEvent evt) {
 		if ("progress" == evt.getPropertyName()) {
 			int progress = (Integer) evt.getNewValue();
-			progressMonitor.setProgress(progress);
+			artistMonitor.setProgress(progress);
 		}
 		if (evt.getPropertyName() == GuiEvents.CB_ARTIST_HIDE_UNKNOWN) {
 			hideUnknown = (boolean) evt.getNewValue();
@@ -338,22 +340,26 @@ public class ArtistTable extends JTable implements PropertyChangeListener {
 			}
 			pcs.firePropertyChange(LegacyEvents.ARTIST_SELECTED, null, artist);
 		}
-		if (evt.getPropertyName() == ARTIST_LOAD_START) {
-			progress = 0;
-			progressMonitor.setProgress(progress);
-			progressMonitor.setNote("Loading artist...");
-		} else if (evt.getPropertyName() == ARTIST_LOAD_END) {
-			progressMonitor.close();
-		} else if (evt.getPropertyName() == ARTIST_UPDATE_START) {
-			progressMonitor.setNote("Updating artist...");
-		} else if (evt.getPropertyName() == ARTIST_UPDATE_END) {
-		} else if (evt.getPropertyName() == ALBUMS_LOAD_START) {
-			progressMonitor.setMaximum((int) evt.getNewValue());
-		} else if (evt.getPropertyName() == ALBUMS_LOAD_END) {
-			progress++;
-			progressMonitor.setProgress(progress);
-			progressMonitor.setNote(String.format("Loading album...(%d/%d)", progress, progressMonitor.getMaximum()));
-		} 
+		final String name = evt.getPropertyName();
+		switch (name) {
+		case ARTIST_LOAD_START:
+			progressArtist = 0;
+			artistMonitor.setMaximum((int) evt.getNewValue());
+			break;
+		case ARTIST_LOAD_END:
+			artistMonitor.setProgress(++progressArtist);
+			artistMonitor
+					.setNote(String.format("Loading artist...(%d/%d)", progressArtist, artistMonitor.getMaximum()));
+			break;
+		case ALBUMS_LOAD_START:
+			progressAlbum = 0;
+			albumMonitor.setMaximum((int) evt.getNewValue());
+			break;
+		case ALBUMS_LOAD_END:
+			albumMonitor.setProgress(++progressAlbum);
+			albumMonitor.setNote(String.format("Loading album...(%d/%d)", progressAlbum, albumMonitor.getMaximum()));
+			break;
+		}
 	}
 
 }

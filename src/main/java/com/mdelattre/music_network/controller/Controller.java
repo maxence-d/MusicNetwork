@@ -43,6 +43,14 @@ public class Controller {
 		return this;
 	}
 
+	public void loadArtists(List<String> spIds, boolean force) throws Exception {
+		Pcs.pcs().firePropertyChange(ARTIST_LOAD_START, null, spIds.size());
+		for (var spId : spIds) {
+			loadArtist(spId, force);
+			Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
+		}
+	}
+
 	/**
 	 * Add a Artist to the model, and fully load it.
 	 * 
@@ -51,7 +59,6 @@ public class Controller {
 	public void loadArtist(String spId, boolean force) throws Exception {
 		logger.fine("loadArtist: %s", spId);
 		logger.info("Loading %s (force=%s)", spId, force);
-		Pcs.pcs().firePropertyChange(ARTIST_LOAD_START, null, true);
 
 		var artist = toArtist(sp.getArtist(spId));
 		if (!model.has(Artist.class, spId))
@@ -238,7 +245,6 @@ public class Controller {
 		// TODO Auto-generated method stub
 
 	}
-
 
 	public void inputPlaylist(String line) {
 		// TODO Auto-generated method stub
