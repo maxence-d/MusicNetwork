@@ -191,14 +191,17 @@ public class Controller {
 	public void createTopTracksPlaylist(Artist artist)
 			throws SQLException, ParseException, SpotifyWebApiException, IOException {
 		var spTracks = sp.getTopTracks(artist.getId());
+		logger.info(spTracks.size());
 		var trackDao = model.getDao(Track.class);
 		List<Track> tracks = new ArrayList<>();
 		for (var spTrack : spTracks) {
-			tracks.add(trackDao.queryForId(spTrack.getId()));
-		}
-		if (tracks.size() != spTracks.size()) {
-			logger.severe("Some top tracks are not loadede; please load the artist first.");
-			return;
+			var track = trackDao.queryForId(spTrack.getId());
+			if (track == null) {
+				logger.severe("Some top tracks are not loaded; please load the artist first.");
+				logger.severe("Missing track: %s (%s)", spTrack.getName(), spTrack.getId());
+				return;
+			}
+			tracks.add(track);
 		}
 		sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
 		markKnownAndUpdateStats(tracks);
@@ -317,6 +320,10 @@ public class Controller {
 	public void cleanPlaylists() {
 		// TODO Auto-generated method stub
 
+	}
+
+	public void markArtistKnown(Artist artist) throws SQLException {
+		markKnownAndUpdateStats(model.getTracksForArtist(artist));
 	}
 
 }

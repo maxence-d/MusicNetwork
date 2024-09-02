@@ -136,6 +136,22 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 		});
 		popupMenu.add(createTopTracksPlaylist);
 
+		JMenuItem markCompleted = new JMenuItem("Mark completed");
+		markCompleted.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				for (var artist : table.getSelected()) {
+					try {
+						Main.controller().markArtistKnown(artist);
+					} catch (SQLException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
+				}
+			}
+		});
+		popupMenu.add(markCompleted);
+
 		JMenuItem openArtistUrl = new JMenuItem("Open artist URL");
 		openArtistUrl.addActionListener(new ActionListener() {
 			@Override
