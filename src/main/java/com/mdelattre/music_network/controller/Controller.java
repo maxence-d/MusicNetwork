@@ -1,8 +1,16 @@
 package com.mdelattre.music_network.controller;
 
-import static com.mdelattre.music_network.controller.ControllerEvents.*;
-import static com.mdelattre.music_network.controller.Converters.*;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_START;
+import static com.mdelattre.music_network.controller.Converters.toAlbum;
+import static com.mdelattre.music_network.controller.Converters.toArtist;
+import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -151,8 +159,8 @@ public class Controller {
 		}
 	}
 
-
-	public void createPlaylistForArtist(Artist artist, boolean onlyNew, boolean authoring) throws SQLException, ParseException, SpotifyWebApiException, IOException {
+	public void createPlaylistForArtist(Artist artist, boolean onlyNew, boolean authoring)
+			throws SQLException, ParseException, SpotifyWebApiException, IOException {
 		List<Track> tracks = new ArrayList<>();
 		if (authoring) {
 			tracks = model.getDao(ArtistTrack.class).queryForEq("artist_id", artist.getId()).stream()
@@ -167,7 +175,7 @@ public class Controller {
 			tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
 		}
 		sp.createPlaylistWithTracks("mn_" + artist.getName(), tracks, true);
-		markKnown(tracks);
+		markKnownAndUpdateStats(tracks);
 	}
 
 	public void createPlaylistForAlbum(Album album, boolean onlyKnown)
@@ -177,10 +185,26 @@ public class Controller {
 			tracks = tracks.stream().filter(track -> track.getTag() == Tags.NEW).toList();
 		}
 		sp.createPlaylistWithTracks("mn_" + album.getName(), tracks, true);
-		markKnown(tracks);
+		markKnownAndUpdateStats(tracks);
 	}
 
-	public void markKnown(Collection<Track> tracks) throws SQLException {
+	public void createTopTracksPlaylist(Artist artist)
+			throws SQLException, ParseException, SpotifyWebApiException, IOException {
+		var spTracks = sp.getTopTracks(artist.getId());
+		var trackDao = model.getDao(Track.class);
+		List<Track> tracks = new ArrayList<>();
+		for (var spTrack : spTracks) {
+			tracks.add(trackDao.queryForId(spTrack.getId()));
+		}
+		if (tracks.size() != spTracks.size()) {
+			logger.severe("Some top tracks are not loadede; please load the artist first.");
+			return;
+		}
+		sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
+		markKnownAndUpdateStats(tracks);
+	}
+
+	public void markKnownAndUpdateStats(Collection<Track> tracks) throws SQLException {
 		Set<Artist> artists = new HashSet<Artist>();
 		for (var track : tracks) {
 			track.setTag(Tags.KNOW);

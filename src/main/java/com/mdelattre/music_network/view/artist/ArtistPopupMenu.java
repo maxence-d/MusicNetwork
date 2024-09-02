@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -35,7 +34,6 @@ import org.openqa.selenium.chrome.ChromeOptions;
 
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
-import com.mdelattre.music_network.model.Artist;
 
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 
@@ -121,6 +119,22 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 			}
 		});
 		popupMenu.add(createPlaylistFilteredAuthoring);
+
+		JMenuItem createTopTracksPlaylist = new JMenuItem("Create top tracks playlist & mark completed");
+		createTopTracksPlaylist.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				for (var artist : table.getSelected()) {
+					try {
+						Main.controller().createTopTracksPlaylist(artist);
+					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
+				}
+			}
+		});
+		popupMenu.add(createTopTracksPlaylist);
 
 		JMenuItem openArtistUrl = new JMenuItem("Open artist URL");
 		openArtistUrl.addActionListener(new ActionListener() {
