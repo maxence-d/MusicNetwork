@@ -70,8 +70,14 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table.getSelectedRows();
 				for (int row : rows) {
-					Main.controller()
-							.loadArtist(((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)), false);
+					try {
+						Main.controller().loadArtist(
+								((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)).getId(),
+								false);
+					} catch (Exception e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
 		});
@@ -87,8 +93,13 @@ public class RelatedArtistPanel extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 				int[] rows = table_1.getSelectedRows();
 				for (int row : rows) {
-					Main.controller().loadArtist(
-							((SimilarFromModel) table_1.getModel()).getAt(table_1.convertRowIndexToModel(row)), false);
+					try {
+						Main.controller().loadArtist(((SimilarFromModel) table_1.getModel())
+								.getAt(table_1.convertRowIndexToModel(row)).getId(), false);
+					} catch (Exception e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
 		});
