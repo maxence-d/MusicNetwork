@@ -127,7 +127,7 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 				for (var artist : table.getSelected()) {
 					try {
 						Main.controller().createTopTracksPlaylist(artist);
-					} catch (ParseException | SpotifyWebApiException | SQLException | IOException e1) {
+					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}

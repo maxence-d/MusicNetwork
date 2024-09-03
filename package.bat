@@ -1,1 +1,1 @@
-`mvn package -Dmaven.test.skip`
+mvn package -Dmaven.test.skip

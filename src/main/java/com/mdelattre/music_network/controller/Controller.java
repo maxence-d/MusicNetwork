@@ -80,35 +80,7 @@ public class Controller {
 		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spAlbums.size());
 		for (var spAlbum : spAlbums) {
 			if ((force == true) || (model.has(Album.class, spAlbum.getId()))) {
-				// Register album
-				var album = model.getOrMake(Album.class, toAlbum(spAlbum));
-
-				// Register tracks
-				List<TrackSimplified> spTracks = sp.getAlbumTracks(spAlbum.getId());
-				for (var spTrack : spTracks) {
-					var track = model.getOrMake(Track.class, toTrack(spTrack));
-					StringBuilder sb = new StringBuilder();
-					for (var spArtist : spTrack.getArtists()) {
-						var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
-						// Link track to artist
-						model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
-						// Link artist to album
-						model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
-						impactedArtists.add(trackArtist);
-						if (!sb.isEmpty())
-							sb.append(":");
-						sb.append(trackArtist.getName());
-					}
-					// Link track to album
-					track.setAlbum(album);
-					// Update track artist shortcut
-					track.setArtistNames(sb.toString());
-					model.patch(Track.class, track);
-				}
-
-				// Mark album as fully loaded
-				album.setShallow(false);
-				album.setCount(spTracks.size());
+				impactedArtists.addAll(loadAlbum(spAlbum));
 			}
 			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}
@@ -132,6 +104,52 @@ public class Controller {
 
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		logger.info("Loading %s done.", spId);
+	}
+
+	/**
+	 * Add the model and all its tracks to the model. Trace album and tracks to the
+	 * artists involved in the album.
+	 * 
+	 * @param spAlbum
+	 * @return
+	 * @throws SQLException
+	 * @throws ParseException
+	 * @throws SpotifyWebApiException
+	 * @throws IOException
+	 */
+	private Set<Artist> loadAlbum(AlbumSimplified spAlbum)
+			throws SQLException, ParseException, SpotifyWebApiException, IOException {
+		Set<Artist> impactedArtists = new HashSet<>();
+		// Register album
+		var album = model.getOrMake(Album.class, toAlbum(spAlbum));
+
+		// Register tracks
+		List<TrackSimplified> spTracks = sp.getAlbumTracks(spAlbum.getId());
+		for (var spTrack : spTracks) {
+			var track = model.getOrMake(Track.class, toTrack(spTrack));
+			StringBuilder sb = new StringBuilder();
+			for (var spArtist : spTrack.getArtists()) {
+				var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
+				// Link track to artist
+				model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
+				// Link artist to album
+				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
+				impactedArtists.add(trackArtist);
+				if (!sb.isEmpty())
+					sb.append(":");
+				sb.append(trackArtist.getName());
+			}
+			// Link track to album
+			track.setAlbum(album);
+			// Update track artist shortcut
+			track.setArtistNames(sb.toString());
+			model.patch(Track.class, track);
+		}
+
+		// Mark album as fully loaded
+		album.setShallow(false);
+		album.setCount(spTracks.size());
+		return impactedArtists;
 	}
 
 	public void refreshFollowed() throws SQLException, Exception {
@@ -188,18 +206,19 @@ public class Controller {
 		markKnownAndUpdateStats(tracks);
 	}
 
-	public void createTopTracksPlaylist(Artist artist)
-			throws SQLException, ParseException, SpotifyWebApiException, IOException {
+	public void createTopTracksPlaylist(Artist artist) throws Exception {
+		logger.info("Loading %s top tracks...", artist.getName());
 		var spTracks = sp.getTopTracks(artist.getId());
-		logger.info(spTracks.size());
 		var trackDao = model.getDao(Track.class);
 		List<Track> tracks = new ArrayList<>();
 		for (var spTrack : spTracks) {
 			var track = trackDao.queryForId(spTrack.getId());
 			if (track == null) {
-				logger.severe("Some top tracks are not loaded; please load the artist first.");
-				logger.severe("Missing track: %s (%s)", spTrack.getName(), spTrack.getId());
-				return;
+				logger.info("Track %s(%s) is a ghost track, loading its album...", spTrack.getName(), spTrack.getId());
+				Set<Artist> impactedArtists = loadAlbum(spTrack.getAlbum());
+				for (var impactedArtist : impactedArtists)
+					updateArtistStats(impactedArtist);
+				track = trackDao.queryForId(spTrack.getId());
 			}
 			tracks.add(track);
 		}
