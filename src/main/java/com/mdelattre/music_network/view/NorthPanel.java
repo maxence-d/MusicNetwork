@@ -232,7 +232,12 @@ public class NorthPanel extends JPanel {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					Main.controller().inputArtist(textField.getText());
+					try {
+						Main.controller().inputArtist(textField.getText());
+					} catch (Exception e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 					textField.setText("");
 				}
 			}

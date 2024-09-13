@@ -149,6 +149,7 @@ public class Controller {
 		// Mark album as fully loaded
 		album.setShallow(false);
 		album.setCount(spTracks.size());
+		model.patch(Album.class, album);
 		return impactedArtists;
 	}
 
@@ -222,7 +223,7 @@ public class Controller {
 			}
 			tracks.add(track);
 		}
-		sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
+		//sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
 		markKnownAndUpdateStats(tracks);
 	}
 
@@ -306,8 +307,8 @@ public class Controller {
 
 	}
 
-	public void inputArtist(String text) {
-		// TODO Auto-generated method stub
+	public void inputArtist(String text) throws Exception {
+		loadArtist(Sanitizers.cleanUserInput(text), true);
 
 	}
 
