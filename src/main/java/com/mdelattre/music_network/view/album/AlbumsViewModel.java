@@ -8,7 +8,11 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import javax.swing.table.AbstractTableModel;
 
@@ -20,8 +24,8 @@ import com.mdelattre.music_network.view.GuiEvents;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private Artist artist;
-	private List<Album> albums = new ArrayList<>();
+	private Map<Album, Integer> albums = new HashMap<>();
+	private List<Album> albumList = new ArrayList<>();
 	private String[] columnNames = { "Name", "Tracks", "Completion", "Date" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
@@ -58,20 +62,20 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return null;
 		switch (columnIndex) {
 		case 0:
-			return albums.get(rowIndex).getName();
+			return albumList.get(rowIndex).getName();
 		case 1:
-			return albums.get(rowIndex).getTracksCount();
+			return albumList.get(rowIndex).getTracksCount();
 		case 2:
-			return String.format("%d%%", albums.get(rowIndex).getCompletion());
+			return String.format("%d%%", albumList.get(rowIndex).getCompletion());
 		case 3:
-			return albums.get(rowIndex).getDate();
+			return albumList.get(rowIndex).getDate();
 		}
 
 		return null;
 	}
 
 	public Album getAt(int row) {
-		return albums.get(row);
+		return albumList.get(row);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -83,25 +87,37 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			switch (name) {
 			case ARTISTS_SELECTED:
 				albums.clear();
+				albumList.clear();
 				List<Artist> artists = (List<Artist>) evt.getNewValue();
 				for (var artist : artists) {
-					albums.addAll(model().getAlbumsForArtist(artist));
-
+					var als = model().getAlbumsForArtist(artist);
+					als.forEach(album -> {
+						albums.put(album, albums.size());
+						albumList.add(album);
+					});
 				}
 				fireTableDataChanged();
 				break;
 			}
 
-			if (evt.getPropertyName() == Event.AlbumsPatched) {
-				List<Album> albums = (List<Album>) evt.getNewValue();
-				albums.forEach(album -> {
-					int index = this.albums.indexOf(album);
-					if (index != -1) {
-						this.albums.set(index, album);
-						fireTableRowsUpdated(index, index);
-					}
-
-				});
+			if (evt.getPropertyName() == Event.ModelAdded) {
+				var item = evt.getNewValue();
+				if ((item instanceof Album album) && (!albums.containsKey(album))) {
+					albums.put(album, albums.size());
+					albumList.add(album);
+					fireTableRowsInserted(albums.size() - 1, albums.size() - 1);
+				}
+			}
+			if (evt.getPropertyName() == Event.ModelUpdated) {
+				var item = evt.getNewValue();
+				if ((item instanceof Album album) && (albums.containsKey(album))) {
+					Integer index = albums.get(album);
+					albumList.set(index, album);
+					albums.remove(album);
+					albums.put(album, index);
+					
+					fireTableRowsUpdated(albums.get(album), albums.get(album));
+				}
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
