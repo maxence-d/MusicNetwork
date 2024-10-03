@@ -6,9 +6,7 @@ import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOA
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_END;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_START;
-import static com.mdelattre.music_network.controller.Converters.toAlbum;
-import static com.mdelattre.music_network.controller.Converters.toArtist;
-import static com.mdelattre.music_network.controller.Converters.toTrack;
+import static com.mdelattre.music_network.controller.Converters.*;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
@@ -29,6 +27,7 @@ import com.mdelattre.music_network.model.ArtistArtist;
 import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.model.PlaylistTrack;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
@@ -117,8 +116,7 @@ public class Controller {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	private Set<Artist> loadAlbum(AlbumSimplified spAlbum)
-			throws SQLException, ParseException, SpotifyWebApiException, IOException {
+	private Set<Artist> loadAlbum(AlbumSimplified spAlbum) throws Exception {
 		Set<Artist> impactedArtists = new HashSet<>();
 		// Register album
 		var album = model.getOrMake(Album.class, toAlbum(spAlbum));
@@ -126,30 +124,56 @@ public class Controller {
 		// Register tracks
 		List<TrackSimplified> spTracks = sp.getAlbumTracks(spAlbum.getId());
 		for (var spTrack : spTracks) {
-			var track = model.getOrMake(Track.class, toTrack(spTrack));
-			StringBuilder sb = new StringBuilder();
-			for (var spArtist : spTrack.getArtists()) {
-				var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
-				// Link track to artist
-				model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
-				// Link artist to album
-				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
-				impactedArtists.add(trackArtist);
-				if (!sb.isEmpty())
-					sb.append(":");
-				sb.append(trackArtist.getName());
-			}
-			// Link track to album
-			track.setAlbum(album);
-			// Update track artist shortcut
-			track.setArtistNames(sb.toString());
-			model.patch(Track.class, track);
+			impactedArtists.addAll(loadTrack(spTrack, album, null));
 		}
 
 		// Mark album as fully loaded
 		album.setShallow(false);
 		album.setCount(spTracks.size());
 		model.patch(Album.class, album);
+		return impactedArtists;
+	}
+
+	private Set<Artist> loadTrack(se.michaelthelin.spotify.model_objects.specification.PlaylistTrack spPlaylistTrack, Album album, Playlist playlist) throws Exception {
+		var spTrackBuilder = new TrackSimplified.Builder();
+
+		if (spPlaylistTrack.getTrack() instanceof se.michaelthelin.spotify.model_objects.specification.Track track) {
+			var spTrack = spTrackBuilder.setName(track.getName()).setId(track.getId()).setUri(track.getUri())
+					.setArtists(track.getArtists()).build();
+			return loadTrack(spTrack, album, playlist);
+		} else {
+			return new HashSet<>();
+		}
+
+	}
+
+	private Set<Artist> loadTrack(TrackSimplified spTrack, Album album, Playlist playlist) throws Exception {
+		Set<Artist> impactedArtists = new HashSet<>();
+
+		var track = model.getOrMake(Track.class, toTrack(spTrack));
+		StringBuilder sb = new StringBuilder();
+		for (var spArtist : spTrack.getArtists()) {
+			var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
+			// Link track to artist
+			model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
+			if (album != null) {
+				// Link artist to album
+				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
+			}
+			if (playlist != null) {
+				// Link track to playlist
+				model.getOrMake(PlaylistTrack.class, new PlaylistTrack(playlist, track));
+			}
+			impactedArtists.add(trackArtist);
+			if (!sb.isEmpty())
+				sb.append(":");
+			sb.append(trackArtist.getName());
+		}
+		// Link track to album
+		track.setAlbum(album);
+		// Update track artist shortcut
+		track.setArtistNames(sb.toString());
+		model.patch(Track.class, track);
 		return impactedArtists;
 	}
 
@@ -223,7 +247,7 @@ public class Controller {
 			}
 			tracks.add(track);
 		}
-		//sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
+		// sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
 		markKnownAndUpdateStats(tracks);
 	}
 
@@ -254,6 +278,7 @@ public class Controller {
 			album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
 			model.patch(Album.class, album);
 		}
+		
 		pcs().firePropertyChange(ARTIST_UPDATE_END, false, true);
 	}
 
@@ -292,9 +317,26 @@ public class Controller {
 
 	}
 
-	public void loadPlaylist(String playlist) {
-		// TODO Auto-generated method stub
+	public void loadPlaylist(String spId) throws Exception {
+		Set<Artist> impactedArtists = new HashSet<>();
 
+		var spPlaylist = sp.getPlaylist(spId);
+		model.getOrMake(Playlist.class, toPlaylist(spPlaylist));
+		var playlist = model.getOrMake(Playlist.class, toPlaylist(spPlaylist));
+
+		var spPlaylistTracks = sp.getPlaylistTracks(spId);
+		for (var spPlaylistTrack : spPlaylistTracks) {
+			impactedArtists.addAll(loadTrack(spPlaylistTrack, null, playlist));
+		}
+
+		// Mark album as fully loaded
+		playlist.setShallow(false);
+		playlist.setTrackCount(spPlaylistTracks.size());
+		model.patch(Playlist.class, playlist);
+
+		for (var impactedArtist : impactedArtists) {
+			updateArtistStats(impactedArtist);
+		}
 	}
 
 	public void loadPlaylist(Playlist at) {
@@ -302,9 +344,8 @@ public class Controller {
 
 	}
 
-	public void inputPlaylist(String line) {
-		// TODO Auto-generated method stub
-
+	public void inputPlaylist(String line) throws Exception {
+		loadPlaylist(Sanitizers.cleanUserInput(line));
 	}
 
 	public void inputArtist(String text) throws Exception {

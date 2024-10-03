@@ -31,9 +31,9 @@ import com.mdelattre.music_network.legacy.LegacyEvents;
 import madeutils.MadeUtils;
 
 public class NorthPanel extends JPanel {
-	private JTextField textField;
+	private JTextField inputArtist;
 	private PropertyChangeSupport pcs = Pcs.pcs();
-	private JTextField textField_1;
+	private JTextField inputPlaylist;
 
 	/**
 	 * Create the panel.
@@ -141,15 +141,15 @@ public class NorthPanel extends JPanel {
 		gbc_lblNewLabel.gridy = 0;
 		panel.add(lblNewLabel, gbc_lblNewLabel);
 
-		textField = new JTextField();
-		textField.setColumns(10);
+		inputArtist = new JTextField();
+		inputArtist.setColumns(10);
 		GridBagConstraints gbc_textField = new GridBagConstraints();
 		gbc_textField.weightx = 1.0;
 		gbc_textField.insets = new Insets(0, 0, 5, 0);
 		gbc_textField.fill = GridBagConstraints.BOTH;
 		gbc_textField.gridx = 1;
 		gbc_textField.gridy = 0;
-		panel.add(textField, gbc_textField);
+		panel.add(inputArtist, gbc_textField);
 
 		JLabel lblNewLabel_1 = new JLabel("Playlist ID:");
 		GridBagConstraints gbc_lblNewLabel_1 = new GridBagConstraints();
@@ -159,15 +159,15 @@ public class NorthPanel extends JPanel {
 		gbc_lblNewLabel_1.gridy = 1;
 		panel.add(lblNewLabel_1, gbc_lblNewLabel_1);
 
-		textField_1 = new JTextField();
+		inputPlaylist = new JTextField();
 		GridBagConstraints gbc_textField_1 = new GridBagConstraints();
 		gbc_textField_1.weightx = 1.0;
 		gbc_textField_1.insets = new Insets(0, 0, 5, 0);
 		gbc_textField_1.fill = GridBagConstraints.HORIZONTAL;
 		gbc_textField_1.gridx = 1;
 		gbc_textField_1.gridy = 1;
-		panel.add(textField_1, gbc_textField_1);
-		textField_1.setColumns(10);
+		panel.add(inputPlaylist, gbc_textField_1);
+		inputPlaylist.setColumns(10);
 
 		JButton btnNewButton = new JButton("Clean & Refresh Playlists");
 		btnNewButton.setToolTipText(
@@ -228,34 +228,40 @@ public class NorthPanel extends JPanel {
 		JPanel panel_3 = new JPanel();
 		panel_2.add(panel_3);
 
-		textField.addKeyListener(new KeyAdapter() {
+		inputArtist.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 					try {
-						Main.controller().inputArtist(textField.getText());
+						Main.controller().inputArtist(inputArtist.getText());
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}
-					textField.setText("");
+					inputArtist.setText("");
 				}
 			}
 		});
 
-		textField_1.addKeyListener(new KeyAdapter() {
+		inputPlaylist.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					Main.controller().inputPlaylist(textField_1.getText());
-					textField_1.setText("");
+
+					try {
+						Main.controller().inputPlaylist(inputPlaylist.getText());
+					} catch (Exception e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
+					inputPlaylist.setText("");
 				}
 			}
 		});
 	}
 
 	public void clearTextField() {
-		textField.setText("");
+		inputArtist.setText("");
 	}
 
 	@Override
