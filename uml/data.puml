@@ -1,0 +1,30 @@
+@startuml
+class SpotifyItem{
+    + id: String
+    + name: String
+}
+
+class Completable{
+    + newItems : int
+}
+
+together {
+class Artist{}
+class Album{}
+class Playlist{}
+}
+class Track{}
+
+Artist "*" -- "*" Album 
+Album "1" *-- "*" Track
+Artist "*" -- "*" Track 
+Playlist "*" -- "*" Track 
+
+SpotifyItem <|- Completable
+
+Completable <|- Artist
+Completable <|- Album
+Completable <|- Playlist
+SpotifyItem <|- Track
+
+@enduml
