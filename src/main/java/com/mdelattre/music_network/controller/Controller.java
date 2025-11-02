@@ -6,7 +6,12 @@ import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOA
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_END;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_UPDATE_START;
-import static com.mdelattre.music_network.controller.Converters.*;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_START;
+import static com.mdelattre.music_network.controller.Converters.toAlbum;
+import static com.mdelattre.music_network.controller.Converters.toArtist;
+import static com.mdelattre.music_network.controller.Converters.toPlaylist;
+import static com.mdelattre.music_network.controller.Converters.toTrack;
 import static com.mdelattre.music_network.controller.Pcs.pcs;
 
 import java.io.IOException;
@@ -23,7 +28,6 @@ import org.apache.hc.core5.http.ParseException;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.ArtistAlbum;
-import com.mdelattre.music_network.model.ArtistArtist;
 import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Playlist;
@@ -134,7 +138,8 @@ public class Controller {
 		return impactedArtists;
 	}
 
-	private Set<Artist> loadTrack(se.michaelthelin.spotify.model_objects.specification.PlaylistTrack spPlaylistTrack, Album album, Playlist playlist) throws Exception {
+	private Set<Artist> loadTrack(se.michaelthelin.spotify.model_objects.specification.PlaylistTrack spPlaylistTrack,
+			Album album, Playlist playlist) throws Exception {
 		var spTrackBuilder = new TrackSimplified.Builder();
 
 		if (spPlaylistTrack.getTrack() instanceof se.michaelthelin.spotify.model_objects.specification.Track track) {
@@ -278,8 +283,12 @@ public class Controller {
 			album.setCompletion(CompletionUtils.getCompletion(album.getTracks()));
 			model.patch(Album.class, album);
 		}
-		
+
 		pcs().firePropertyChange(ARTIST_UPDATE_END, false, true);
+	}
+
+	public void updatePlaylistStats(Playlist playlist) {
+
 	}
 
 	public void setPlaylistExtracted(Artist artist, boolean b) {
@@ -312,12 +321,12 @@ public class Controller {
 
 	}
 
-	public void markTracksCompleted(List<Track> tracksForPlaylist) {
-		// TODO Auto-generated method stub
-
+	public void markTracksCompleted(List<Track> tracksForPlaylist) throws SQLException {
+		markKnownAndUpdateStats(tracksForPlaylist);
 	}
 
 	public void loadPlaylist(String spId) throws Exception {
+		logger.fine("loadPlaylist: %s", spId);
 		Set<Artist> impactedArtists = new HashSet<>();
 
 		var spPlaylist = sp.getPlaylist(spId);
@@ -345,6 +354,7 @@ public class Controller {
 	}
 
 	public void inputPlaylist(String line) throws Exception {
+		logger.fine("inputPlaylist: %s", line);
 		loadPlaylist(Sanitizers.cleanUserInput(line));
 	}
 
@@ -378,8 +388,14 @@ public class Controller {
 
 	}
 
-	public void cleanPlaylists() {
-		// TODO Auto-generated method stub
+	public void cleanPlaylists() throws Exception {
+
+		var playlists = sp.getCurrentUserPlaylists();
+		Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_START, null, playlists.size());
+		for (var playlist : playlists) {
+			loadPlaylist(playlist.getId());
+			Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_END, null, true);
+		}
 
 	}
 

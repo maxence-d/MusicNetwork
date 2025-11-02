@@ -175,6 +175,7 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 					Playlist playlist = playlistTableModel.getAt(convertRowIndexToModel(row));
 					try {
 						controller().markTracksCompleted(model().getTracksForPlaylist(playlist));
+						controller().updatePlaylistStats(playlist);
 					} catch (SQLException e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();

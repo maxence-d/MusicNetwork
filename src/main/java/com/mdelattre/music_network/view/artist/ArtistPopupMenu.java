@@ -4,6 +4,8 @@ import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOA
 import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_START;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_END;
 import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_START;
 
 import java.awt.Desktop;
 import java.awt.event.ActionEvent;
@@ -45,8 +47,10 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 	private ArtistPopupMenu this_;
 	private int progressArtist = 0;
 	private int progressAlbum = 0;
+	private int progressPlaylist = 0;
 	private ProgressMonitor artistMonitor = new ProgressMonitor(null, "Loading artists...", "", 0, 100);
 	private ProgressMonitor albumMonitor = new ProgressMonitor(null, "Loading albums...", "", 0, 100);
+	private ProgressMonitor playlistMonitor = new ProgressMonitor(null, "Loading playlists...", "", 0, 100);
 
 	public ArtistPopupMenu(ArtistTable table) {
 		final JPopupMenu popupMenu = this;
@@ -205,7 +209,12 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 					public Void doInBackground() {
 						int i = 0;
 						for (var playlist : playlists) {
-							Main.controller().loadPlaylist(playlist);
+							try {
+								Main.controller().loadPlaylist(playlist);
+							} catch (Exception e) {
+								// TODO Auto-generated catch block
+								e.printStackTrace();
+							}
 							setProgress(++i);
 						}
 						return null;
@@ -278,6 +287,16 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 			var albumNote = String.format("Loading album...(%d/%d)", progressAlbum, albumMonitor.getMaximum());
 			albumMonitor.setNote(albumNote);
 			break;
+		case PLAYLISTS_LOAD_START:
+			progressPlaylist = 0;
+			playlistMonitor.setMaximum((int) evt.getNewValue());
+			break;
+		case PLAYLISTS_LOAD_END:
+			playlistMonitor.setProgress(++progressPlaylist);
+			var playlistNote = String.format("Loading album...(%d/%d)", progressPlaylist, albumMonitor.getMaximum());
+			playlistMonitor.setNote(playlistNote);
+			break;
+
 		}
 	}
 

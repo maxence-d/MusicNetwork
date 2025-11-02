@@ -174,7 +174,12 @@ public class NorthPanel extends JPanel {
 				"Load all user playlists from Spotify, and locally delete all playlists that do not exist anymore. Also locally load all playlists starting with the mn prefix.");
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				controller().cleanPlaylists();
+				try {
+					controller().cleanPlaylists();
+				} catch (Exception e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
 			}
 		});
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
@@ -218,7 +223,12 @@ public class NorthPanel extends JPanel {
 				if (returnVal == JFileChooser.APPROVE_OPTION) {
 					File file = fc.getSelectedFile();
 					MadeUtils.readFile(file).forEach(line -> {
-						controller().inputPlaylist(line);
+						try {
+							controller().inputPlaylist(line);
+						} catch (Exception e1) {
+							// TODO Auto-generated catch block
+							e1.printStackTrace();
+						}
 					});
 				} else {
 				}
