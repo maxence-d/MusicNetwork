@@ -95,11 +95,11 @@ public class Controller {
 		model.patch(Artist.class, artist);
 
 		// Get related artists
-		for (var spRelated : sp.getRelatedArtists(artist.getId())) {
-			var related = toArtist(spRelated);
-			model.getOrMake(Artist.class, related);
-			model.getOrMake(ArtistArtist.class, new ArtistArtist(artist, related));
-		}
+		/*
+		 * for (var spRelated : sp.getRelatedArtists(artist.getId())) { var related =
+		 * toArtist(spRelated); model.getOrMake(Artist.class, related);
+		 * model.getOrMake(ArtistArtist.class, new ArtistArtist(artist, related)); }
+		 */
 
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		logger.info("Loading %s done.", spId);
