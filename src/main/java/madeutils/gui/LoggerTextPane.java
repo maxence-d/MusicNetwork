@@ -29,7 +29,7 @@ public class LoggerTextPane extends JScrollPane {
 
 	/**
 	 * Redirects a Logger to a TextPane with a standard formatting.
-	 * 
+	 *
 	 * @param logger
 	 * @param textPane
 	 */

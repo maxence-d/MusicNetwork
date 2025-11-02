@@ -23,7 +23,7 @@ public class CompletionUtilsTest {
 
 		// Handle null
 		assertThrows(AssertionError.class, ()->getCompletion(null));
-		
+
 		// Empty list returns -1
 		assertEquals(getCompletion(new ArrayList<Track>()), -1);
 

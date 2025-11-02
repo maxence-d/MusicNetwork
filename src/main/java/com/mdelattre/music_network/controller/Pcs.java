@@ -6,7 +6,7 @@ import java.beans.PropertyChangeSupport;
  * Hacky class to easily connect events from UI to Controller
  * Any UI element can get the PCS through Pcs.pcs() then publish events to it.
  * Identically, any backend element can listen to events.
- * @author 
+ * @author
  *
  */
 public class Pcs {
@@ -17,6 +17,6 @@ public class Pcs {
 	}
 
 	private Pcs() {
-		
+
 	}
 }

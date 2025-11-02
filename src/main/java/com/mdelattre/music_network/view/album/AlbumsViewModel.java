@@ -115,7 +115,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 					albumList.set(index, album);
 					albums.remove(album);
 					albums.put(album, index);
-					
+
 					fireTableRowsUpdated(albums.get(album), albums.get(album));
 				}
 			}

@@ -39,5 +39,3 @@ In practice, the Completable class only serve as optimisation to avoid computing
 
 ### Package
 `mvn package -Dmaven.test.skip`
-
-

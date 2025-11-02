@@ -18,11 +18,11 @@ public class SanitizersTest {
 
 		// Can handle raw ID
 		assertEquals(Sanitizers.cleanUserInput("24YRwiUM8Lj1bamuYNbeEr"), "24YRwiUM8Lj1bamuYNbeEr");
-		
+
 		// Can handle URL
 		assertEquals(Sanitizers.cleanUserInput("https://open.spotify.com/artist/6mEQK9m2krja6X1cfsAjfl"),
 				"6mEQK9m2krja6X1cfsAjfl");
-		
+
 		// Can handle URL with ?si
 		assertEquals(
 				Sanitizers.cleanUserInput(

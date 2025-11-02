@@ -75,7 +75,7 @@ public class MadeOptions
 					 * Parse the text file and load all values in the respective field.
 					 * In theory we could simply make a map<string=fieldname,string=fieldvalue> and let the user specify how to parse the fieldvalue on read (ex. myVal = (Boolean)RTOptions.get(fieldname)) .
 					 * However when doing so we would not have a default value available in RTOptions if the value is not in the options file.
-					 * So the default value is specified in the RTOptions class, and if we know the type we can parse the type directly here.  
+					 * So the default value is specified in the RTOptions class, and if we know the type we can parse the type directly here.
 					 */
 					try
 					{

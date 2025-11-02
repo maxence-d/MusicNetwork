@@ -65,7 +65,7 @@ public class Controller {
 
 	/**
 	 * Add a Artist to the model, and fully load it.
-	 * 
+	 *
 	 * @param spArtist
 	 */
 	public void loadArtist(String spId, boolean force) throws Exception {
@@ -112,7 +112,7 @@ public class Controller {
 	/**
 	 * Add the model and all its tracks to the model. Trace album and tracks to the
 	 * artists involved in the album.
-	 * 
+	 *
 	 * @param spAlbum
 	 * @return
 	 * @throws SQLException

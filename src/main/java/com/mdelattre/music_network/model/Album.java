@@ -23,7 +23,7 @@ public class Album extends SpotifyItem {
 	private List<Artist> artists;
 
 	public Album() {
-		
+
 	}
 	public Album(String id, String name, String uri, String date) {
 		super(id, name, uri);
@@ -34,7 +34,7 @@ public class Album extends SpotifyItem {
 	public Album(String id, String name, String uri) {
 		this(id, name, uri, "");
 	}
-	
+
 	public ForeignCollection<Track> getTracks() {
 		return tracks;
 	}

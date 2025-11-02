@@ -65,7 +65,7 @@ public class SpotifyService {
 
 	/**
 	 * Fetch the Artist for the given ID
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -79,7 +79,7 @@ public class SpotifyService {
 
 	/**
 	 * Fetch all Artist from their IDs
-	 * 
+	 *
 	 * @param spIds
 	 * @return
 	 * @throws ParseException
@@ -101,7 +101,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns the artist related to the given artist ID
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -115,7 +115,7 @@ public class SpotifyService {
 
 	/**
 	 * Get simplified albums for the given artist ID
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -153,7 +153,7 @@ public class SpotifyService {
 
 	/**
 	 * Get the tracks for the given track IDs
-	 * 
+	 *
 	 * @param spIds
 	 * @return
 	 * @throws ParseException
@@ -174,7 +174,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns the track information for the given ID
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -187,7 +187,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns the playlist information for the given ID
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -201,7 +201,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns a playlist tracks
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -230,7 +230,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns an album's tracks.
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -259,7 +259,7 @@ public class SpotifyService {
 
 	/**
 	 * Plays the track on Spotify
-	 * 
+	 *
 	 * @param uri
 	 * @param send
 	 * @return
@@ -279,7 +279,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns an artist top trackss
-	 * 
+	 *
 	 * @param spId
 	 * @return
 	 * @throws ParseException
@@ -293,7 +293,7 @@ public class SpotifyService {
 
 	/**
 	 * Creates an empty playlist
-	 * 
+	 *
 	 * @param name
 	 * @param send
 	 * @return
@@ -314,7 +314,7 @@ public class SpotifyService {
 	/**
 	 * Adds tracks to a playlist Returns the requests for testing purpose; these
 	 * should not be used otherwise.
-	 * 
+	 *
 	 * @param playlistId
 	 * @param tracksIds
 	 * @return
@@ -342,7 +342,7 @@ public class SpotifyService {
 
 	/**
 	 * JSON array for insert
-	 * 
+	 *
 	 * @param ids
 	 * @return
 	 */
@@ -357,7 +357,7 @@ public class SpotifyService {
 
 	/**
 	 * JSON array for remove
-	 * 
+	 *
 	 * @param ids
 	 * @return
 	 */
@@ -387,7 +387,7 @@ public class SpotifyService {
 
 	/**
 	 * Creates a playlist and add the given tracks to it
-	 * 
+	 *
 	 * @param name
 	 * @param tracks
 	 * @param send   TODO
@@ -415,7 +415,7 @@ public class SpotifyService {
 
 	/**
 	 * Returns a playlist number of items
-	 * 
+	 *
 	 * @param playlistId
 	 * @return
 	 * @throws ParseException
@@ -428,7 +428,7 @@ public class SpotifyService {
 
 	/**
 	 * Removes items from a playlist
-	 * 
+	 *
 	 * @param playlistId
 	 * @param tracksIds
 	 * @throws ParseException
@@ -454,7 +454,7 @@ public class SpotifyService {
 
 	/**
 	 * Get all artists followed by the user
-	 * 
+	 *
 	 * @return
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException
@@ -478,7 +478,7 @@ public class SpotifyService {
 
 	/**
 	 * Get all playlists owned by the user
-	 * 
+	 *
 	 * @return
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException
@@ -500,7 +500,7 @@ public class SpotifyService {
 
 	/**
 	 * Unfollow a playlist (Spotify doesn't allow deleting a playlist)
-	 * 
+	 *
 	 * @param id
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException
@@ -512,7 +512,7 @@ public class SpotifyService {
 
 	/**
 	 * Get all liked tracks for the current user
-	 * 
+	 *
 	 * @return
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException
@@ -533,7 +533,7 @@ public class SpotifyService {
 
 	/**
 	 * Get related tracks to the given track
-	 * 
+	 *
 	 * @param track
 	 * @return
 	 * @throws ParseException
@@ -549,7 +549,7 @@ public class SpotifyService {
 
 	/**
 	 * Unlike a track
-	 * 
+	 *
 	 * @param tracks
 	 * @throws ParseException
 	 * @throws SpotifyWebApiException

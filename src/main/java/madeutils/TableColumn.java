@@ -9,7 +9,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /***
- * 
+ *
  * @author     Max
  *
  *             Utility class that binds an Enum E (i.e. columns in a JTable) with a class T. It is possible to map a Getter/Setter for each colum to a getter/setter function in the object. USAGE EXAMPLE SEE SOURCE FILE
@@ -18,8 +18,8 @@ import java.util.function.Function;
  */
 /*-
  * USAGE EXAMPLE
- * 
- * 
+ *
+ *
 public class TableModelCsv extends AbstractTableModel {
 	static MadeLogger logger = MadeUtils.getLogger();
 	List<MoneyTransaction> source;
@@ -130,7 +130,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * The Enum.values() must be passed as parameter. The columns index as integer will be the same as the order in the enum.
-	 * 
+	 *
 	 * @param values
 	 */
 	public TableColumn(E[] values) {
@@ -141,7 +141,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Returns the enum corresponding to the column index
-	 * 
+	 *
 	 * @param  col
 	 * @return
 	 */
@@ -152,7 +152,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Returns the name of the column at the given index
-	 * 
+	 *
 	 * @param  col
 	 * @return
 	 */
@@ -163,7 +163,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Use to set the getter value (called on valueAt) for the given column
-	 * 
+	 *
 	 * @param value
 	 * @param func
 	 */
@@ -173,7 +173,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Use to set the setter value (called on setValueAt) for the given column. Optional
-	 * 
+	 *
 	 * @param value
 	 * @param func
 	 */
@@ -183,7 +183,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Call in JTableModel:valueAt to call the getter in the underlyiong object at the given row.
-	 * 
+	 *
 	 * @param  src
 	 * @param  col
 	 * @return
@@ -199,7 +199,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * Call in JTableModel:valueAt to call the setter in the underlyiong object at the given row.
-	 * 
+	 *
 	 * @param  src
 	 * @param  col
 	 * @return
@@ -213,7 +213,7 @@ public class TableColumn<T, E extends Enum<E>> {
 
 	/**
 	 * returns the number of columns i.e. number of enums
-	 * 
+	 *
 	 * @return
 	 */
 	public int count() {

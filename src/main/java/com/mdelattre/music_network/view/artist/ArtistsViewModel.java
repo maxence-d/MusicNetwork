@@ -104,7 +104,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 					artists.set(row, artist);
 					fireTableRowsUpdated(row, row);
 				}
-					
+
 			}
 		}
 	}

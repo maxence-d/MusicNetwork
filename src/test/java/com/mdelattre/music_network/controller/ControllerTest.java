@@ -60,7 +60,7 @@ public class ControllerTest {
 			switch ((String) invocation.getArgument(0)) {
 			case "id1":
 				List<Track> tracks1 = Arrays.asList(
-						track(1), 
+						track(1),
 						track(2),
 						track(3));
 				return tracks1;

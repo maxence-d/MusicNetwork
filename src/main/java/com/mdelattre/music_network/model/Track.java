@@ -20,7 +20,7 @@ public class Track extends SpotifyItem {
 	@DatabaseField()
 	private String ArtistIds;
 
-	
+
 	public Track() {
 
 	}
@@ -65,7 +65,7 @@ public class Track extends SpotifyItem {
 
 	/**
 	 * Must be a : separated string
-	 * 
+	 *
 	 * @param artistNames
 	 */
 	public void setArtistNames(String artistNames) {

@@ -14,6 +14,6 @@ public class Sanitizers {
 	}
 
 	private Sanitizers() {
-		
+
 	}
 }

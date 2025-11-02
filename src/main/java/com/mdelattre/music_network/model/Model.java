@@ -55,7 +55,7 @@ public class Model {
 
 	/**
 	 * Add all the DAOs here and register to the dao list
-	 * 
+	 *
 	 * @param connectionSource
 	 * @throws SQLException
 	 */
@@ -76,7 +76,7 @@ public class Model {
 
 	/**
 	 * Returns TRUE if in model, FALSE otherwise.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -89,7 +89,7 @@ public class Model {
 
 	/**
 	 * Returns TRUE if in model, FALSE otherwise.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -102,7 +102,7 @@ public class Model {
 
 	/**
 	 * Returns the model object, NULL otherwise.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -115,7 +115,7 @@ public class Model {
 
 	/**
 	 * Returns the model object, NULL otherwise.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -128,7 +128,7 @@ public class Model {
 
 	/**
 	 * Refreshes the in-memory object with the database object
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -141,7 +141,7 @@ public class Model {
 
 	/**
 	 * Returns all elements in the model.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param id
@@ -155,7 +155,7 @@ public class Model {
 	/**
 	 * Create the item if not existing and returns it. Fires an event if an object
 	 * was created.
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param item
@@ -172,7 +172,7 @@ public class Model {
 
 	/**
 	 * Update the given model element
-	 * 
+	 *
 	 * @param <T>
 	 * @param clazz
 	 * @param item

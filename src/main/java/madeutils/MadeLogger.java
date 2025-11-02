@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 /**
  * Simple utility class to be able to log parameterized strings without explicit
  * call of String.format, and also with implicit newline
- * 
+ *
  * @author uidt2932
  *
  */

@@ -28,7 +28,7 @@ import se.michaelthelin.spotify.requests.data.player.StartResumeUsersPlaybackReq
 
 /**
  * Requires a Spotify device to be available (i.e. Spotify must be running)
- * 
+ *
  * @author
  *
  */

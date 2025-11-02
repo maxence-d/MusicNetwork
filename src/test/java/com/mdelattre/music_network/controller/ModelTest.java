@@ -45,7 +45,7 @@ public class ModelTest implements PropertyChangeListener {
 		// Adding an object is not in the model -> fir event
 		assertEquals(artist(1), model.getOrMake(clazz, artist(1)));
 		assertEquals(Event.ModelAdded, this.evt.getPropertyName());
-		
+
 		assertEquals(true, model.has(clazz, artist.getId()));
 		assertEquals(artist(1), model.get(clazz, artist.getId()));
 		assertEquals(true, model.has(clazz, artist));
