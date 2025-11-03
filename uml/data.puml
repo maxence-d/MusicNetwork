@@ -15,10 +15,10 @@ class Playlist{}
 }
 class Track{}
 
-Artist "*" -- "*" Album 
-Album "1" *-- "*" Track
-Artist "*" -- "*" Track 
-Playlist "*" -- "*" Track 
+Artist "*" -- "*" Album
+Album "*" -- "*" Track
+Artist "*" -- "*" Track
+Playlist "*" -- "*" Track
 
 SpotifyItem <|- Completable
 

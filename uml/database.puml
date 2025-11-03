@@ -1,0 +1,19 @@
+@startuml
+
+class Artist{}
+class Album{}
+class Playlist{}
+class Track{}
+class ArtistAlbum{}
+class ArtistArtist{}
+class ArtistTrack{}
+class PlaylistTrack{}
+
+Artist -- ArtistAlbum
+Album -- ArtistAlbum
+Artist -- ArtistArtist
+Artist -- ArtistTrack
+Track -- ArtistTrack
+Playlist -- PlaylistTrack
+Track -- PlaylistTrack
+@enduml
