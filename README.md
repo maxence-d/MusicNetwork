@@ -1,19 +1,39 @@
+
 # MusicNetwork
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Design](#design)
+  - [General principle](#general-principle)
+    - [Basic Data Model](#basic-data-model)
+    - [Database model](#database-model)
+    - [Spotify API specifics](#spotify-api-specifics)
+    - [Overall interaction](#overall-interaction)
+      - [Load a track](#load-a-track)
+- [Generating diagrams](#generating-diagrams)
+- [Backing up the DB](#backing-up-the-db)
+  - [Database](#database)
+  - [Table](#table)
+  - [Package](#package)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 ## Design
 
 ### General principle
 
 #### Basic Data Model
+
 A simple data model would represent artists as having many albums (incuding singles...), and each album having many tracks. Tracks must belong to an album, if only for historical reasons.
 
 ![img](./media/1.svg)
 
 This doesn't account for some corner cases:
 
-* Albums can have different authors.
-* Tracks can have different authors.
-* Compilations aren't strictly authored by their artists.
+- Albums can have different authors.
+- Tracks can have different authors.
+- Compilations aren't strictly authored by their artists.
 
 ![img](./media/2.svg)
 
@@ -48,10 +68,12 @@ The Spotify API can return full data or simplified data.
 |Get the tracks for a given playlist|/playlists/{playlist_id}|Tracks|
 
 To interface with the Spotify API, a SpotifyService class provides the following:
-* Conversion of Spotify objects into MN objects (e.g. Spotify Album into MN Album)
-* Handling paging, e.g. paged tracks for a given albums.
+
+- Conversion of Spotify objects into MN objects (e.g. Spotify Album into MN Album)
+- Handling paging, e.g. paged tracks for a given albums.
 
 The minimal process to get all tracks for a given Artist is therefore:
+
 - Get the list of albums for the artist.
 - Get the album information one by one.
 
@@ -64,23 +86,26 @@ As mentioned previously, some corner cases require special handling: in particul
 Album might have uncredited artists in the album'S Spotify json data. Therefore, albums must be linked to the artist found from the tracks one by one, rather than linking only based on the Spotify data.
 
 ##### Load a track
-* Get or make the track in the model
-* Link the track to all authoring artist
-* Save a shorthand to authoring artists as string (to prevent querying the model when showing this information).
 
-
-
+- Get or make the track in the model
+- Link the track to all authoring artist
+- Save a shorthand to authoring artists as string (to prevent querying the model when showing this information).
 
 ## Generating diagrams
+
 `java -jar gen-puml.jar ./src/main/ mn`
+
 ## Backing up the DB
 
 ### Database
-* If needed, create a "mn_jpn" database.
-* Create a user admin:admin
+
+- If needed, create a "mn_jpn" database.
+- Create a user admin:admin
 
 ### Table
-* Start MusicNetwork once with "reset" TRUE, to drop and create all tables. Set it back to False afterwards.
+
+- Start MusicNetwork once with "reset" TRUE, to drop and create all tables. Set it back to False afterwards.
 
 ### Package
+
 `mvn package -Dmaven.test.skip`
