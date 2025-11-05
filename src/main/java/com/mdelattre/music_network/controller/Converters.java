@@ -26,6 +26,14 @@ public class Converters {
 		return new Album(spAlbum.getId(), spAlbum.getName(), spAlbum.getUri(), spAlbum.getReleaseDate());
 	}
 
+	public static se.michaelthelin.spotify.model_objects.specification.Track toSpTrack(
+			TrackSimplified spTrackSimplified) {
+		var b = new se.michaelthelin.spotify.model_objects.specification.Track.Builder()
+				.setName(spTrackSimplified.getName()).setId(spTrackSimplified.getId())
+				.setUri(spTrackSimplified.getUri());
+		return b.build();
+	}
+
 	public static Track toTrack(TrackSimplified spTrack) {
 		return new Track(spTrack.getId(), spTrack.getName(), spTrack.getUri());
 	}
@@ -38,7 +46,8 @@ public class Converters {
 		return new Playlist(spPlaylist.getId(), spPlaylist.getName(), spPlaylist.getUri());
 	}
 
-	public static Playlist toPlaylist(se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified spPlaylist) {
+	public static Playlist toPlaylist(
+			se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified spPlaylist) {
 		return new Playlist(spPlaylist.getId(), spPlaylist.getName(), spPlaylist.getUri());
 	}
 

@@ -11,6 +11,8 @@
     - [Spotify API specifics](#spotify-api-specifics)
     - [Overall interaction](#overall-interaction)
       - [Load a track](#load-a-track)
+      - [Load an album](#load-an-album)
+      - [Load an artist](#load-an-artist)
 - [Generating diagrams](#generating-diagrams)
 - [Backing up the DB](#backing-up-the-db)
   - [Database](#database)
@@ -90,6 +92,17 @@ Album might have uncredited artists in the album'S Spotify json data. Therefore,
 - Get or make the track in the model
 - Link the track to all authoring artist
 - Save a shorthand to authoring artists as string (to prevent querying the model when showing this information).
+
+##### Load an album
+
+- Get or make the album in the model
+- Load all tracks
+- Map all artists to the album
+
+##### Load an artist
+
+- Get or make the artist in the model
+-
 
 ## Generating diagrams
 

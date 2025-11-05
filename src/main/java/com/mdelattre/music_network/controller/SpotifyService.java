@@ -122,7 +122,7 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<AlbumSimplified> getSimplifiedAlbums(String spId)
+	public List<AlbumSimplified> getArtistAlbums(String spId)
 			throws ParseException, SpotifyWebApiException, IOException {
 		List<AlbumSimplified> albumSimplifieds = new ArrayList<AlbumSimplified>();
 

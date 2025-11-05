@@ -38,7 +38,6 @@ import madeutils.MadeLogger;
 import madeutils.MadeUtils;
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
-import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Controller {
 
@@ -78,12 +77,12 @@ public class Controller {
 
 		Set<Artist> impactedArtists = new HashSet<>();
 		// Collect albums
-		List<AlbumSimplified> spAlbums = sp.getSimplifiedAlbums(spId);
+		List<AlbumSimplified> spAlbums = sp.getArtistAlbums(spId);
 
 		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spAlbums.size());
 		for (var spAlbum : spAlbums) {
 			if ((force == true) || (model.has(Album.class, spAlbum.getId()))) {
-				impactedArtists.addAll(loadAlbum(spAlbum));
+				loadAlbum(spAlbum);
 			}
 			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}
@@ -98,19 +97,12 @@ public class Controller {
 		artist.setShallow(false);
 		model.patch(Artist.class, artist);
 
-		// Get related artists
-		/*
-		 * for (var spRelated : sp.getRelatedArtists(artist.getId())) { var related =
-		 * toArtist(spRelated); model.getOrMake(Artist.class, related);
-		 * model.getOrMake(ArtistArtist.class, new ArtistArtist(artist, related)); }
-		 */
-
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		logger.info("Loading %s done.", spId);
 	}
 
 	/**
-	 * Add the model and all its tracks to the model. Trace album and tracks to the
+	 * Add the album and all its tracks to the model. Link album and tracks to the
 	 * artists involved in the album.
 	 *
 	 * @param spAlbum
@@ -120,40 +112,46 @@ public class Controller {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	private Set<Artist> loadAlbum(AlbumSimplified spAlbum) throws Exception {
-		Set<Artist> impactedArtists = new HashSet<>();
+	private Album loadAlbum(AlbumSimplified spSimpleAlbum) throws Exception {
+		Set<Track> tracks = new HashSet<>();
 		// Register album
-		var album = model.getOrMake(Album.class, toAlbum(spAlbum));
+		var album = model.getOrMake(Album.class, toAlbum(spSimpleAlbum));
+
+		se.michaelthelin.spotify.model_objects.specification.Album spAlbum = sp.getAlbum(spSimpleAlbum.getId());
 
 		// Register tracks
-		List<TrackSimplified> spTracks = sp.getAlbumTracks(spAlbum.getId());
+		List<se.michaelthelin.spotify.model_objects.specification.Track> spTracks = sp.getAlbumTracks(spAlbum.getId())
+				.stream().map(Converters::toSpTrack).toList();
 		for (var spTrack : spTracks) {
-			impactedArtists.addAll(loadTrack(spTrack, album, null));
+			tracks.add(loadTrack(spTrack));
+		}
+
+		// Link tracks to the album
+		for (var track : tracks) {
+			track.setAlbum(album);
+			model.patch(Track.class, track);
+			for (var artist : track.getArtistIds()) {
+				model.getOrMake(ArtistTrack.class,
+						new ArtistTrack(model.getDao(Artist.class).queryForId(artist), track));
+			}
 		}
 
 		// Mark album as fully loaded
+		album.setTracks(tracks);
 		album.setShallow(false);
 		album.setCount(spTracks.size());
 		model.patch(Album.class, album);
-		return impactedArtists;
+		return album;
 	}
 
-	private Set<Artist> loadTrack(se.michaelthelin.spotify.model_objects.specification.PlaylistTrack spPlaylistTrack,
-			Album album, Playlist playlist) throws Exception {
-		var spTrackBuilder = new TrackSimplified.Builder();
-
-		if (spPlaylistTrack.getTrack() instanceof se.michaelthelin.spotify.model_objects.specification.Track track) {
-			var spTrack = spTrackBuilder.setName(track.getName()).setId(track.getId()).setUri(track.getUri())
-					.setArtists(track.getArtists()).build();
-			return loadTrack(spTrack, album, playlist);
-		} else {
-			return new HashSet<>();
-		}
-
-	}
-
-	private Set<Artist> loadTrack(TrackSimplified spTrack, Album album, Playlist playlist) throws Exception {
-		Set<Artist> impactedArtists = new HashSet<>();
+	/**
+	 * Add a track to the model, and link all authoring artists to the track
+	 *
+	 * @param spTrack
+	 * @return authoring artists
+	 * @throws Exception
+	 */
+	Track loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) throws Exception {
 
 		var track = model.getOrMake(Track.class, toTrack(spTrack));
 		StringBuilder sb = new StringBuilder();
@@ -161,25 +159,14 @@ public class Controller {
 			var trackArtist = model.getOrMake(Artist.class, toArtist(spArtist));
 			// Link track to artist
 			model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
-			if (album != null) {
-				// Link artist to album
-				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
-			}
-			if (playlist != null) {
-				// Link track to playlist
-				model.getOrMake(PlaylistTrack.class, new PlaylistTrack(playlist, track));
-			}
-			impactedArtists.add(trackArtist);
 			if (!sb.isEmpty())
 				sb.append(":");
 			sb.append(trackArtist.getName());
 		}
-		// Link track to album
-		track.setAlbum(album);
 		// Update track artist shortcut
 		track.setArtistNames(sb.toString());
 		model.patch(Track.class, track);
-		return impactedArtists;
+		return track;
 	}
 
 	public void refreshFollowed() throws SQLException, Exception {
@@ -242,17 +229,9 @@ public class Controller {
 		var trackDao = model.getDao(Track.class);
 		List<Track> tracks = new ArrayList<>();
 		for (var spTrack : spTracks) {
-			var track = trackDao.queryForId(spTrack.getId());
-			if (track == null) {
-				logger.info("Track %s(%s) is a ghost track, loading its album...", spTrack.getName(), spTrack.getId());
-				Set<Artist> impactedArtists = loadAlbum(spTrack.getAlbum());
-				for (var impactedArtist : impactedArtists)
-					updateArtistStats(impactedArtist);
-				track = trackDao.queryForId(spTrack.getId());
-			}
-			tracks.add(track);
+			tracks.add(loadTrack(spTrack));
 		}
-		// sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
+		sp.createPlaylistWithTracks("mn_top_" + artist.getName(), tracks, true);
 		markKnownAndUpdateStats(tracks);
 	}
 
@@ -327,29 +306,34 @@ public class Controller {
 
 	public void loadPlaylist(String spId) throws Exception {
 		logger.fine("loadPlaylist: %s", spId);
-		Set<Artist> impactedArtists = new HashSet<>();
+		Set<Track> tracks = new HashSet<>();
 
 		var spPlaylist = sp.getPlaylist(spId);
 		model.getOrMake(Playlist.class, toPlaylist(spPlaylist));
 		var playlist = model.getOrMake(Playlist.class, toPlaylist(spPlaylist));
 
 		var spPlaylistTracks = sp.getPlaylistTracks(spId);
-		for (var spPlaylistTrack : spPlaylistTracks) {
-			impactedArtists.addAll(loadTrack(spPlaylistTrack, null, playlist));
+
+		// filter non-tracks (e.g. podcast episodes)
+		List<se.michaelthelin.spotify.model_objects.specification.Track> spTracks = spPlaylistTracks.stream().filter(
+				spTrack -> spTrack.getTrack() instanceof se.michaelthelin.spotify.model_objects.specification.Track)
+				.map(spTrack -> (se.michaelthelin.spotify.model_objects.specification.Track) spTrack.getTrack())
+				.toList();
+
+		// Add all tracks to the model
+		for (var spTrack : spTracks) {
+			tracks.add(loadTrack(spTrack));
 		}
 
-		// Mark album as fully loaded
+		// Link track to the playlist
+		for (var track : tracks) {
+			model.getOrMake(PlaylistTrack.class, new PlaylistTrack(playlist, track));
+		}
+
+		// Mark playlist as fully loaded
 		playlist.setShallow(false);
 		playlist.setTrackCount(spPlaylistTracks.size());
 		model.patch(Playlist.class, playlist);
-
-		for (var impactedArtist : impactedArtists) {
-			updateArtistStats(impactedArtist);
-		}
-	}
-
-	public void loadPlaylist(Playlist at) {
-		// TODO Auto-generated method stub
 
 	}
 

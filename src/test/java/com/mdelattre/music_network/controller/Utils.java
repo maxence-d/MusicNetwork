@@ -7,10 +7,9 @@ import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Track;
 
-public class Utils {
+import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 
-	public static final String TRACK_1_ARTIST = "TRACK_1_ARTIST";
-	public static final String ARTIST_1 = "ARTIST_1";
+public class Utils {
 
 	private Utils() {
 
@@ -18,6 +17,11 @@ public class Utils {
 
 	public static Artist artist(int idx) {
 		return new Artist("id" + idx, "name" + idx, "uri" + idx);
+	}
+
+	public static se.michaelthelin.spotify.model_objects.specification.ArtistSimplified spartist(int idx) {
+		return new se.michaelthelin.spotify.model_objects.specification.ArtistSimplified.Builder().setId("id" + idx)
+				.setName("name" + idx).setUri("uri" + idx).build();
 	}
 
 	public static List<Artist> artists(int... idx) {
@@ -34,6 +38,12 @@ public class Utils {
 
 	public static Track track(int idx) {
 		return new Track("id" + idx, "name" + idx, "uri" + idx);
+	}
+
+	public static se.michaelthelin.spotify.model_objects.specification.Track sptrack(int idx,
+			ArtistSimplified... artists) {
+		return new se.michaelthelin.spotify.model_objects.specification.Track.Builder().setId("id" + idx)
+				.setName("name" + idx).setUri("uri" + idx).setArtists(artists).build();
 	}
 
 	public static List<Track> tracks(int... idx) {

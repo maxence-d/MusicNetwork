@@ -1,9 +1,13 @@
 package com.mdelattre.music_network.controller;
 
-import static com.mdelattre.music_network.controller.Utils.*;
+import static com.mdelattre.music_network.controller.Utils.artist;
+import static com.mdelattre.music_network.controller.Utils.spartist;
+import static com.mdelattre.music_network.controller.Utils.sptrack;
+import static com.mdelattre.music_network.controller.Utils.track;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,6 +19,8 @@ import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import com.mdelattre.music_network.model.Artist;
+import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.model.Track;
 
@@ -29,7 +35,6 @@ public class ControllerTest {
 	private static Controller ctl;
 	private static SpotifyService sp;
 
-
 	@BeforeAll
 	public static void onlyOnce() throws Exception {
 		model = assertDoesNotThrow(() -> new Model("jdbc:sqlite::memory:", true));
@@ -41,7 +46,7 @@ public class ControllerTest {
 
 	@BeforeEach
 	public void beforeEach() throws Exception {
-		when(sp.getAlbumTracks(anyString())).thenAnswer( this.new GetAlbumTracksAnswer());
+		when(sp.getAlbumTracks(anyString())).thenAnswer(this.new GetAlbumTracksAnswer());
 	}
 
 	@Test
@@ -53,16 +58,83 @@ public class ControllerTest {
 		assertEquals(a1, a2);
 	}
 
+	@Test
+	public void test_loadNewTrackOneArtist() throws Exception {
+		var spa1 = spartist(1);
+		var spt1 = sptrack(1, spa1);
+
+		ctl.loadTrack(spt1);
+
+		var t1 = model.get(Track.class, spt1.getId());
+		var a1 = model.get(Artist.class, spa1.getId());
+		var at1 = model.getTracksForArtist(a1).get(0);
+
+		// track data is correct
+		assertEquals(spt1.getId(), t1.getId());
+		assertEquals(spt1.getName(), t1.getName());
+		assertEquals(spt1.getUri(), t1.getUri());
+		assertEquals(List.of(spa1.getName()), t1.getArtistNames());
+
+		// artist was created
+		assertEquals(spa1.getId(), a1.getId());
+		assertEquals(spa1.getName(), a1.getName());
+		assertEquals(spa1.getUri(), a1.getUri());
+
+		// artist was linked to the track
+		assertEquals(at1, t1);
+	}
+
+	@Test
+	public void test_loadNewTrackTwoArtists() throws Exception {
+		var spa1 = spartist(1);
+		var spa2 = spartist(2);
+		var spt1 = sptrack(1, spa1, spa2);
+
+		ctl.loadTrack(spt1);
+
+		var t1 = model.get(Track.class, spt1.getId());
+		var a1 = model.get(Artist.class, spa1.getId());
+		var a2 = model.get(Artist.class, spa2.getId());
+		var at1 = model.getTracksForArtist(a1).get(0);
+		var at2 = model.getTracksForArtist(a1).get(0);
+
+		// track data is correct
+		assertEquals(spt1.getId(), t1.getId());
+		assertEquals(spt1.getName(), t1.getName());
+		assertEquals(spt1.getUri(), t1.getUri());
+		assertEquals(List.of(spa1.getName(), spa2.getName()), t1.getArtistNames());
+
+		// artist was created
+		assertEquals(spa1.getId(), a1.getId());
+		assertEquals(spa1.getName(), a1.getName());
+		assertEquals(spa1.getUri(), a1.getUri());
+		assertEquals(spa2.getId(), a2.getId());
+		assertEquals(spa2.getName(), a2.getName());
+		assertEquals(spa2.getUri(), a2.getUri());
+
+		// artist was linked to the track
+		assertEquals(at1, t1);
+		assertEquals(at2, t1);
+	}
+
+	@Test
+	public void test_loadExistingTrack() throws Exception {
+		test_loadNewTrackTwoArtists();
+		test_loadNewTrackTwoArtists();
+
+		// Verify no duplicate model objects
+		assertEquals(1, model.getDao(Track.class).countOf());
+		assertEquals(2, model.getDao(Artist.class).countOf());
+		assertEquals(2, model.getDao(ArtistTrack.class).countOf());
+	}
+
 	public class GetAlbumTracksAnswer implements Answer<List<Track>> {
 
 		@Override
 		public List<Track> answer(InvocationOnMock invocation) throws Throwable {
 			switch ((String) invocation.getArgument(0)) {
 			case "id1":
-				List<Track> tracks1 = Arrays.asList(
-						track(1),
-						track(2),
-						track(3));
+				List<Track> tracks1 = Arrays.asList(track(1), track(2), track(3));
 				return tracks1;
 			case "id2":
 				List<Track> tracks2 = Arrays.asList(track(4));
