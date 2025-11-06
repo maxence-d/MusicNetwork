@@ -1,8 +1,5 @@
 package com.mdelattre.music_network.model;
 
-import java.util.List;
-import java.util.Set;
-
 import com.j256.ormlite.dao.ForeignCollection;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.field.ForeignCollectionField;
@@ -20,8 +17,6 @@ public class Album extends SpotifyItem {
 
 	@DatabaseField
 	String date;
-
-	private List<Artist> artists;
 
 	public Album() {
 
@@ -61,16 +56,4 @@ public class Album extends SpotifyItem {
 		return date;
 	}
 
-	public List<Artist> getArtists() {
-		return artists;
-	}
-
-	public Album setArtists(List<Artist> artists) {
-		this.artists = artists;
-		return this;
-	}
-
-	public void setTracks(Set<Track> tracks2) {
-		tracks.addAll(tracks2);
-	}
 }

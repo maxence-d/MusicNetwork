@@ -30,7 +30,7 @@ public class Converters {
 			TrackSimplified spTrackSimplified) {
 		var b = new se.michaelthelin.spotify.model_objects.specification.Track.Builder()
 				.setName(spTrackSimplified.getName()).setId(spTrackSimplified.getId())
-				.setUri(spTrackSimplified.getUri());
+				.setUri(spTrackSimplified.getUri()).setArtists(spTrackSimplified.getArtists());
 		return b.build();
 	}
 

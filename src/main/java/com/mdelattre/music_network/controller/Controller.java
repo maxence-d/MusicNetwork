@@ -112,7 +112,7 @@ public class Controller {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	private Album loadAlbum(AlbumSimplified spSimpleAlbum) throws Exception {
+	Album loadAlbum(AlbumSimplified spSimpleAlbum) throws Exception {
 		Set<Track> tracks = new HashSet<>();
 		// Register album
 		var album = model.getOrMake(Album.class, toAlbum(spSimpleAlbum));
@@ -130,14 +130,9 @@ public class Controller {
 		for (var track : tracks) {
 			track.setAlbum(album);
 			model.patch(Track.class, track);
-			for (var artist : track.getArtistIds()) {
-				model.getOrMake(ArtistTrack.class,
-						new ArtistTrack(model.getDao(Artist.class).queryForId(artist), track));
-			}
 		}
 
 		// Mark album as fully loaded
-		album.setTracks(tracks);
 		album.setShallow(false);
 		album.setCount(spTracks.size());
 		model.patch(Album.class, album);

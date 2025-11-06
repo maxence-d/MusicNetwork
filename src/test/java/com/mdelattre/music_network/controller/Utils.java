@@ -8,6 +8,8 @@ import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Track;
 
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.Paging;
+import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Utils {
 
@@ -19,7 +21,7 @@ public class Utils {
 		return new Artist("id" + idx, "name" + idx, "uri" + idx);
 	}
 
-	public static se.michaelthelin.spotify.model_objects.specification.ArtistSimplified spartist(int idx) {
+	public static se.michaelthelin.spotify.model_objects.specification.ArtistSimplified spsimpartist(int idx) {
 		return new se.michaelthelin.spotify.model_objects.specification.ArtistSimplified.Builder().setId("id" + idx)
 				.setName("name" + idx).setUri("uri" + idx).build();
 	}
@@ -36,6 +38,18 @@ public class Utils {
 		return Arrays.stream(idx).boxed().map(id -> album(id)).toList();
 	}
 
+	public static se.michaelthelin.spotify.model_objects.specification.AlbumSimplified spsimpalbum(int idx) {
+		return new se.michaelthelin.spotify.model_objects.specification.AlbumSimplified.Builder().setId("id" + idx)
+				.setName("name" + idx).setUri("uri" + idx).build();
+	}
+
+	public static se.michaelthelin.spotify.model_objects.specification.Album spalbum(int idx,
+			TrackSimplified... tracks) {
+		Paging<TrackSimplified> ptracks = new Paging.Builder<TrackSimplified>().setItems(tracks).build();
+		return new se.michaelthelin.spotify.model_objects.specification.Album.Builder().setId("id" + idx)
+				.setName("name" + idx).setUri("uri" + idx).setTracks(ptracks).build();
+	}
+
 	public static Track track(int idx) {
 		return new Track("id" + idx, "name" + idx, "uri" + idx);
 	}
@@ -43,6 +57,12 @@ public class Utils {
 	public static se.michaelthelin.spotify.model_objects.specification.Track sptrack(int idx,
 			ArtistSimplified... artists) {
 		return new se.michaelthelin.spotify.model_objects.specification.Track.Builder().setId("id" + idx)
+				.setName("name" + idx).setUri("uri" + idx).setArtists(artists).build();
+	}
+
+	public static se.michaelthelin.spotify.model_objects.specification.TrackSimplified spsimptrack(int idx,
+			ArtistSimplified... artists) {
+		return new se.michaelthelin.spotify.model_objects.specification.TrackSimplified.Builder().setId("id" + idx)
 				.setName("name" + idx).setUri("uri" + idx).setArtists(artists).build();
 	}
 

@@ -1,24 +1,23 @@
 package com.mdelattre.music_network.controller;
 
 import static com.mdelattre.music_network.controller.Utils.artist;
-import static com.mdelattre.music_network.controller.Utils.spartist;
+import static com.mdelattre.music_network.controller.Utils.spalbum;
+import static com.mdelattre.music_network.controller.Utils.spsimpalbum;
+import static com.mdelattre.music_network.controller.Utils.spsimpartist;
+import static com.mdelattre.music_network.controller.Utils.spsimptrack;
 import static com.mdelattre.music_network.controller.Utils.sptrack;
-import static com.mdelattre.music_network.controller.Utils.track;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
 
+import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
@@ -46,7 +45,7 @@ public class ControllerTest {
 
 	@BeforeEach
 	public void beforeEach() throws Exception {
-		when(sp.getAlbumTracks(anyString())).thenAnswer(this.new GetAlbumTracksAnswer());
+
 	}
 
 	@Test
@@ -60,7 +59,7 @@ public class ControllerTest {
 
 	@Test
 	public void test_loadNewTrackOneArtist() throws Exception {
-		var spa1 = spartist(1);
+		var spa1 = spsimpartist(1);
 		var spt1 = sptrack(1, spa1);
 
 		ctl.loadTrack(spt1);
@@ -86,8 +85,8 @@ public class ControllerTest {
 
 	@Test
 	public void test_loadNewTrackTwoArtists() throws Exception {
-		var spa1 = spartist(1);
-		var spa2 = spartist(2);
+		var spa1 = spsimpartist(1);
+		var spa2 = spsimpartist(2);
 		var spt1 = sptrack(1, spa1, spa2);
 
 		ctl.loadTrack(spt1);
@@ -128,20 +127,33 @@ public class ControllerTest {
 		assertEquals(2, model.getDao(ArtistTrack.class).countOf());
 	}
 
-	public class GetAlbumTracksAnswer implements Answer<List<Track>> {
+	@Test
+	public void test_loadNewAlbum() throws Exception {
+		var spa1 = spsimpartist(1);
+		var spal1 = spsimpalbum(1);
+		var spt1 = spsimptrack(1, spa1);
 
-		@Override
-		public List<Track> answer(InvocationOnMock invocation) throws Throwable {
-			switch ((String) invocation.getArgument(0)) {
-			case "id1":
-				List<Track> tracks1 = Arrays.asList(track(1), track(2), track(3));
-				return tracks1;
-			case "id2":
-				List<Track> tracks2 = Arrays.asList(track(4));
-				return tracks2;
-			}
-			return null;
-		}
+		when(sp.getAlbum(spal1.getId())).thenReturn(spalbum(1, spt1));
+		when(sp.getAlbumTracks(spal1.getId())).thenReturn(List.of(spt1));
+		ctl.loadAlbum(spal1);
+
+		var al1 = model.get(Album.class, spal1.getId());
+
+		// album data is correct
+		assertEquals(spal1.getId(), al1.getId());
+		assertEquals(spal1.getName(), al1.getName());
+		assertEquals(spal1.getUri(), al1.getUri());
+
+		// album link to track
+		var t1 = al1.getTracks().iterator().next();
+		assertEquals(spsimptrack(1).getId(), t1.getId());
+
+		// track link to album
+		t1 = model.get(Track.class, spt1.getId());
+		assertEquals(spal1.getId(), t1.getAlbum().getId());
+
+		assertEquals(1, al1.getTracksCount());
+
 	}
 
 }
