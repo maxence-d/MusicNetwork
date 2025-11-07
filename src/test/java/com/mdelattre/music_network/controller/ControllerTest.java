@@ -70,6 +70,7 @@ public class ControllerTest {
 		assertEquals(spa1.getId(), a1.getId());
 		assertEquals(spa1.getName(), a1.getName());
 		assertEquals(spa1.getUri(), a1.getUri());
+		assertEquals(1, a1.getNewTracks());
 
 		// artist was linked to the track
 		assertEquals(at1, t1);
@@ -102,6 +103,8 @@ public class ControllerTest {
 		assertEquals(spa2.getId(), a2.getId());
 		assertEquals(spa2.getName(), a2.getName());
 		assertEquals(spa2.getUri(), a2.getUri());
+		assertEquals(1, a1.getNewTracks());
+		assertEquals(1, a2.getNewTracks());
 
 		// artist was linked to the track
 		assertEquals(at1, t1);
@@ -150,6 +153,7 @@ public class ControllerTest {
 
 		// other data
 		assertEquals(1, al1.getTracksCount());
+		assertEquals(1, al1.getNewTracks());
 		assertEquals(false, al1.isShallow());
 	}
 
@@ -198,6 +202,7 @@ public class ControllerTest {
 		// other data
 		assertEquals(3, al1.getTracksCount());
 		assertEquals(false, al1.isShallow());
+		assertEquals(3, al1.getNewTracks());
 	}
 
 	@Test
@@ -226,6 +231,7 @@ public class ControllerTest {
 		// other data
 		assertEquals(1, a1.getTracksCount());
 		assertEquals(false, al1.isShallow());
+		assertEquals(1, a1.getNewTracks());
 
 	}
 
@@ -258,6 +264,7 @@ public class ControllerTest {
 		// other data
 		assertEquals(2, a1.getTracksCount());
 		assertEquals(false, al2.isShallow());
+		assertEquals(2, a1.getNewTracks());
 
 	}
 }

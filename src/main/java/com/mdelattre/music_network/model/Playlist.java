@@ -13,6 +13,9 @@ public class Playlist extends SpotifyItem {
 	@DatabaseField
 	int completion = 0;
 
+	@DatabaseField
+	int newTracks;
+
 	public Playlist() {
 	}
 
@@ -42,6 +45,14 @@ public class Playlist extends SpotifyItem {
 
 	public void setTrackCount(int tracks) {
 		this.tracks = tracks;
+	}
+
+	public int getNewTracks() {
+		return newTracks;
+	}
+
+	public void setNewTracks(int newTracks) {
+		this.newTracks = newTracks;
 	}
 
 }

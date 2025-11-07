@@ -18,6 +18,9 @@ public class Album extends SpotifyItem {
 	@DatabaseField
 	String date;
 
+	@DatabaseField
+	int newTracks;
+
 	public Album() {
 
 	}
@@ -54,6 +57,14 @@ public class Album extends SpotifyItem {
 
 	public String getDate() {
 		return date;
+	}
+
+	public int getNewTracks() {
+		return newTracks;
+	}
+
+	public void setNewTracks(int newTracks) {
+		this.newTracks = newTracks;
 	}
 
 }

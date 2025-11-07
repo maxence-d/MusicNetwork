@@ -71,9 +71,7 @@ public class Controller {
 		logger.fine("loadArtist: %s", spId);
 		logger.info("Loading %s (force=%s)", spId, force);
 
-		var artist = toArtist(sp.getArtist(spId));
-		if (!model.has(Artist.class, spId))
-			model.getOrMake(Artist.class, artist);
+		var artist = model.getOrMake(Artist.class, toArtist(sp.getArtist(spId)));
 
 		// Collect albums
 		List<AlbumSimplified> spAlbums = sp.getArtistAlbums(spId);
@@ -87,7 +85,7 @@ public class Controller {
 		}
 
 		// Mark artist as fully loaded
-		// model.refresh(Artist.class, artist);
+		model.refresh(Artist.class, artist);
 		artist.setShallow(false);
 		artist.setTrackCount(model.getTracksForArtist(artist).size());
 		model.patch(Artist.class, artist);
@@ -130,6 +128,11 @@ public class Controller {
 			for (var author : model.getArtistsForTrack(track)) {
 				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(author, album));
 			}
+
+			if (track.getTag() == Tags.NEW) {
+				album.setNewTracks(album.getNewTracks() + 1);
+				model.patch(Album.class, album);
+			}
 		}
 
 		// Mark album as fully loaded
@@ -148,6 +151,9 @@ public class Controller {
 	 */
 	Track loadTrack(se.michaelthelin.spotify.model_objects.specification.Track spTrack) throws Exception {
 
+		if (model.has(Track.class, spTrack.getId()))
+			return model.get(Track.class, spTrack.getId());
+
 		var track = model.getOrMake(Track.class, toTrack(spTrack));
 		StringBuilder sb = new StringBuilder();
 		for (var spArtist : spTrack.getArtists()) {
@@ -157,6 +163,11 @@ public class Controller {
 			if (!sb.isEmpty())
 				sb.append(":");
 			sb.append(trackArtist.getName());
+
+			if (track.getTag() == Tags.NEW) {
+				trackArtist.setNewTracks(trackArtist.getNewTracks() + 1);
+				model.patch(Artist.class, trackArtist);
+			}
 		}
 		// Update track artist shortcut
 		track.setArtistNames(sb.toString());
