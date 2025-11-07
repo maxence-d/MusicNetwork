@@ -38,16 +38,15 @@ public class ControllerTest {
 
 	@BeforeAll
 	public static void onlyOnce() throws Exception {
-		model = assertDoesNotThrow(() -> new Model("jdbc:sqlite::memory:", true));
 		sp = Mockito.mock(SpotifyService.class);
-		ctl = assertDoesNotThrow(() -> new Controller(model).setSp(sp));
 		// assertEquals(sp.getAlbumTracks(ALBUM_0_TRACKS), new
 		// ArrayList<TrackSimplified>());
 	}
 
 	@BeforeEach
 	public void beforeEach() throws Exception {
-
+		model = assertDoesNotThrow(() -> new Model("jdbc:sqlite::memory:", true));
+		ctl = assertDoesNotThrow(() -> new Controller(model).setSp(sp));
 	}
 
 	@Test
