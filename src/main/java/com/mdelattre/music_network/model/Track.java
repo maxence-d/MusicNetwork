@@ -17,10 +17,6 @@ public class Track extends SpotifyItem {
 	@DatabaseField()
 	private String ArtistNames;
 
-	@DatabaseField()
-	private String ArtistIds;
-
-
 	public Track() {
 
 	}
@@ -59,10 +55,6 @@ public class Track extends SpotifyItem {
 		return List.of("");
 	}
 
-	public List<String> getArtistIds() {
-		return Arrays.asList(ArtistNames.split(":"));
-	}
-
 	/**
 	 * Must be a : separated string
 	 *
@@ -71,6 +63,5 @@ public class Track extends SpotifyItem {
 	public void setArtistNames(String artistNames) {
 		ArtistNames = artistNames;
 	}
-
 
 }

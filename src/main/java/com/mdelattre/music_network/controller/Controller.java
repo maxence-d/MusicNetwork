@@ -75,25 +75,19 @@ public class Controller {
 		if (!model.has(Artist.class, spId))
 			model.getOrMake(Artist.class, artist);
 
-		Set<Artist> impactedArtists = new HashSet<>();
 		// Collect albums
 		List<AlbumSimplified> spAlbums = sp.getArtistAlbums(spId);
 
 		Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spAlbums.size());
 		for (var spAlbum : spAlbums) {
-			if ((force == true) || (model.has(Album.class, spAlbum.getId()))) {
+			if ((force == true) || (!model.has(Album.class, spAlbum.getId()))) {
 				loadAlbum(spAlbum);
 			}
 			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 		}
 
-		// Refresh impacted artists stats
-		for (var impactedArtist : impactedArtists) {
-			updateArtistStats(impactedArtist);
-		}
-
 		// Mark artist as fully loaded
-		model.refresh(Artist.class, artist);
+		// model.refresh(Artist.class, artist);
 		artist.setShallow(false);
 		model.patch(Artist.class, artist);
 
@@ -126,10 +120,15 @@ public class Controller {
 			tracks.add(loadTrack(spTrack));
 		}
 
-		// Link tracks to the album
 		for (var track : tracks) {
+			// Link tracks to the album
 			track.setAlbum(album);
 			model.patch(Track.class, track);
+
+			// Link artists to album
+			for (var author : model.getArtistsForTrack(track)) {
+				model.getOrMake(ArtistAlbum.class, new ArtistAlbum(author, album));
+			}
 		}
 
 		// Mark album as fully loaded
