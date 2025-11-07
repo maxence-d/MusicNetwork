@@ -224,7 +224,7 @@ public class ControllerTest {
 		assertEquals(spal1.getId(), al1.getId());
 
 		// other data
-		assertEquals(1, model.getTracksForArtist(a1).size());
+		assertEquals(1, a1.getTracksCount());
 		assertEquals(false, al1.isShallow());
 
 	}
@@ -256,7 +256,7 @@ public class ControllerTest {
 		assertEquals(spal2.getId(), al2.getId());
 
 		// other data
-		assertEquals(2, model.getTracksForArtist(a1).size());
+		assertEquals(2, a1.getTracksCount());
 		assertEquals(false, al2.isShallow());
 
 	}

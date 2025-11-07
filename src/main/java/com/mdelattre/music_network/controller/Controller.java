@@ -89,6 +89,7 @@ public class Controller {
 		// Mark artist as fully loaded
 		// model.refresh(Artist.class, artist);
 		artist.setShallow(false);
+		artist.setTrackCount(model.getTracksForArtist(artist).size());
 		model.patch(Artist.class, artist);
 
 		Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
