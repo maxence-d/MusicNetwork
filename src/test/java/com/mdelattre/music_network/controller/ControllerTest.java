@@ -230,4 +230,35 @@ public class ControllerTest {
 
 	}
 
+	@Test
+	public void test_updateOneArtist() throws Exception {
+		var spa1 = spsimpartist(1);
+		var spal1 = spsimpalbum(1);
+		var spt1 = spsimptrack(1, spa1);
+		when(sp.getArtist(spa1.getId())).thenReturn(spartist(1));
+		when(sp.getAlbum(spal1.getId())).thenReturn(spalbum(1, spt1));
+		when(sp.getAlbumTracks(spal1.getId())).thenReturn(List.of(spt1));
+		when(sp.getArtistAlbums(spa1.getId())).thenReturn(List.of(spal1));
+
+		ctl.loadArtist(spa1.getId(), false);
+
+		// Add one album
+		var spal2 = spsimpalbum(2);
+		var spt2 = spsimptrack(2, spa1);
+		when(sp.getAlbum(spal2.getId())).thenReturn(spalbum(2, spt2));
+		when(sp.getAlbumTracks(spal2.getId())).thenReturn(List.of(spt2));
+		when(sp.getArtistAlbums(spa1.getId())).thenReturn(List.of(spal1, spal2));
+
+		ctl.loadArtist(spa1.getId(), false);
+		var a1 = model.get(Artist.class, spa1.getId());
+
+		// album was loaded
+		var al2 = model.get(Album.class, spal2.getId());
+		assertEquals(spal2.getId(), al2.getId());
+
+		// other data
+		assertEquals(2, model.getTracksForArtist(a1).size());
+		assertEquals(false, al2.isShallow());
+
+	}
 }
