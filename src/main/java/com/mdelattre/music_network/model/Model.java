@@ -68,6 +68,7 @@ public class Model {
 		daos.add(DaoManager.createDao(connectionSource, ArtistAlbum.class));
 		daos.add(DaoManager.createDao(connectionSource, ArtistTrack.class));
 		daos.add(DaoManager.createDao(connectionSource, PlaylistTrack.class));
+
 	}
 
 	public <D extends Dao<T, String>, T> D getDao(Class<T> clazz) {

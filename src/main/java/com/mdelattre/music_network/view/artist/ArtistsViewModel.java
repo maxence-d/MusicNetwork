@@ -19,7 +19,7 @@ import com.mdelattre.music_network.model.Artist;
 public class ArtistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Artist> artists = new ArrayList<>();
-	private String[] columnNames = { "Artist", "Completion", "Placeholder", "Playlists Extracted", "Tracks" };
+	private String[] columnNames = { "Artist", "New Tracks", "Placeholder", "Playlists Extracted", "Tracks" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public ArtistsViewModel() {
@@ -57,7 +57,7 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 		case 0:
 			return artists.get(rowIndex).getName();
 		case 1:
-			return artists.get(rowIndex).getCompletion();
+			return artists.get(rowIndex).getNewTracks();
 		case 2:
 			return Boolean.valueOf(artists.get(rowIndex).isShallow()).toString();
 		case 3:
@@ -97,10 +97,10 @@ public class ArtistsViewModel extends AbstractTableModel implements PropertyChan
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-		}else if (evt.getPropertyName() == Event.ModelUpdated) {
-			if(evt.getNewValue() instanceof Artist artist) {
+		} else if (evt.getPropertyName() == Event.ModelUpdated) {
+			if (evt.getNewValue() instanceof Artist artist) {
 				int row = getIndexOf(artist);
-				if(row != -1) {
+				if (row != -1) {
 					artists.set(row, artist);
 					fireTableRowsUpdated(row, row);
 				}
