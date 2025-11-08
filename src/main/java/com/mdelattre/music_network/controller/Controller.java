@@ -341,6 +341,7 @@ public class Controller {
 		// Mark playlist as fully loaded
 		playlist.setShallow(false);
 		playlist.setTrackCount(spPlaylistTracks.size());
+		playlist.setNewTracks((int) tracks.stream().filter(t -> t.getTag() == Tags.NEW).count());
 		model.patch(Playlist.class, playlist);
 
 	}

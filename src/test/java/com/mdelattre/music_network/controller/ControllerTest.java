@@ -3,6 +3,8 @@ package com.mdelattre.music_network.controller;
 import static com.mdelattre.music_network.controller.Utils.artist;
 import static com.mdelattre.music_network.controller.Utils.spalbum;
 import static com.mdelattre.music_network.controller.Utils.spartist;
+import static com.mdelattre.music_network.controller.Utils.spplaylist;
+import static com.mdelattre.music_network.controller.Utils.spplaylisttrack;
 import static com.mdelattre.music_network.controller.Utils.spsimpalbum;
 import static com.mdelattre.music_network.controller.Utils.spsimpartist;
 import static com.mdelattre.music_network.controller.Utils.spsimptrack;
@@ -23,6 +25,7 @@ import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.ArtistTrack;
 import com.mdelattre.music_network.model.Model;
+import com.mdelattre.music_network.model.Playlist;
 import com.mdelattre.music_network.model.Track;
 
 import madeutils.MadeLogger;
@@ -265,6 +268,55 @@ public class ControllerTest {
 		assertEquals(2, a1.getTracksCount());
 		assertEquals(false, al2.isShallow());
 		assertEquals(2, a1.getNewTracks());
-
 	}
+
+	@Test
+	public void test_loadSimplePlaylist() throws Exception {
+		var spa1 = spsimpartist(1);
+		var spal1 = spsimpalbum(1);
+		var spt1 = sptrack(1, spa1);
+		var spl1 = spplaylist(1, spt1);
+		when(sp.getArtist(spa1.getId())).thenReturn(spartist(1));
+		when(sp.getPlaylist(spl1.getId())).thenReturn(spplaylist(1));
+		when(sp.getPlaylistTracks(spl1.getId())).thenReturn(List.of(spplaylisttrack(1, spa1)));
+
+		ctl.loadPlaylist(spl1.getId());
+
+		var pl1 = model.get(Playlist.class, spl1.getId());
+		// Check playlist
+		assertEquals(spl1.getId(), pl1.getId());
+		assertEquals(spl1.getName(), pl1.getName());
+		assertEquals(spl1.getTracks().getTotal(), pl1.getNewTracks());
+		// assertEquals(spl1.getOwner().getDisplayName(), pl1.getOwner());
+		assertEquals(spl1.getTracks().getTotal(), pl1.getTracksCount());
+
+		// Playlist link to tracks
+		assertEquals(List.of(model.get(Track.class, spt1.getId())), model.getTracksForPlaylist(pl1));
+	}
+
+	@Test
+	public void test_loadPlaylistThenArtist() throws Exception {
+		var spa1 = spsimpartist(1);
+		var spal1 = spsimpalbum(1);
+		var spt1 = sptrack(1, spa1);
+		var spt2 = sptrack(2, spa1);
+		var spl1 = spplaylist(1, spt1);
+		when(sp.getArtist(spa1.getId())).thenReturn(spartist(1));
+		when(sp.getPlaylist(spl1.getId())).thenReturn(spplaylist(1));
+		when(sp.getPlaylistTracks(spl1.getId())).thenReturn(List.of(spplaylisttrack(1, spa1)));
+
+		ctl.loadPlaylist(spl1.getId());
+
+		var pl1 = model.get(Playlist.class, spl1.getId());
+		// Check playlist
+		assertEquals(spl1.getId(), pl1.getId());
+		assertEquals(spl1.getName(), pl1.getName());
+		assertEquals(spl1.getTracks().getTotal(), pl1.getNewTracks());
+		// assertEquals(spl1.getOwner().getDisplayName(), pl1.getOwner());
+		assertEquals(spl1.getTracks().getTotal(), pl1.getTracksCount());
+
+		// Playlist link to tracks
+		assertEquals(List.of(model.get(Track.class, spt1.getId())), model.getTracksForPlaylist(pl1));
+	}
+
 }
