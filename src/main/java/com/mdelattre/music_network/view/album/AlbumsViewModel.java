@@ -1,7 +1,7 @@
 package com.mdelattre.music_network.view.album;
 
 import static com.mdelattre.music_network.Main.model;
-import static com.mdelattre.music_network.view.GuiEvents.*;
+import static com.mdelattre.music_network.view.GuiEvents.ARTISTS_SELECTED;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -9,10 +9,8 @@ import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import javax.swing.table.AbstractTableModel;
 
@@ -20,13 +18,12 @@ import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
-import com.mdelattre.music_network.view.GuiEvents;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private Map<Album, Integer> albums = new HashMap<>();
 	private List<Album> albumList = new ArrayList<>();
-	private String[] columnNames = { "Name", "Tracks", "Completion", "Date" };
+	private String[] columnNames = { "Name", "Tracks", "New Tracks", "Date" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public AlbumsViewModel() {
@@ -66,7 +63,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 		case 1:
 			return albumList.get(rowIndex).getTracksCount();
 		case 2:
-			return String.format("%d%%", albumList.get(rowIndex).getCompletion());
+			return albumList.get(rowIndex).getNewTracks();
 		case 3:
 			return albumList.get(rowIndex).getDate();
 		}

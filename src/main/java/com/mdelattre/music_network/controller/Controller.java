@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import javax.swing.SwingWorker;
+
 import org.apache.hc.core5.http.ParseException;
 
 import com.mdelattre.music_network.model.Album;
@@ -379,13 +381,24 @@ public class Controller {
 	}
 
 	public void cleanPlaylists() throws Exception {
+		SwingWorker<Void, Integer> worker = new SwingWorker<>() {
 
-		var playlists = sp.getCurrentUserPlaylists();
-		Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_START, null, playlists.size());
-		for (var playlist : playlists) {
-			loadPlaylist(playlist.getId());
-			Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_END, null, true);
-		}
+			@Override
+			protected Void doInBackground() throws Exception {
+
+				var playlists = sp.getCurrentUserPlaylists();
+				Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_START, null, playlists.size());
+				for (var playlist : playlists) {
+					loadPlaylist(playlist.getId());
+					Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_END, null, true);
+				}
+				return null;
+			}
+		};
+
+		worker.execute();
+		if (true)
+			return;
 
 	}
 
