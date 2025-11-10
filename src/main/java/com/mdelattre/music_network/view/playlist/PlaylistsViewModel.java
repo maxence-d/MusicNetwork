@@ -20,7 +20,7 @@ import com.mdelattre.music_network.view.GuiEvents;
 public class PlaylistsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
 	private List<Playlist> playlists = new ArrayList<>();
-	private String[] columnNames = { "Id", "Owner", "Name", "Songs", "Completion" };
+	private String[] columnNames = { "Id", "Owner", "Name", "Songs", "New Tracks" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
 	public PlaylistsViewModel() {
@@ -65,7 +65,7 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		case 3:
 			return playlist.getTracksCount();
 		case 4:
-			return String.format("%d%%", playlist.getCompletion());
+			return playlist.getNewTracks();
 		}
 		return null;
 	}
@@ -111,6 +111,15 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		} else if (evt.getPropertyName() == GuiEvents.PLAYLIST_CHANGED) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			fireTableRowsUpdated(playlists.indexOf(playlist), playlists.indexOf(playlist));
+		} else if (evt.getPropertyName() == Event.ModelUpdated) {
+			if (evt.getNewValue() instanceof Playlist playlist) {
+				int row = playlists.indexOf(playlist);
+				if (row != -1) {
+					playlists.set(row, playlist);
+					fireTableRowsUpdated(row, row);
+				}
+
+			}
 		}
 	}
 
