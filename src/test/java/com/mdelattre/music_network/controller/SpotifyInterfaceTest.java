@@ -56,9 +56,9 @@ public class SpotifyInterfaceTest {
 		var t7 = trackSimplified("T7", "A1", "A2");
 		var t8 = trackSimplified("T8", "A3");
 		var t9 = trackSimplified("T9", "A3");
-		var t10 = trackSimplified("T10", "A3");
-		var t11 = trackSimplified("T11", "A2");
-		var t12 = trackSimplified("T12", "A3", "A2");
+		var t10 = trackSimplified("T10", "A2");
+		var t11 = trackSimplified("T11", "A3");
+		var t12 = trackSimplified("T12", "A2", "A3");
 		var al1 = album("AL1");
 		var al2 = album("AL2");
 		var al3 = album("AL3");
@@ -75,7 +75,7 @@ public class SpotifyInterfaceTest {
 
 		when(sp.getArtist("A1")).thenReturn(a1);
 		when(sp.getArtist("A2")).thenReturn(a2);
-		when(sp.getArtist("A2")).thenReturn(a3);
+		when(sp.getArtist("A3")).thenReturn(a3);
 		when(sp.getAlbum("AL1")).thenReturn(al1);
 		when(sp.getAlbum("AL2")).thenReturn(al2);
 		when(sp.getAlbum("AL3")).thenReturn(al3);
@@ -103,6 +103,7 @@ public class SpotifyInterfaceTest {
 
 	@Test
 	public void test_pullArtist() throws Exception {
+		// Load A1
 		si.pullArtist("A1");
 		assertNotNull(model.get(Artist.class, "A1"));
 		assertNotNull(model.get(Artist.class, "A2"));
@@ -131,5 +132,77 @@ public class SpotifyInterfaceTest {
 
 		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A1")), items(Album.class, "AL1", "AL3"));
 		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A2")), items(Album.class, "AL3"));
+
+		// Load A3
+		si.pullArtist("A3");
+
+		assertNotNull(model.get(Artist.class, "A1"));
+		assertNotNull(model.get(Artist.class, "A2"));
+		assertNotNull(model.get(Artist.class, "A3"));
+		assertNotNull(model.get(Album.class, "AL1"));
+		assertNull(model.get(Album.class, "AL2"));
+		assertNotNull(model.get(Album.class, "AL3"));
+		assertNotNull(model.get(Album.class, "AL4"));
+		assertNotNull(model.get(Album.class, "AL5"));
+		assertNotNull(model.get(Track.class, "T1"));
+		assertNotNull(model.get(Track.class, "T2"));
+		assertNull(model.get(Track.class, "T3"));
+		assertNull(model.get(Track.class, "T4"));
+		assertNotNull(model.get(Track.class, "T5"));
+		assertNotNull(model.get(Track.class, "T6"));
+		assertNotNull(model.get(Track.class, "T7"));
+		assertNotNull(model.get(Track.class, "T8"));
+		assertNotNull(model.get(Track.class, "T9"));
+		assertNotNull(model.get(Track.class, "T10"));
+		assertNotNull(model.get(Track.class, "T11"));
+		assertNotNull(model.get(Track.class, "T12"));
+
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A1")),
+				items(Track.class, "T1", "T2", "T5", "T7"));
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A2")),
+				items(Track.class, "T6", "T7", "T10", "T12"));
+
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A3")),
+				items(Track.class, "T8", "T9", "T11", "T12"));
+
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A1")), items(Album.class, "AL1", "AL3"));
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A2")), items(Album.class, "AL3", "AL5"));
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A3")), items(Album.class, "AL4", "AL5"));
+
+		// Load A2
+		si.pullArtist("A2");
+
+		assertNotNull(model.get(Artist.class, "A1"));
+		assertNotNull(model.get(Artist.class, "A2"));
+		assertNotNull(model.get(Artist.class, "A3"));
+		assertNotNull(model.get(Album.class, "AL1"));
+		assertNotNull(model.get(Album.class, "AL2"));
+		assertNotNull(model.get(Album.class, "AL3"));
+		assertNotNull(model.get(Album.class, "AL4"));
+		assertNotNull(model.get(Album.class, "AL5"));
+		assertNotNull(model.get(Track.class, "T1"));
+		assertNotNull(model.get(Track.class, "T2"));
+		assertNotNull(model.get(Track.class, "T3"));
+		assertNotNull(model.get(Track.class, "T4"));
+		assertNotNull(model.get(Track.class, "T5"));
+		assertNotNull(model.get(Track.class, "T6"));
+		assertNotNull(model.get(Track.class, "T7"));
+		assertNotNull(model.get(Track.class, "T8"));
+		assertNotNull(model.get(Track.class, "T9"));
+		assertNotNull(model.get(Track.class, "T10"));
+		assertNotNull(model.get(Track.class, "T11"));
+		assertNotNull(model.get(Track.class, "T12"));
+
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A1")),
+				items(Track.class, "T1", "T2", "T5", "T7"));
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A2")),
+				items(Track.class, "T6", "T7", "T10", "T12", "T3", "T4"));
+		assertEquals(model.getTracksForArtist(model.get(Artist.class, "A3")),
+				items(Track.class, "T8", "T9", "T11", "T12"));
+
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A1")), items(Album.class, "AL1", "AL3"));
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A2")), items(Album.class, "AL3", "AL5", "AL2"));
+		assertEquals(model.getAlbumsForArtist(model.get(Artist.class, "A3")), items(Album.class, "AL4", "AL5"));
+
 	}
 }
