@@ -50,9 +50,8 @@ public class Main {
 		try {
 			model = new Model("jdbc:sqlite:mn.db", false);
 			MainWindow view = new MainWindow(null);
-			controller = new Controller(model);
+			controller = new Controller(model, sp);
 
-			controller.setSp(sp);
 			controller.refreshFollowed();
 
 			PropertyChangeSupport pcs = Pcs.pcs();

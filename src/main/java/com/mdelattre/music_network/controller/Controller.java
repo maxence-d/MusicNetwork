@@ -47,13 +47,9 @@ public class Controller {
 	private SpotifyService sp;
 	private Model model;
 
-	public Controller(Model model) {
+	public Controller(Model model, SpotifyService sp) {
 		this.model = model;
-	}
-
-	public Controller setSp(SpotifyService sp) {
 		this.sp = sp;
-		return this;
 	}
 
 	public void loadArtists(List<String> spIds, boolean force) throws Exception {

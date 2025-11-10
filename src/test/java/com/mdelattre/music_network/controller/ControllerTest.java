@@ -49,7 +49,7 @@ public class ControllerTest {
 	@BeforeEach
 	public void beforeEach() throws Exception {
 		model = assertDoesNotThrow(() -> new Model("jdbc:sqlite::memory:", true));
-		ctl = assertDoesNotThrow(() -> new Controller(model).setSp(sp));
+		ctl = assertDoesNotThrow(() -> new Controller(model, sp));
 	}
 
 	@Test
@@ -319,4 +319,8 @@ public class ControllerTest {
 		assertEquals(List.of(model.get(Track.class, spt1.getId())), model.getTracksForPlaylist(pl1));
 	}
 
+	@Test
+	public void test_cleanPlaylist() throws Exception {
+
+	}
 }
