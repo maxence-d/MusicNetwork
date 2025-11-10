@@ -23,6 +23,10 @@ public class Utils {
 		return new Artist("ar_id" + idx, "name" + idx, "uri" + idx);
 	}
 
+	public static Artist artist(String id) {
+		return new Artist(id, "name_" + id, "uri_s" + id);
+	}
+
 	public static se.michaelthelin.spotify.model_objects.specification.Artist spartist(int idx) {
 		return new se.michaelthelin.spotify.model_objects.specification.Artist.Builder().setId("ar_id" + idx)
 				.setName("name" + idx).setUri("uri" + idx).build();
