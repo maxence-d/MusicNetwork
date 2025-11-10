@@ -21,6 +21,9 @@ public class Album extends SpotifyItem {
 	@DatabaseField
 	int newTracks;
 
+	@ForeignCollectionField(eager = false)
+	ForeignCollection<ArtistAlbum> artistLinks;
+
 	public Album() {
 
 	}

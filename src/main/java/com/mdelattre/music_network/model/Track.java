@@ -3,7 +3,9 @@ package com.mdelattre.music_network.model;
 import java.util.Arrays;
 import java.util.List;
 
+import com.j256.ormlite.dao.ForeignCollection;
 import com.j256.ormlite.field.DatabaseField;
+import com.j256.ormlite.field.ForeignCollectionField;
 import com.mdelattre.music_network.controller.Tags;
 
 public class Track extends SpotifyItem {
@@ -16,6 +18,9 @@ public class Track extends SpotifyItem {
 
 	@DatabaseField()
 	private String ArtistNames;
+
+	@ForeignCollectionField(eager = false)
+	ForeignCollection<ArtistTrack> artistLinks;
 
 	public Track() {
 
