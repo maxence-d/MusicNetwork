@@ -10,6 +10,9 @@ public class ControllerEvents {
 	public final static String ALBUMS_LOAD_START = "ALBUMS_LOAD_START";
 	public final static String ALBUMS_LOAD_END = "ALBUMS_LOAD_END";
 
+	public final static String TRACKS_LOAD_START = "TRACKS_LOAD_START";
+	public final static String TRACKS_LOAD_END = "TRACKS_LOAD_END";
+
 	public final static String PLAYLISTS_LOAD_START = "PLAYLISTS_LOAD_START";
 	public final static String PLAYLISTS_LOAD_END = "PLAYLISTS_LOAD_END";
 

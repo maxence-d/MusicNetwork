@@ -1,5 +1,9 @@
 package com.mdelattre.music_network.controller;
 
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_START;
 import static com.mdelattre.music_network.controller.Converters.toAlbum;
 import static com.mdelattre.music_network.controller.Converters.toArtist;
 import static com.mdelattre.music_network.controller.Converters.toTrack;
@@ -42,11 +46,13 @@ public class SpotifyInterface {
 			model.getOrMake(Artist.class, Converters.toArtist(spArtist));
 
 			List<AlbumSimplified> spSimpleAlbums = sp.getArtistAlbums(spId);
+			Pcs.pcs().firePropertyChange(ALBUMS_LOAD_START, null, spSimpleAlbums.size());
 			for (var spSimpleAlbum : spSimpleAlbums) {
 				if (!model.has(Album.class, spSimpleAlbum.getId())) {
 					var spAlbum = sp.getAlbum(spSimpleAlbum.getId());
 					var album = model.getOrMake(Album.class, toAlbum(spAlbum));
 					var spTracks = sp.getAlbumTracks(spAlbum.getId());
+					Pcs.pcs().firePropertyChange(TRACKS_LOAD_START, null, spTracks.size());
 					for (var spTrack : spTracks) {
 						var track = model.getOrMake(Track.class, toTrack(spTrack));
 						for (var spTrackArtist : spTrack.getArtists()) {
@@ -54,8 +60,10 @@ public class SpotifyInterface {
 							model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
 							model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
 						}
+						Pcs.pcs().firePropertyChange(TRACKS_LOAD_END, null, true);
 					}
 				}
+				Pcs.pcs().firePropertyChange(ALBUMS_LOAD_END, null, true);
 			}
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
@@ -87,6 +95,7 @@ public class SpotifyInterface {
 			}
 
 			// Add tracks
+			Pcs.pcs().firePropertyChange(TRACKS_LOAD_START, null, spTracks.size());
 			for (var spTrack : spTracks) {
 				var track = model.getOrMake(Track.class, toTrack(spTrack));
 				for (var spTrackArtist : spTrack.getArtists()) {
@@ -94,6 +103,7 @@ public class SpotifyInterface {
 					model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
 					model.getOrMake(PlaylistTrack.class, new PlaylistTrack(playlist, track));
 				}
+				Pcs.pcs().firePropertyChange(TRACKS_LOAD_END, null, true);
 			}
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
