@@ -22,13 +22,16 @@ public class Track extends SpotifyItem {
 	@ForeignCollectionField(eager = false)
 	ForeignCollection<ArtistTrack> artistLinks;
 
+	@ForeignCollectionField(eager = false)
+	ForeignCollection<PlaylistTrack> playlistLinks;
+
 	public Track() {
 
 	}
 
 	public Track(String id, String name, String uri) {
 		super(id, name, uri);
-		tag = Tags.NEW;
+		tag = Tags.FRESH;
 	}
 
 	public Album getAlbum() {
@@ -67,6 +70,14 @@ public class Track extends SpotifyItem {
 	 */
 	public void setArtistNames(String artistNames) {
 		ArtistNames = artistNames;
+	}
+
+	public ForeignCollection<ArtistTrack> getArtistLinks() {
+		return artistLinks;
+	}
+
+	public ForeignCollection<PlaylistTrack> getPlaylistLinks() {
+		return playlistLinks;
 	}
 
 }

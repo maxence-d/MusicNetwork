@@ -1,6 +1,8 @@
 package com.mdelattre.music_network.model;
 
+import com.j256.ormlite.dao.ForeignCollection;
 import com.j256.ormlite.field.DatabaseField;
+import com.j256.ormlite.field.ForeignCollectionField;
 
 public class Playlist extends SpotifyItem {
 
@@ -15,6 +17,9 @@ public class Playlist extends SpotifyItem {
 
 	@DatabaseField
 	int newTracks;
+
+	@ForeignCollectionField(eager = false)
+	ForeignCollection<PlaylistTrack> trackLinks;
 
 	public Playlist() {
 	}
@@ -53,6 +58,10 @@ public class Playlist extends SpotifyItem {
 
 	public void setNewTracks(int newTracks) {
 		this.newTracks = newTracks;
+	}
+
+	public ForeignCollection<PlaylistTrack> getTrackLinks() {
+		return trackLinks;
 	}
 
 }

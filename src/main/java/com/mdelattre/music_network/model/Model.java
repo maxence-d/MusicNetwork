@@ -180,8 +180,13 @@ public class Model {
 	 * @return
 	 * @throws SQLException
 	 */
-	public <T> void patch(Class<T> clazz, T item) throws SQLException {
-		int res = getDao(clazz).update(item);
+	public <T> void patch(Class<T> clazz, T item) {
+		try {
+			int res = getDao(clazz).update(item);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		pcs.firePropertyChange(Event.ModelUpdated, null, item);
 	}
 
