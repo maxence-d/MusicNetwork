@@ -208,8 +208,7 @@ public class SpotifyService {
 	 * @throws SpotifyWebApiException
 	 * @throws IOException
 	 */
-	public List<PlaylistTrack> getPlaylistTracks(String spId)
-			throws ParseException, SpotifyWebApiException, IOException {
+	public List<Track> getPlaylistTracks(String spId) throws ParseException, SpotifyWebApiException, IOException {
 		List<PlaylistTrack> tracks = new ArrayList<PlaylistTrack>();
 
 		// Collect all PlaylistTrack together
@@ -219,7 +218,8 @@ public class SpotifyService {
 			trackPaging = getPlaylistTracks(spId, trackPaging.getOffset() + batchSize);
 			tracks.addAll(Arrays.asList(trackPaging.getItems()));
 		}
-		return tracks;
+		return tracks.stream().filter(t -> t.getTrack() instanceof Track).map(track -> (Track) track.getTrack())
+				.toList();
 	}
 
 	private Paging<PlaylistTrack> getPlaylistTracks(String spId, int offset)

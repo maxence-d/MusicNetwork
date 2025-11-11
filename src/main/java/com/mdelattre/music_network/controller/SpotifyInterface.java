@@ -74,9 +74,7 @@ public class SpotifyInterface {
 			var playlist = model.getOrMake(Playlist.class, Converters.toPlaylist(spPlaylist));
 
 			// Get playlist tracks except podcast episodes
-			var spTracks = sp.getPlaylistTracks(spPlaylist.getId()).stream().map(item -> item.getTrack())
-					.filter(t -> t instanceof se.michaelthelin.spotify.model_objects.specification.Track).distinct()
-					.map(t -> (se.michaelthelin.spotify.model_objects.specification.Track) t).toList();
+			var spTracks = sp.getPlaylistTracks(spPlaylist.getId());
 
 			var spTrackdIds = new HashSet<String>(spTracks.stream().map(spt -> spt.getId()).toList());
 

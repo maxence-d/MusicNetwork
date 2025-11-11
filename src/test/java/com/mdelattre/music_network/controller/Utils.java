@@ -7,10 +7,8 @@ import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
 import com.mdelattre.music_network.model.Track;
 
-import se.michaelthelin.spotify.model_objects.IPlaylistItem;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Paging;
-import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class Utils {
@@ -81,19 +79,4 @@ public class Utils {
 		return Arrays.stream(idx).boxed().map(id -> track(id)).toList();
 	}
 
-	public static PlaylistTrack spplaylisttrack(int idx, ArtistSimplified... artists) {
-		return new se.michaelthelin.spotify.model_objects.specification.PlaylistTrack.Builder()
-				.setTrack(sptrack(idx, artists)).build();
-	}
-
-	public static se.michaelthelin.spotify.model_objects.specification.Playlist spplaylist(int idx,
-			se.michaelthelin.spotify.model_objects.specification.Track... tracks) {
-		PlaylistTrack[] playlistTracks = Arrays.stream(tracks).map(t -> (PlaylistTrack) new PlaylistTrack.Builder()
-				.setTrack((IPlaylistItem) t).setAddedAt(null).setAddedBy(null).build()).toArray(PlaylistTrack[]::new);
-
-		Paging<PlaylistTrack> ptracks = new Paging.Builder<PlaylistTrack>().setItems(playlistTracks)
-				.setTotal(tracks.length).build();
-		return new se.michaelthelin.spotify.model_objects.specification.Playlist.Builder().setId("pl_id" + idx)
-				.setName("name" + idx).setUri("uri" + idx).setTracks(ptracks).build();
-	}
 }

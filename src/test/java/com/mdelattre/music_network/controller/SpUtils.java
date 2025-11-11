@@ -6,12 +6,19 @@ import se.michaelthelin.spotify.model_objects.specification.Album;
 import se.michaelthelin.spotify.model_objects.specification.AlbumSimplified;
 import se.michaelthelin.spotify.model_objects.specification.Artist;
 import se.michaelthelin.spotify.model_objects.specification.ArtistSimplified;
+import se.michaelthelin.spotify.model_objects.specification.Playlist;
+import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
 
 public class SpUtils {
 
 	public static TrackSimplified trackSimplified(String id, String... artists) {
 		return new TrackSimplified.Builder().setId(id).setName("name_" + id).setUri("uri_" + id)
+				.setArtists(artistSimplifieds(artists)).build();
+	}
+
+	public static Track track(String id, String... artists) {
+		return new Track.Builder().setId(id).setName("name_" + id).setUri("uri_" + id)
 				.setArtists(artistSimplifieds(artists)).build();
 	}
 
@@ -31,5 +38,9 @@ public class SpUtils {
 
 	public static AlbumSimplified albumSimplified(String id) {
 		return new AlbumSimplified.Builder().setId(id).setName("name_" + id).setUri("uri_" + id).build();
+	}
+
+	public static Playlist playlist(String id) {
+		return new Playlist.Builder().setId(id).setName("name_" + id).setUri("uri_" + id).build();
 	}
 }
