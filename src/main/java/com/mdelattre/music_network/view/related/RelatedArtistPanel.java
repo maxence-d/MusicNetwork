@@ -5,6 +5,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeSupport;
+import java.util.List;
 
 import javax.swing.BoxLayout;
 import javax.swing.JMenuItem;
@@ -71,8 +72,8 @@ public class RelatedArtistPanel extends JPanel {
 				int[] rows = table.getSelectedRows();
 				for (int row : rows) {
 					try {
-						Main.controller().loadArtist(
-								((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)).getId(),
+						Main.controller().loadArtists(List.of(
+								((SimilarToModel) table.getModel()).getAt(table.convertRowIndexToModel(row)).getId()),
 								false);
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
@@ -94,8 +95,8 @@ public class RelatedArtistPanel extends JPanel {
 				int[] rows = table_1.getSelectedRows();
 				for (int row : rows) {
 					try {
-						Main.controller().loadArtist(((SimilarFromModel) table_1.getModel())
-								.getAt(table_1.convertRowIndexToModel(row)).getId(), false);
+						Main.controller().loadArtists(List.of(((SimilarFromModel) table_1.getModel())
+								.getAt(table_1.convertRowIndexToModel(row)).getId()), false);
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();

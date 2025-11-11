@@ -19,7 +19,6 @@ import java.net.URISyntaxException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -202,20 +201,16 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 
 				var playlists = links_filtered.stream().map(link -> {
 					return link.attr("href").replaceAll("/playlist/", "");
-				}).collect(Collectors.toSet());
+				}).distinct().toList();
 
 				class Task extends SwingWorker<Void, Void> {
 					@Override
 					public Void doInBackground() {
-						int i = 0;
-						for (var playlist : playlists) {
-							try {
-								Main.controller().loadPlaylist(playlist);
-							} catch (Exception e) {
-								// TODO Auto-generated catch block
-								e.printStackTrace();
-							}
-							setProgress(++i);
+						try {
+							Main.controller().loadPlaylists(playlists);
+						} catch (Exception e) {
+							// TODO Auto-generated catch block
+							e.printStackTrace();
 						}
 						return null;
 					}

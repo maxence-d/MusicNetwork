@@ -139,7 +139,8 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
 					try {
-						controller().loadPlaylist(playlistTableModel.getAt(convertRowIndexToModel(row)).getId());
+						controller()
+								.loadPlaylists(List.of(playlistTableModel.getAt(convertRowIndexToModel(row)).getId()));
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
