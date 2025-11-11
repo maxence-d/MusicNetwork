@@ -1,6 +1,14 @@
 package com.mdelattre.music_network.view;
 
 import static com.mdelattre.music_network.Main.controller;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_START;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -11,6 +19,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
 
@@ -22,6 +32,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 
 import com.mdelattre.music_network.Main;
@@ -30,10 +42,11 @@ import com.mdelattre.music_network.legacy.LegacyEvents;
 
 import madeutils.MadeUtils;
 
-public class NorthPanel extends JPanel {
+public class NorthPanel extends JPanel implements PropertyChangeListener {
 	private JTextField inputArtist;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private JTextField inputPlaylist;
+	MultiProgressDialog dialog = new MultiProgressDialog(null);
 
 	/**
 	 * Create the panel.
@@ -238,17 +251,38 @@ public class NorthPanel extends JPanel {
 		JPanel panel_3 = new JPanel();
 		panel_2.add(panel_3);
 
+		var this_ = this;
 		inputArtist.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 					try {
-						Main.controller().inputArtist(inputArtist.getText());
+						SwingUtilities.invokeLater(() -> dialog.setVisible(true));
+						class Task extends SwingWorker<Void, Void> {
+							@Override
+							public Void doInBackground() {
+								try {
+									Main.controller().inputArtist(inputArtist.getText());
+								} catch (Exception e) {
+									e.printStackTrace();
+								}
+								return null;
+							}
+
+							@Override
+							public void done() {
+								dialog.setVisible(false);
+								dialog.dispose();
+								inputArtist.setText("");
+							}
+						}
+						Task task = new Task();
+						task.addPropertyChangeListener(this_);
+						task.execute();
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}
-					inputArtist.setText("");
 				}
 			}
 		});
@@ -268,6 +302,8 @@ public class NorthPanel extends JPanel {
 				}
 			}
 		});
+
+		pcs.addPropertyChangeListener(this);
 	}
 
 	public void clearTextField() {
@@ -280,5 +316,37 @@ public class NorthPanel extends JPanel {
 		super.removeNotify();
 
 		// prefs.put("tfDatabasePath", tfDatabasePath.getText());
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		final String name = evt.getPropertyName();
+		switch (name) {
+		case ARTIST_LOAD_START:
+			dialog.setBar1("Artists", (int) evt.getNewValue(), 0);
+			break;
+		case ARTIST_LOAD_END:
+			dialog.incBar1();
+			break;
+		case ALBUMS_LOAD_START:
+			dialog.setBar2("Albums", (int) evt.getNewValue(), 0);
+			break;
+		case ALBUMS_LOAD_END:
+			dialog.incBar2();
+			break;
+		case TRACKS_LOAD_START:
+			dialog.setBar3("Tracks", (int) evt.getNewValue(), 0);
+			break;
+		case TRACKS_LOAD_END:
+			dialog.incBar3();
+			break;
+		case PLAYLISTS_LOAD_START:
+			dialog.setBar1("Playlists", (int) evt.getNewValue(), 0);
+			break;
+		case PLAYLISTS_LOAD_END:
+			dialog.incBar1();
+			break;
+
+		}
 	}
 }
