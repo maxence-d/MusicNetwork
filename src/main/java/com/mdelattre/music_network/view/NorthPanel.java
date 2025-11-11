@@ -291,14 +291,33 @@ public class NorthPanel extends JPanel implements PropertyChangeListener {
 			@Override
 			public void keyReleased(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-
 					try {
-						Main.controller().inputPlaylist(inputPlaylist.getText());
+						SwingUtilities.invokeLater(() -> dialog.setVisible(true));
+						class Task extends SwingWorker<Void, Void> {
+							@Override
+							public Void doInBackground() {
+								try {
+									Main.controller().inputPlaylist(inputPlaylist.getText());
+								} catch (Exception e) {
+									e.printStackTrace();
+								}
+								return null;
+							}
+
+							@Override
+							public void done() {
+								dialog.setVisible(false);
+								dialog.dispose();
+								inputPlaylist.setText("");
+							}
+						}
+						Task task = new Task();
+						task.addPropertyChangeListener(this_);
+						task.execute();
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
 					}
-					inputPlaylist.setText("");
 				}
 			}
 		});
@@ -346,7 +365,6 @@ public class NorthPanel extends JPanel implements PropertyChangeListener {
 		case PLAYLISTS_LOAD_END:
 			dialog.incBar1();
 			break;
-
 		}
 	}
 }
