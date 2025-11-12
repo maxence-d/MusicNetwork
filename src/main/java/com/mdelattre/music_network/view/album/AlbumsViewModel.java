@@ -8,9 +8,7 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.swing.table.AbstractTableModel;
 
@@ -21,8 +19,7 @@ import com.mdelattre.music_network.model.Artist;
 
 public class AlbumsViewModel extends AbstractTableModel implements PropertyChangeListener {
 
-	private Map<Album, Integer> albums = new HashMap<>();
-	private List<Album> albumList = new ArrayList<>();
+	private List<Album> albums = new ArrayList<>();
 	private String[] columnNames = { "Name", "Tracks", "New Tracks", "Date" };
 	private PropertyChangeSupport pcs = Pcs.pcs();
 
@@ -59,20 +56,20 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			return null;
 		switch (columnIndex) {
 		case 0:
-			return albumList.get(rowIndex).getName();
+			return albums.get(rowIndex).getName();
 		case 1:
-			return albumList.get(rowIndex).getTracksCount();
+			return albums.get(rowIndex).getTracksCount();
 		case 2:
-			return albumList.get(rowIndex).getNewTracks();
+			return albums.get(rowIndex).getNewTracks();
 		case 3:
-			return albumList.get(rowIndex).getDate();
+			return albums.get(rowIndex).getDate();
 		}
 
 		return null;
 	}
 
 	public Album getAt(int row) {
-		return albumList.get(row);
+		return albums.get(row);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -84,37 +81,34 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 			switch (name) {
 			case ARTISTS_SELECTED:
 				albums.clear();
-				albumList.clear();
+				albums.clear();
 				List<Artist> artists = (List<Artist>) evt.getNewValue();
 				for (var artist : artists) {
 					var als = model().getAlbumsForArtist(artist);
 					als.forEach(album -> {
-						albums.put(album, albums.size());
-						albumList.add(album);
+						albums.add(album);
 					});
 				}
-				albumList = new ArrayList<>(albumList.stream().distinct().toList());
+				albums = new ArrayList<>(albums.stream().distinct().toList());
 				fireTableDataChanged();
 				break;
 			}
 
 			if (evt.getPropertyName() == Event.ModelAdded) {
 				var item = evt.getNewValue();
-				if ((item instanceof Album album) && (!albums.containsKey(album))) {
-					albums.put(album, albums.size());
-					albumList.add(album);
+				if ((item instanceof Album album)) {
+					albums.add(album);
 					fireTableRowsInserted(albums.size() - 1, albums.size() - 1);
 				}
 			}
 			if (evt.getPropertyName() == Event.ModelUpdated) {
 				var item = evt.getNewValue();
-				if ((item instanceof Album album) && (albums.containsKey(album))) {
-					Integer index = albums.get(album);
-					albumList.set(index, album);
-					albums.remove(album);
-					albums.put(album, index);
-
-					fireTableRowsUpdated(albums.get(album), albums.get(album));
+				if ((item instanceof Album album)) {
+					int row = albums.indexOf(album);
+					if (row != -1) {
+						albums.set(row, album);
+						fireTableRowsUpdated(row, row);
+					}
 				}
 			}
 		} catch (SQLException e) {
