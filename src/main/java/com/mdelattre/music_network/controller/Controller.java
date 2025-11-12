@@ -292,7 +292,6 @@ public class Controller {
 			return;
 		}
 		markTracksCompleted(tracks);
-
 	}
 
 	public void cleanPlaylists() throws Exception {
