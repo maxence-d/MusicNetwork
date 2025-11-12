@@ -7,7 +7,6 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
@@ -86,19 +85,6 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 				this.playlists.addAll(playlists);
 				fireTableDataChanged();
 			}
-		} else if (evt.getPropertyName() == Event.PlaylistsAdded) {
-			playlists.addAll((Collection<? extends Playlist>) evt.getNewValue());
-			if (getRowCount() > 0)
-				fireTableRowsInserted(getRowCount() - playlists.size(), getRowCount() - 1);
-		} else if (evt.getPropertyName() == Event.PlaylistsDeleted) {
-			playlists.remove(evt.getNewValue());
-			fireTableDataChanged();
-		} else if (evt.getPropertyName() == Event.PlaylistsPatched) {
-			((Collection<? extends Playlist>) evt.getNewValue()).forEach(playlist -> {
-				if (playlists.indexOf(playlist) > -1)
-					playlists.set(playlists.indexOf(playlist), playlist);
-			});
-			fireTableDataChanged();
 		} else if (evt.getPropertyName() == Event.BackendReady) {
 			clear();
 			try {
@@ -111,6 +97,12 @@ public class PlaylistsViewModel extends AbstractTableModel implements PropertyCh
 		} else if (evt.getPropertyName() == GuiEvents.PLAYLIST_CHANGED) {
 			Playlist playlist = (Playlist) evt.getNewValue();
 			fireTableRowsUpdated(playlists.indexOf(playlist), playlists.indexOf(playlist));
+		} else if (evt.getPropertyName() == Event.ModelAdded) {
+			if (evt.getNewValue() instanceof Playlist playlist) {
+				playlists.add(playlist);
+				fireTableRowsInserted(playlists.size() - 1, playlists.size() - 1);
+
+			}
 		} else if (evt.getPropertyName() == Event.ModelUpdated) {
 			if (evt.getNewValue() instanceof Playlist playlist) {
 				int row = playlists.indexOf(playlist);
