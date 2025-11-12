@@ -120,6 +120,7 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 						e.printStackTrace();
 					}
 				});
+				tracks = new ArrayList<Track>(tracks.stream().distinct().toList());
 				fireTableDataChanged();
 			}
 		} catch (Exception e) {
