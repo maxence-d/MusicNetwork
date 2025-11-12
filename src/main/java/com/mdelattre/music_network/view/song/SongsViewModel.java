@@ -110,19 +110,6 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 					tracks.addAll(model().getTracksForArtist(artist));
 					fireTableDataChanged();
 				}
-			} else if (evt.getPropertyName() == GuiEvents.ARTISTS_SELECTED) {
-				clear();
-				List<Artist> artists = (List<Artist>) evt.getNewValue();
-				artists.forEach(artist -> {
-					try {
-						tracks.addAll(model().getTracksForArtist(artist));
-					} catch (SQLException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
-				});
-				tracks = new ArrayList<Track>(tracks.stream().distinct().toList());
-				fireTableDataChanged();
 			} else if (evt.getPropertyName() == Event.ModelUpdated) {
 				if (evt.getNewValue() instanceof Track track) {
 					int row = tracks.indexOf(track);

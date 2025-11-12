@@ -6,7 +6,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
@@ -73,40 +72,18 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 		return tracks.get(row);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName() == LegacyEvents.PLAYLIST_SELECTED) {
 			setPlaylist((Playlist) evt.getNewValue());
-		} else if (evt.getPropertyName() == LegacyEvents.PLAYLIST_CHANGED) {
-			if (playlist == (Playlist) evt.getNewValue())
-				fireTableDataChanged();
-		} else if (evt.getPropertyName() == Event.PlaylistsPatched) {
-			((Collection<? extends Playlist>) evt.getNewValue()).forEach(p -> {
-				if (this.playlist != null)
-					if (this.playlist.getId().equals(p.getId()))
-						setPlaylist(playlist);
-			});
-			fireTableDataChanged();
-		} else if (evt.getPropertyName() == LegacyEvents.ARTIST_CHANGED) {
-			fireTableDataChanged();
-		} else if (evt.getPropertyName() == Event.TracksPatched) {
-			List<Track> evttracks = (List<Track>) evt.getNewValue();
-			evttracks.forEach(track -> {
-				if (tracks.contains(track)) {
-					tracks.set(tracks.indexOf(track), track);
-					fireTableRowsUpdated(tracks.indexOf(track), tracks.indexOf(track));
+		} else if (evt.getPropertyName() == Event.ModelUpdated) {
+			if (evt.getNewValue() instanceof Track track) {
+				int row = tracks.indexOf(track);
+				if (row != -1) {
+					tracks.set(row, track);
+					fireTableRowsUpdated(row, row);
 				}
-			});
-		} else if (evt.getPropertyName() == Event.PlaylistsDeleted) {
-			Playlist p = (Playlist) evt.getNewValue();
-			if (this.playlist != null)
-				if (this.playlist.getId().equals(p.getId())) {
-					this.playlist = null;
-					this.tracks.clear();
-					fireTableDataChanged();
-				}
-
+			}
 		}
 	}
 
