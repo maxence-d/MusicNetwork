@@ -69,8 +69,8 @@ public class Controller {
 			si.pullPlaylist(spId);
 			var playlist = model.get(Playlist.class, spId);
 			playlist.setTrackCount(model.getTracksForPlaylist(playlist).size());
-			processFreshTracks();
 		}
+		processFreshTracks();
 		Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_END, null, spIds.size());
 	}
 
@@ -168,16 +168,22 @@ public class Controller {
 	}
 
 	public void markKnownAndUpdateStats(Collection<Track> tracks) throws SQLException {
-		Set<Artist> artists = new HashSet<Artist>();
-		for (var track : tracks) {
-			track.setTag(Tags.KNOW);
-			model.patch(Track.class, track);
-			Stream<Artist> trackArtists = model.getDao(ArtistTrack.class).queryForEq("track_id", track.getId()).stream()
-					.map(aa -> aa.getArtist());
-			artists.addAll(trackArtists.toList());
-		}
-		for (var artist : artists)
-			updateArtistStats(artist);
+		tracks.stream().filter(t -> t.getTag() == Tags.NEW).forEach(t -> {
+			t.getArtistLinks().forEach(at -> {
+				at.getArtist().setNewTracks(at.getArtist().getNewTracks() - 1);
+				model.patch(Artist.class, at.getArtist());
+			});
+			t.getPlaylistLinks().forEach(pt -> {
+				pt.getPlaylist().setNewTracks(pt.getPlaylist().getNewTracks() - 1);
+				model.patch(Playlist.class, pt.getPlaylist());
+			});
+			if (t.getAlbum() != null) {
+				t.getAlbum().setNewTracks(t.getAlbum().getNewTracks() - 1);
+				model.patch(Album.class, t.getAlbum());
+			}
+			t.setTag(Tags.KNOW);
+			model.patch(Track.class, t);
+		});
 	}
 
 	public void updateArtistStats(Artist artist) throws SQLException {
