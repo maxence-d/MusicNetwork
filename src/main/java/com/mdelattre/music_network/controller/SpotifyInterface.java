@@ -60,6 +60,8 @@ public class SpotifyInterface {
 							model.getOrMake(ArtistTrack.class, new ArtistTrack(trackArtist, track));
 							model.getOrMake(ArtistAlbum.class, new ArtistAlbum(trackArtist, album));
 						}
+						track.setAlbum(album);
+						model.patch(Track.class, track);
 						Pcs.pcs().firePropertyChange(TRACKS_LOAD_END, null, true);
 					}
 				}
