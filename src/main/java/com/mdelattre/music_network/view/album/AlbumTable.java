@@ -68,12 +68,7 @@ public class AlbumTable extends JTable implements PropertyChangeListener {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				getSelectedAlbums().forEach(album -> {
-					try {
-						controller().markKnownAndUpdateStats(album.getTracks());
-					} catch (SQLException e1) {
-						// TODO Auto-generated catch block
-						e1.printStackTrace();
-					}
+					controller().markKnownAndUpdateStats(album.getTracks());
 				});
 			}
 		});

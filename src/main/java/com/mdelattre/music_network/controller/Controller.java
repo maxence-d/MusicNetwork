@@ -69,6 +69,7 @@ public class Controller {
 			si.pullPlaylist(spId);
 			var playlist = model.get(Playlist.class, spId);
 			playlist.setTrackCount(model.getTracksForPlaylist(playlist).size());
+			model.patch(Playlist.class, playlist);
 		}
 		processFreshTracks();
 		Pcs.pcs().firePropertyChange(PLAYLISTS_LOAD_END, null, spIds.size());
@@ -167,7 +168,7 @@ public class Controller {
 		markKnownAndUpdateStats(tracks);
 	}
 
-	public void markKnownAndUpdateStats(Collection<Track> tracks) throws SQLException {
+	public void markKnownAndUpdateStats(Collection<Track> tracks) {
 		tracks.stream().filter(t -> t.getTag() == Tags.NEW).forEach(t -> {
 			t.getArtistLinks().forEach(at -> {
 				at.getArtist().setNewTracks(at.getArtist().getNewTracks() - 1);
@@ -238,7 +239,7 @@ public class Controller {
 
 	}
 
-	public void markTracksCompleted(List<Track> tracksForPlaylist) throws SQLException {
+	public void markTracksCompleted(List<Track> tracksForPlaylist) {
 		markKnownAndUpdateStats(tracksForPlaylist);
 	}
 
@@ -272,8 +273,25 @@ public class Controller {
 		return null;
 	}
 
-	public void createPlaylistForPlaylist(Playlist at, boolean b) {
-		// TODO Auto-generated method stub
+	public void createPlaylistForPlaylist(Playlist playlist) {
+		var tracks = playlist.getTracks().stream().filter(t -> t.getTag() == Tags.NEW).distinct().toList();
+		var trackIds = tracks.stream().map(t -> t.getId()).toList();
+		String spId;
+		try {
+			spId = sp.createPlaylist("mn_" + playlist.getName(), true).getId();
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			return;
+		}
+		try {
+			sp.addItemsToPlaylist(spId, trackIds);
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			return;
+		}
+		markTracksCompleted(tracks);
 
 	}
 

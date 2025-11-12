@@ -1,5 +1,7 @@
 package com.mdelattre.music_network.model;
 
+import java.util.List;
+
 import com.j256.ormlite.dao.ForeignCollection;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.field.ForeignCollectionField;
@@ -62,6 +64,10 @@ public class Playlist extends SpotifyItem {
 
 	public ForeignCollection<PlaylistTrack> getTrackLinks() {
 		return trackLinks;
+	}
+
+	public List<Track> getTracks() {
+		return trackLinks.stream().map(tl -> tl.getTrack()).toList();
 	}
 
 }

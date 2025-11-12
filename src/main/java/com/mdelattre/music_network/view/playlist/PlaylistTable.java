@@ -69,28 +69,17 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		final JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed (all items)");
+		JMenuItem createPlaylist = new JMenuItem("Create playlist & mark as completed");
+		createPlaylist
+				.setToolTipText("Creates a new playlist using only tracks not yet known, and marks them as known.");
 		createPlaylist.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				Main.controller().createPlaylistForPlaylist(
-						playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())), false);
+				Main.controller()
+						.createPlaylistForPlaylist(playlistTableModel.getAt(convertRowIndexToModel(getSelectedRow())));
 			}
 		});
 		popupMenu.add(createPlaylist);
-
-		JMenuItem createPlaylistFiltered = new JMenuItem("Create playlist & mark as completed (only unknown items)");
-		createPlaylistFiltered.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-
-				for (var row : getSelectedRows()) {
-					controller().createPlaylistForPlaylist(playlistTableModel.getAt(convertRowIndexToModel(row)), true);
-				}
-
-			}
-		});
-		popupMenu.add(createPlaylistFiltered);
 
 		JMenuItem explode = new JMenuItem("Explode playlist");
 		explode.addActionListener(new ActionListener() {
