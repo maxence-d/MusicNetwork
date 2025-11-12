@@ -66,7 +66,10 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 			case 2:
 				return track.getTag();
 			case 3:
-				return track.getAlbum().getName();
+				if (track.getAlbum() != null)
+					return track.getAlbum().getName();
+				else
+					return "Album not fetched yet";
 			case 4:
 				List<String> artists;
 
