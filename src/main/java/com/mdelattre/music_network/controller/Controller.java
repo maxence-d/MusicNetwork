@@ -89,8 +89,10 @@ public class Controller {
 				model.patch(Artist.class, at.getArtist());
 			});
 			// process album
-			track.getAlbum().setNewTracks(track.getAlbum().getNewTracks() + 1);
-			model.patch(Album.class, track.getAlbum());
+			if (track.getAlbum() != null) {
+				track.getAlbum().setNewTracks(track.getAlbum().getNewTracks() + 1);
+				model.patch(Album.class, track.getAlbum());
+			}
 			// process playlists
 			track.getPlaylistLinks().forEach(pt -> {
 				pt.getPlaylist().setNewTracks(pt.getPlaylist().getNewTracks() + 1);
