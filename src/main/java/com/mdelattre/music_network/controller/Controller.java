@@ -53,11 +53,12 @@ public class Controller {
 			var artist = model.get(Artist.class, spId);
 			artist.setShallow(false);
 			artist.setTrackCount(model.getTracksForArtist(artist).size());
+			processFreshTracks();
 			model.getAlbumsForArtist(artist).forEach(album -> {
 				album.setCount(album.getTracks().size());
+				album.setNewTracks((int) album.getTracks().stream().filter(t -> t.getTag() == Tags.NEW).count());
 				model.patch(Album.class, album);
 			});
-			processFreshTracks();
 			Pcs.pcs().firePropertyChange(ARTIST_LOAD_END, null, true);
 		}
 	}
@@ -88,11 +89,6 @@ public class Controller {
 				at.getArtist().setNewTracks(at.getArtist().getNewTracks() + 1);
 				model.patch(Artist.class, at.getArtist());
 			});
-			// process album
-			if (track.getAlbum() != null) {
-				track.getAlbum().setNewTracks(track.getAlbum().getNewTracks() + 1);
-				model.patch(Album.class, track.getAlbum());
-			}
 			// process playlists
 			track.getPlaylistLinks().forEach(pt -> {
 				pt.getPlaylist().setNewTracks(pt.getPlaylist().getNewTracks() + 1);
