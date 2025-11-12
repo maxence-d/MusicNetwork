@@ -93,6 +93,7 @@ public class AlbumsViewModel extends AbstractTableModel implements PropertyChang
 						albumList.add(album);
 					});
 				}
+				albumList = new ArrayList<>(albumList.stream().distinct().toList());
 				fireTableDataChanged();
 				break;
 			}
