@@ -11,6 +11,7 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.model.Album;
 import com.mdelattre.music_network.model.Artist;
@@ -122,6 +123,15 @@ public class SongsViewModel extends AbstractTableModel implements PropertyChange
 				});
 				tracks = new ArrayList<Track>(tracks.stream().distinct().toList());
 				fireTableDataChanged();
+			} else if (evt.getPropertyName() == Event.ModelUpdated) {
+				if (evt.getNewValue() instanceof Track track) {
+					int row = tracks.indexOf(track);
+					if (row != -1) {
+						tracks.set(row, track);
+						fireTableRowsUpdated(row, row);
+					}
+
+				}
 			}
 		} catch (Exception e) {
 			throw new MadeException(e.getMessage());
