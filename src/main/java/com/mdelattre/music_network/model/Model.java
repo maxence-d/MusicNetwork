@@ -190,6 +190,22 @@ public class Model {
 		pcs.firePropertyChange(Event.ModelUpdated, null, item);
 	}
 
+	public void remove(Object item) {
+		if (item == null)
+			return;
+
+		try {
+			@SuppressWarnings("unchecked")
+			Dao<Object, String> dao = (Dao<Object, String>) getDao(item.getClass());
+			int res = dao.delete(item);
+			if (res > 0) {
+				pcs.firePropertyChange(Event.ModelDeleted, null, item);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+
 	public List<Album> getAlbumsForArtist(Artist artist) throws SQLException {
 		return getDao(ArtistAlbum.class).queryForEq("artist_id", artist.getId()).stream().map(aa -> aa.album).toList();
 	}

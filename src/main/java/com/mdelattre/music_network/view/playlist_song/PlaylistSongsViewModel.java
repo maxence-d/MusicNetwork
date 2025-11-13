@@ -14,6 +14,7 @@ import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.model.PlaylistTrack;
 import com.mdelattre.music_network.model.Track;
 
 public class PlaylistSongsViewModel extends AbstractTableModel implements PropertyChangeListener {
@@ -82,6 +83,14 @@ public class PlaylistSongsViewModel extends AbstractTableModel implements Proper
 				if (row != -1) {
 					tracks.set(row, track);
 					fireTableRowsUpdated(row, row);
+				}
+			}
+		} else if (evt.getPropertyName() == Event.ModelDeleted) {
+			if (evt.getNewValue() instanceof PlaylistTrack pt) {
+				int row = tracks.indexOf(pt.getTrack());
+				if (row != -1) {
+					tracks.remove(row);
+					fireTableRowsDeleted(row, row);
 				}
 			}
 		}

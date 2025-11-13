@@ -449,7 +449,7 @@ public class SpotifyService {
 		} while (offset < tracksIds.size());
 
 		// Verify operation
-		checkPlaylistSize(playlistId, originalSize + tracksIds.size());
+		checkPlaylistSize(playlistId, originalSize - tracksIds.size());
 	}
 
 	/**

@@ -38,6 +38,18 @@ public class PlaylistSongTable extends JTable {
 		});
 
 		final JPopupMenu popupMenu = new JPopupMenu();
+
+		JMenuItem completeMenu = new JMenuItem("Mark as known");
+		completeMenu.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				List<Track> tracks = getSelectedTracks();
+				controller().markTracksCompleted(tracks);
+			}
+
+		});
+		popupMenu.add(completeMenu);
+
 		JMenuItem getRatioMenu = new JMenuItem("Get radio");
 		getRatioMenu.addActionListener(new ActionListener() {
 			@Override
@@ -49,25 +61,23 @@ public class PlaylistSongTable extends JTable {
 		});
 		popupMenu.add(getRatioMenu);
 
-		JMenuItem completeMenu = new JMenuItem("Extract songs to new playlist");
-		completeMenu.addActionListener(new ActionListener() {
+		JMenuItem completeMenu2 = new JMenuItem("Extract songs to new playlist");
+		completeMenu2.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 
-				List<Track> tracks = Arrays.stream(getSelectedRows()).boxed()
-						.map(row -> playlistSongTableModel.getAt(convertRowIndexToModel(row))).toList();
+				List<Track> tracks = getSelectedTracks();
 				controller().extractTracks(playlistSongTableModel.getPlaylist(), tracks);
 			}
 		});
-		popupMenu.add(completeMenu);
+		popupMenu.add(completeMenu2);
 
 		JMenuItem moveToPreviouslyLikes = new JMenuItem("Unlike & move to Previously Liked");
 		moveToPreviouslyLikes.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 
-				List<Track> tracks = Arrays.stream(getSelectedRows()).boxed()
-						.map(row -> playlistSongTableModel.getAt(convertRowIndexToModel(row))).toList();
+				List<Track> tracks = getSelectedTracks();
 				controller().moveToPreviouslyLiked(tracks);
 			}
 		});
@@ -85,5 +95,10 @@ public class PlaylistSongTable extends JTable {
 			}
 		});
 
+	}
+
+	private List<Track> getSelectedTracks() {
+		return Arrays.stream(getSelectedRows()).boxed()
+				.map(row -> playlistSongTableModel.getAt(convertRowIndexToModel(row))).toList();
 	}
 }

@@ -5,6 +5,7 @@ public class Event {
 	public final static String BackendReady = "BackendReady";
 	public final static String ModelAdded = "ModelAdded";
 	public final static String ModelUpdated = "ModelUpdated";
+	public static final String ModelDeleted = "ModelDeleted";
 
 	public final static String ArtistsAdded = "ArtistsAdded";
 	public final static String ArtistsPatched = "ArtistsPatched";

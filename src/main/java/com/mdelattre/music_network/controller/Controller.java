@@ -320,4 +320,22 @@ public class Controller {
 		markKnownAndUpdateStats(model.getTracksForArtist(artist));
 	}
 
+	public void cleanPlaylist(Playlist playlist) {
+		var tracks = playlist.getTracks().stream().filter(t -> t.getTag() != Tags.NEW).toList();
+		var tracksIds = tracks.stream().map(t -> t.getId()).toList();
+		try {
+			sp.removeItemsFromPlaylist(playlist.getId(), tracksIds);
+		} catch (ParseException | SpotifyWebApiException | IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			return;
+		}
+		try {
+			loadPlaylists(List.of(playlist.getId()));
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
 }

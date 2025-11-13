@@ -37,7 +37,7 @@ public class SpotifyInterface {
 
 	/**
 	 * Pulls an artist from Spotify and add all albums and tracks to the database
-	 * 
+	 *
 	 * @param spId
 	 */
 	public void pullArtist(String spId) {
@@ -75,7 +75,7 @@ public class SpotifyInterface {
 
 	/**
 	 * Pulls a playlist from Spotify and add all its tracks to the database
-	 * 
+	 *
 	 * @param spId
 	 */
 	public void pullPlaylist(String spId) {
@@ -93,7 +93,7 @@ public class SpotifyInterface {
 					.toList();
 
 			for (var toRemove : toRemoves) {
-				model.getDao(PlaylistTrack.class).delete(new PlaylistTrack(playlist, toRemove));
+				model.remove(new PlaylistTrack(playlist, toRemove));
 			}
 
 			// Add tracks
