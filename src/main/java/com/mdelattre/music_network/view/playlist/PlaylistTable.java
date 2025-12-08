@@ -11,7 +11,6 @@ import java.beans.PropertyChangeSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 import javax.swing.JMenuItem;
@@ -22,8 +21,6 @@ import javax.swing.RowFilter;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableRowSorter;
-
-import org.apache.commons.lang3.StringUtils;
 
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
@@ -43,12 +40,6 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 		TableRowSorter<PlaylistsViewModel> rowSorter = new TableRowSorter<PlaylistsViewModel>(playlistTableModel);
 		setRowSorter(rowSorter);
-		rowSorter.setComparator(4, new Comparator<String>() {
-			@Override
-			public int compare(String o1, String o2) {
-				return Integer.compare(Integer.parseInt(StringUtils.chop(o1)), Integer.parseInt(StringUtils.chop(o2)));
-			}
-		});
 
 		getSelectionModel().setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
 		getSelectionModel().addListSelectionListener(new ListSelectionListener() {

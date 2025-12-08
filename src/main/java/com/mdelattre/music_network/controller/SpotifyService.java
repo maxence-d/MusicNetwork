@@ -28,7 +28,6 @@ import se.michaelthelin.spotify.model_objects.specification.PagingCursorbased;
 import se.michaelthelin.spotify.model_objects.specification.Playlist;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistSimplified;
 import se.michaelthelin.spotify.model_objects.specification.PlaylistTrack;
-import se.michaelthelin.spotify.model_objects.specification.Recommendations;
 import se.michaelthelin.spotify.model_objects.specification.SavedTrack;
 import se.michaelthelin.spotify.model_objects.specification.Track;
 import se.michaelthelin.spotify.model_objects.specification.TrackSimplified;
@@ -529,22 +528,6 @@ public class SpotifyService {
 			retList.addAll(Arrays.asList(paging.getItems()));
 		}
 		return retList;
-	}
-
-	/**
-	 * Get related tracks to the given track
-	 *
-	 * @param track
-	 * @return
-	 * @throws ParseException
-	 * @throws SpotifyWebApiException
-	 * @throws IOException
-	 */
-	public List<Track> getRelatedTracks(com.mdelattre.music_network.model.Track track)
-			throws ParseException, SpotifyWebApiException, IOException {
-
-		Recommendations result = spotifyApi.getRecommendations().seed_tracks(track.getId()).limit(50).build().execute();
-		return Arrays.asList(result.getTracks());
 	}
 
 	/**

@@ -253,11 +253,6 @@ public class Controller {
 
 	}
 
-	public void getRadio(List<Track> tracks) {
-		// TODO Auto-generated method stub
-
-	}
-
 	public void extractTracks(Playlist playlist, List<Track> tracks) {
 		// TODO Auto-generated method stub
 

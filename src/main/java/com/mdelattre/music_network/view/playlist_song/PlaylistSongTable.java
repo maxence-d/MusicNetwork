@@ -50,17 +50,6 @@ public class PlaylistSongTable extends JTable {
 		});
 		popupMenu.add(completeMenu);
 
-		JMenuItem getRatioMenu = new JMenuItem("Get radio");
-		getRatioMenu.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				List<Track> tracks = Arrays.stream(getSelectedRows()).boxed()
-						.map(row -> playlistSongTableModel.getAt(convertRowIndexToModel(row))).toList();
-				controller().getRadio(tracks);
-			}
-		});
-		popupMenu.add(getRatioMenu);
-
 		JMenuItem completeMenu2 = new JMenuItem("Extract songs to new playlist");
 		completeMenu2.addActionListener(new ActionListener() {
 			@Override

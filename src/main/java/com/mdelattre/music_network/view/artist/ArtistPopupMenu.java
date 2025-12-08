@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
-import javax.swing.ProgressMonitor;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 
 import org.apache.hc.core5.http.ParseException;
@@ -35,6 +35,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 
 import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
+import com.mdelattre.music_network.view.MultiProgressDialog;
 
 import se.michaelthelin.spotify.exceptions.SpotifyWebApiException;
 
@@ -44,12 +45,7 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 
 	// Progress monitor
 	private ArtistPopupMenu this_;
-	private int progressArtist = 0;
-	private int progressAlbum = 0;
-	private int progressPlaylist = 0;
-	private ProgressMonitor artistMonitor = new ProgressMonitor(null, "Loading artists...", "", 0, 100);
-	private ProgressMonitor albumMonitor = new ProgressMonitor(null, "Loading albums...", "", 0, 100);
-	private ProgressMonitor playlistMonitor = new ProgressMonitor(null, "Loading playlists...", "", 0, 100);
+	MultiProgressDialog dialog = new MultiProgressDialog(null);
 
 	public ArtistPopupMenu(ArtistTable table) {
 		final JPopupMenu popupMenu = this;
@@ -221,8 +217,8 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 					}
 				}
 
-				artistMonitor.setProgress(0);
-				artistMonitor.setMaximum(playlists.size());
+				// artistMonitor.setProgress(0);
+				// artistMonitor.setMaximum(playlists.size());
 
 				Task task = new Task();
 				task.addPropertyChangeListener(this_);
@@ -238,9 +234,11 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 	private void loadArtist(boolean force) {
 
 		final List<String> ids = artistTable.getSelected().stream().map(a -> a.getId()).toList();
+
 		class Task extends SwingWorker<Void, Void> {
 			@Override
 			public Void doInBackground() {
+				SwingUtilities.invokeLater(() -> dialog.setVisible(true));
 				try {
 					Main.controller().loadArtists(ids, force);
 				} catch (Exception e) {
@@ -252,6 +250,8 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 			@Override
 			public void done() {
 
+				dialog.setVisible(false);
+				dialog.dispose();
 			}
 		}
 
@@ -265,31 +265,22 @@ public class ArtistPopupMenu extends JPopupMenu implements PropertyChangeListene
 		final String name = evt.getPropertyName();
 		switch (name) {
 		case ARTIST_LOAD_START:
-			progressArtist = 0;
-			artistMonitor.setMaximum((int) evt.getNewValue());
+			dialog.setBar1("Artists", (int) evt.getNewValue(), 0);
 			break;
 		case ARTIST_LOAD_END:
-			artistMonitor.setProgress(++progressArtist);
-			var artistNote = String.format("Loading artist...(%d/%d)", progressArtist, artistMonitor.getMaximum());
-			artistMonitor.setNote(artistNote);
+			dialog.incBar1();
 			break;
 		case ALBUMS_LOAD_START:
-			progressAlbum = 0;
-			albumMonitor.setMaximum((int) evt.getNewValue());
+			dialog.setBar1("Albums", (int) evt.getNewValue(), 0);
 			break;
 		case ALBUMS_LOAD_END:
-			albumMonitor.setProgress(++progressAlbum);
-			var albumNote = String.format("Loading album...(%d/%d)", progressAlbum, albumMonitor.getMaximum());
-			albumMonitor.setNote(albumNote);
+			dialog.incBar2();
 			break;
 		case PLAYLISTS_LOAD_START:
-			progressPlaylist = 0;
-			playlistMonitor.setMaximum((int) evt.getNewValue());
+			dialog.setBar1("Playlists", (int) evt.getNewValue(), 0);
 			break;
 		case PLAYLISTS_LOAD_END:
-			playlistMonitor.setProgress(++progressPlaylist);
-			var playlistNote = String.format("Loading album...(%d/%d)", progressPlaylist, albumMonitor.getMaximum());
-			playlistMonitor.setNote(playlistNote);
+			dialog.incBar1();
 			break;
 
 		}

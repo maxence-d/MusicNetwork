@@ -52,7 +52,7 @@ public class Main {
 			MainWindow view = new MainWindow(null);
 			controller = new Controller(model, sp);
 
-			controller.refreshFollowed();
+			// controller.refreshFollowed();
 
 			PropertyChangeSupport pcs = Pcs.pcs();
 			pcs.firePropertyChange(Event.BackendReady, false, true);
