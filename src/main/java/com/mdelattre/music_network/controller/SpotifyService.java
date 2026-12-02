@@ -40,21 +40,22 @@ public class SpotifyService {
 	Device device;
 	// Batch size for big operations.
 	private int batchSize = 50;
+	public SpotifyService(SpotifyAuthenticationManager auth)
+	        throws Exception {
 
-	public SpotifyService(String clientId, String clientSecret, String refreshToken, String accessToken)
-			throws ParseException, SpotifyWebApiException, IOException {
-		spotifyApi = new SpotifyApi.Builder().setClientId(clientId).setClientSecret(clientSecret)
-				.setRefreshToken(refreshToken).build();
-		AuthorizationCodeRefreshRequest authorizationCodeRefreshRequest = spotifyApi.authorizationCodeRefresh().build();
+	    //this.auth = auth;
 
-		AuthorizationCodeCredentials authorizationCodeCredentials = authorizationCodeRefreshRequest.execute();
+	    String accessToken = auth.getAccessToken();
 
-		spotifyApi.setAccessToken(authorizationCodeCredentials.getAccessToken());
+	    spotifyApi = new SpotifyApi.Builder()
+	            .setAccessToken(accessToken)
+	            .build();
 
-		logger.info("Connected to Spotify. Expires in: %s", authorizationCodeCredentials.getExpiresIn());
+	    device = spotifyApi.getUsersAvailableDevices()
+	            .build()
+	            .execute()[0];
 
-		device = spotifyApi.getUsersAvailableDevices().build().execute()[0];
-		logger.info("Device set: %s", device.getName());
+	    logger.info("Device set: %s", device.getName());
 	}
 
 	public SpotifyService setBatchSize(int size) {

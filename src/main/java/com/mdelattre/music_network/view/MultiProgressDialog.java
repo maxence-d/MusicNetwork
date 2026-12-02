@@ -13,10 +13,12 @@ public class MultiProgressDialog extends JDialog {
 	private final JProgressBar bar1 = new JProgressBar(0, 100);
 	private final JProgressBar bar2 = new JProgressBar(0, 100);
 	private final JProgressBar bar3 = new JProgressBar(0, 100);
+	private final JProgressBar bar4 = new JProgressBar(0, 100);
 
 	private final JLabel label1 = new JLabel();
 	private final JLabel label2 = new JLabel();
 	private final JLabel label3 = new JLabel();
+	private final JLabel label4 = new JLabel();
 
 	public MultiProgressDialog(Frame parent) {
 		super(parent, "Loading...", false);
@@ -31,6 +33,9 @@ public class MultiProgressDialog extends JDialog {
 
 		panel.add(label3);
 		panel.add(bar3);
+
+		panel.add(label4);
+		panel.add(bar4);
 
 		setContentPane(panel);
 		setSize(350, 200);
@@ -55,6 +60,12 @@ public class MultiProgressDialog extends JDialog {
 		bar3.setValue(value);
 	}
 
+	public void setBar4(String label, int max, int value) {
+		label4.setText(label);
+		bar4.setMaximum(max);
+		bar4.setValue(value);
+	}
+
 	public void incBar1() {
 		bar1.setValue(bar1.getValue() + 1);
 	}
@@ -65,5 +76,9 @@ public class MultiProgressDialog extends JDialog {
 
 	public void incBar3() {
 		bar3.setValue(bar3.getValue() + 1);
+	}
+
+	public void incBar4() {
+		bar4.setValue(bar4.getValue() + 1);
 	}
 }

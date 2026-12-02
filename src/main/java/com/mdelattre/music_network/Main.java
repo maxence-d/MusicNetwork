@@ -2,6 +2,7 @@ package com.mdelattre.music_network;
 
 import java.awt.Color;
 import java.beans.PropertyChangeSupport;
+import java.nio.file.Paths;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -11,6 +12,7 @@ import com.mdelattre.music_network.controller.Controller;
 import com.mdelattre.music_network.controller.Event;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.controller.Security;
+import com.mdelattre.music_network.controller.SpotifyAuthenticationManager;
 import com.mdelattre.music_network.controller.SpotifyService;
 import com.mdelattre.music_network.model.Model;
 import com.mdelattre.music_network.view.MainWindow;
@@ -40,8 +42,10 @@ public class Main {
 		SpotifyService sp = null;
 
 		try {
-			sp = new SpotifyService(Security.CLIENT_ID, Security.CLIENT_SECRET, Security.REFRESH_TOKEN,
-					Security.ACCESS_TOKEN);
+			SpotifyAuthenticationManager auth = new SpotifyAuthenticationManager(Security.CLIENT_ID,
+					"http://127.0.0.1:8888/callback", "user-read-private user-read-email",
+					Paths.get("d:/spotify.properties"));
+			sp = new SpotifyService(auth);
 			Thread.sleep(500);
 		} catch (Exception e) {
 			JOptionPane.showMessageDialog(null, "Could not initialize the Spotify service.");

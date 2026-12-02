@@ -2,6 +2,14 @@ package com.mdelattre.music_network.view.playlist;
 
 import static com.mdelattre.music_network.Main.controller;
 import static com.mdelattre.music_network.Main.model;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ALBUMS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.ARTIST_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.PLAYLISTS_LOAD_START;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_END;
+import static com.mdelattre.music_network.controller.ControllerEvents.TRACKS_LOAD_START;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -26,12 +34,15 @@ import com.mdelattre.music_network.Main;
 import com.mdelattre.music_network.controller.Pcs;
 import com.mdelattre.music_network.legacy.LegacyEvents;
 import com.mdelattre.music_network.model.Playlist;
+import com.mdelattre.music_network.view.MultiProgressDialog;
+import com.mdelattre.music_network.view.TaskRunner;
 
 public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 	private PlaylistsViewModel playlistTableModel;
 	private PropertyChangeSupport pcs = Pcs.pcs();
 	private boolean hideComplete;
+	MultiProgressDialog dialog = new MultiProgressDialog(null);
 
 	public PlaylistTable() {
 		playlistTableModel = new PlaylistsViewModel();
@@ -101,8 +112,15 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 			public void actionPerformed(ActionEvent e) {
 				for (var row : getSelectedRows()) {
 					try {
-						controller()
-								.loadPlaylists(List.of(playlistTableModel.getAt(convertRowIndexToModel(row)).getId()));
+						TaskRunner.run(dialog, () -> {
+							try {
+								Main.controller().loadPlaylists(
+										List.of(playlistTableModel.getAt(convertRowIndexToModel(row)).getId()));
+							} catch (Exception e1) {
+								// TODO Auto-generated catch block
+								e1.printStackTrace();
+							}
+						});
 					} catch (Exception e1) {
 						// TODO Auto-generated catch block
 						e1.printStackTrace();
@@ -184,9 +202,37 @@ public class PlaylistTable extends JTable implements PropertyChangeListener {
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
+		final String name = evt.getPropertyName();
 		if (evt.getPropertyName() == LegacyEvents.CB_HIDE_COMPLETE) {
 			hideComplete = (boolean) evt.getNewValue();
 			playlistTableModel.fireTableDataChanged();
+		}
+		switch (name) {
+		case ARTIST_LOAD_START:
+			dialog.setBar1("Artists", (int) evt.getNewValue(), 0);
+			break;
+		case ARTIST_LOAD_END:
+			dialog.incBar1();
+			break;
+		case ALBUMS_LOAD_START:
+			dialog.setBar2("Albums", (int) evt.getNewValue(), 0);
+			break;
+		case ALBUMS_LOAD_END:
+			dialog.incBar2();
+			break;
+		case PLAYLISTS_LOAD_START:
+			dialog.setBar3("Playlists", (int) evt.getNewValue(), 0);
+			break;
+		case PLAYLISTS_LOAD_END:
+			dialog.incBar3();
+			break;
+		case TRACKS_LOAD_START:
+			dialog.setBar4("Tracks", (int) evt.getNewValue(), 0);
+			break;
+		case TRACKS_LOAD_END:
+			dialog.incBar4();
+			break;
+
 		}
 	}
 
